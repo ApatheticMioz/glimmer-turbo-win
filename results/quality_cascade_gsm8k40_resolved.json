@@ -1,0 +1,29 @@
+{
+  "total": 40,
+  "base_strict_passed": 38,
+  "base_truncated": [
+    2,
+    37
+  ],
+  "retries": [
+    {
+      "i": 2,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true
+    },
+    {
+      "i": 37,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true
+    }
+  ],
+  "resolved_passed": 40,
+  "resolved_accuracy": 1.0,
+  "policy": "base max4096; every finish=length retried at8192; strict visible content"
+}

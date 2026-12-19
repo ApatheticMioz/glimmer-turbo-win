@@ -1,0 +1,61 @@
+{
+  "total": 20,
+  "base_strict_passed": 15,
+  "base_truncated": [
+    4,
+    9,
+    10,
+    12,
+    18
+  ],
+  "retries": [
+    {
+      "i": 4,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "C"
+    },
+    {
+      "i": 9,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "B"
+    },
+    {
+      "i": 10,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "B"
+    },
+    {
+      "i": 12,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "B"
+    },
+    {
+      "i": 18,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "D"
+    }
+  ],
+  "resolved_passed": 18,
+  "resolved_accuracy": 0.9,
+  "policy": "base strict; all finish=length cases retried at 16384; still-length counted fail; visible content only"
+}

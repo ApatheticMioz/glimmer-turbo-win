@@ -1,0 +1,29 @@
+{
+  "total": 20,
+  "base_strict_passed": 17,
+  "base_truncated": [
+    9,
+    18
+  ],
+  "retries": [
+    {
+      "i": 9,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true
+    },
+    {
+      "i": 18,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false
+    }
+  ],
+  "resolved_passed": 18,
+  "resolved_accuracy": 0.9,
+  "policy": "same as glimmer"
+}

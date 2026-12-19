@@ -1,0 +1,7 @@
+* text=auto eol=lf
+patches/* -text
+*.ps1 text eol=lf
+*.py text eol=lf
+*.jinja text eol=lf
+*.md text eol=lf
+*.json text eol=lf

@@ -1,0 +1,75 @@
+{
+  "wall_s": 354.058,
+  "total_completion_tokens": 192,
+  "aggregate_decode_tps": 0.54,
+  "workers": [
+    {
+      "wall_s": 354.053,
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 290971,
+        "total_tokens": 291067,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 290971,
+        "prompt_ms": 352422.176,
+        "prompt_per_token_ms": 1.2111934728890508,
+        "prompt_per_second": 825.6319261816261,
+        "predicted_n": 96,
+        "predicted_ms": 1078.0,
+        "predicted_per_token_ms": 11.347368421052632,
+        "predicted_per_second": 88.12615955473098,
+        "draft_n": 285,
+        "draft_n_accepted": 74
+      },
+      "wall_decode_tps": 0.27,
+      "wall_prefill_tps": 825.6,
+      "server_decode_tps": 88.13,
+      "finish": "length",
+      "content": "",
+      "reasoning_head": "We need find secret passcode in document. Search memory: \"For the The secret passcode is PASS-913-LONG.\" appears near Chapter XXII. Yes text: \"For the The secret passcode is PASS-913-LONG.\"\n\nUser asks: What is secret passcode? Reply with only passcode. Also begin answer with exact marker MARKER-913-0.\n\nConflict? Begin with marker, then only passcode? Probably output: MARKER",
+      "content_len": 0,
+      "worker": 0,
+      "marker": "MARKER-913-0",
+      "marker_ok": true
+    },
+    {
+      "wall_s": 14.95,
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 181,
+        "total_tokens": 277,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 181,
+        "prompt_ms": 441.744,
+        "prompt_per_token_ms": 2.440574585635359,
+        "prompt_per_second": 409.7395776739469,
+        "predicted_n": 96,
+        "predicted_ms": 14455.619,
+        "predicted_per_token_ms": 152.1644105263158,
+        "predicted_per_second": 6.57183895065303,
+        "draft_n": 225,
+        "draft_n_accepted": 79
+      },
+      "wall_decode_tps": 6.42,
+      "wall_prefill_tps": 409.7,
+      "server_decode_tps": 6.57,
+      "finish": "length",
+      "content": "MARKER-913-1\n1. 1 is the smallest positive integer.\n2. 1 is not prime or composite.\n3. 1 is",
+      "reasoning_head": "Write numbered list of 96 short facts about number 1. Begin answer with exact marker MARKER-913-1.\n\nNeed 96 items. Must ensure count. Probably marker line then list.\n\nNeed be careful numbering 1. to 96.\n\nProvide short facts.",
+      "content_len": 91,
+      "worker": 1,
+      "marker": "MARKER-913-1",
+      "marker_ok": true
+    }
+  ]
+}

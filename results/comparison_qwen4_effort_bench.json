@@ -1,0 +1,80 @@
+[
+  {
+    "kind": "code",
+    "effort": "high",
+    "run": 1,
+    "wall_s": 1.36,
+    "prompt_tokens": 53,
+    "completion_tokens": 400,
+    "completion_tps": null,
+    "accepted_prediction_tokens": null,
+    "finish": "length",
+    "content_len": 0,
+    "reasoning_len": 1570
+  },
+  {
+    "kind": "code",
+    "effort": "high",
+    "run": 2,
+    "wall_s": 1.2,
+    "prompt_tokens": 53,
+    "completion_tokens": 400,
+    "completion_tps": null,
+    "accepted_prediction_tokens": null,
+    "finish": "length",
+    "content_len": 0,
+    "reasoning_len": 1512
+  },
+  {
+    "kind": "prose",
+    "effort": "high",
+    "run": 1,
+    "wall_s": 1.35,
+    "prompt_tokens": 44,
+    "completion_tokens": 400,
+    "completion_tps": null,
+    "accepted_prediction_tokens": null,
+    "finish": "length",
+    "content_len": 0,
+    "reasoning_len": 1403
+  },
+  {
+    "kind": "prose",
+    "effort": "high",
+    "run": 2,
+    "wall_s": 1.42,
+    "prompt_tokens": 44,
+    "completion_tokens": 400,
+    "completion_tps": null,
+    "accepted_prediction_tokens": null,
+    "finish": "length",
+    "content_len": 0,
+    "reasoning_len": 1544
+  },
+  {
+    "kind": "math",
+    "effort": "high",
+    "run": 1,
+    "wall_s": 1.11,
+    "prompt_tokens": 73,
+    "completion_tokens": 400,
+    "completion_tps": null,
+    "accepted_prediction_tokens": null,
+    "finish": "length",
+    "content_len": 0,
+    "reasoning_len": 1368
+  },
+  {
+    "kind": "math",
+    "effort": "high",
+    "run": 2,
+    "wall_s": 1.1,
+    "prompt_tokens": 73,
+    "completion_tokens": 400,
+    "completion_tps": null,
+    "accepted_prediction_tokens": null,
+    "finish": "length",
+    "content_len": 0,
+    "reasoning_len": 1434
+  }
+]

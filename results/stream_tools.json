@@ -1,0 +1,17 @@
+{
+  "model": "qwen4-35b-a3b",
+  "stream": true,
+  "done_marker": true,
+  "chunks": 99,
+  "ttft_s": 0.474,
+  "wall_s": 1.08,
+  "usage": null,
+  "text": "I'll check the weather in Paris for you.",
+  "tool_calls": {
+    "0": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Paris\"}"
+    }
+  },
+  "tools_mode": true
+}

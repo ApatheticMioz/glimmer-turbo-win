@@ -1,0 +1,230 @@
+[
+  {
+    "config": "default_n32_adaptive",
+    "env": {
+      "SPEC_TREE_N": "32",
+      "SPEC_TREE_GROW": "0.01,0.5,0.8"
+    },
+    "explain_warm": {
+      "tps": 171.56477376519277,
+      "accept": 0.208,
+      "draft_n": 1395,
+      "accepted": 290,
+      "step_ms": 23.74886170212766
+    },
+    "explain": {
+      "tps": 178.06093961316608,
+      "accept": 0.214,
+      "draft_n": 1365,
+      "accepted": 292,
+      "wall": 2.21,
+      "finish": "length"
+    },
+    "code": {
+      "tps": 178.52348492758378,
+      "accept": 0.218,
+      "draft_n": 1343,
+      "accepted": 293,
+      "wall": 2.25,
+      "finish": "length"
+    },
+    "prose": {
+      "tps": 165.40468220491783,
+      "accept": 0.194,
+      "draft_n": 1470,
+      "accepted": 285,
+      "wall": 2.42,
+      "finish": "length"
+    }
+  },
+  {
+    "config": "fixed16",
+    "env": {
+      "SPEC_TREE_N": "16",
+      "SPEC_TREE_GROW": "0,0,0"
+    },
+    "explain_warm": {
+      "tps": 153.71198387589382,
+      "accept": 0.179,
+      "draft_n": 1560,
+      "accepted": 279,
+      "step_ms": 23.730219047619045
+    },
+    "explain": {
+      "tps": 168.8700608814047,
+      "accept": 0.199,
+      "draft_n": 1440,
+      "accepted": 287,
+      "wall": 2.32,
+      "finish": "length"
+    },
+    "code": {
+      "tps": 171.78639460725282,
+      "accept": 0.205,
+      "draft_n": 1410,
+      "accepted": 289,
+      "wall": 2.33,
+      "finish": "length"
+    },
+    "prose": {
+      "tps": 156.05715685048136,
+      "accept": 0.181,
+      "draft_n": 1545,
+      "accepted": 280,
+      "wall": 2.53,
+      "finish": "length"
+    }
+  },
+  {
+    "config": "fixed24",
+    "env": {
+      "SPEC_TREE_N": "24",
+      "SPEC_TREE_GROW": "0,0,0"
+    },
+    "explain_warm": {
+      "tps": 154.06399086074708,
+      "accept": 0.138,
+      "draft_n": 2116,
+      "accepted": 291,
+      "step_ms": 26.730967741935483
+    },
+    "explain": {
+      "tps": 148.17514379372471,
+      "accept": 0.13,
+      "draft_n": 2208,
+      "accepted": 287,
+      "wall": 2.64,
+      "finish": "length"
+    },
+    "code": {
+      "tps": 170.31858469258384,
+      "accept": 0.157,
+      "draft_n": 1909,
+      "accepted": 300,
+      "wall": 2.35,
+      "finish": "length"
+    },
+    "prose": {
+      "tps": 124.2981858306559,
+      "accept": 0.105,
+      "draft_n": 2576,
+      "accepted": 270,
+      "wall": 3.16,
+      "finish": "length"
+    }
+  },
+  {
+    "config": "fixed32",
+    "env": {
+      "SPEC_TREE_N": "32",
+      "SPEC_TREE_GROW": "0,0,0"
+    },
+    "explain_warm": {
+      "tps": 145.53612582833046,
+      "accept": 0.117,
+      "draft_n": 2573,
+      "accepted": 300,
+      "step_ms": 31.32915476190476
+    },
+    "explain": {
+      "tps": 147.9700860892279,
+      "accept": 0.118,
+      "draft_n": 2542,
+      "accepted": 301,
+      "wall": 2.64,
+      "finish": "length"
+    },
+    "code": {
+      "tps": 140.93877737266567,
+      "accept": 0.113,
+      "draft_n": 2635,
+      "accepted": 297,
+      "wall": 2.82,
+      "finish": "length"
+    },
+    "prose": {
+      "tps": 118.65582468431509,
+      "accept": 0.09,
+      "draft_n": 3131,
+      "accepted": 282,
+      "wall": 3.3,
+      "finish": "length"
+    }
+  },
+  {
+    "config": "n32_earlystop_02_07_09",
+    "env": {
+      "SPEC_TREE_N": "32",
+      "SPEC_TREE_GROW": "0.02,0.7,0.9"
+    },
+    "explain_warm": {
+      "tps": 153.31394292237994,
+      "accept": 0.18,
+      "draft_n": 1552,
+      "accepted": 279,
+      "step_ms": 23.79182857142857
+    },
+    "explain": {
+      "tps": 165.2117535868852,
+      "accept": 0.199,
+      "draft_n": 1440,
+      "accepted": 286,
+      "wall": 2.37,
+      "finish": "length"
+    },
+    "code": {
+      "tps": 186.55316960167244,
+      "accept": 0.234,
+      "draft_n": 1275,
+      "accepted": 298,
+      "wall": 2.16,
+      "finish": "length"
+    },
+    "prose": {
+      "tps": 145.08790319189598,
+      "accept": 0.167,
+      "draft_n": 1635,
+      "accepted": 273,
+      "wall": 2.74,
+      "finish": "length"
+    }
+  },
+  {
+    "config": "n32_grow_0_03_06",
+    "env": {
+      "SPEC_TREE_N": "32",
+      "SPEC_TREE_GROW": "0.0,0.3,0.6"
+    },
+    "explain_warm": {
+      "tps": 159.64985410587744,
+      "accept": 0.193,
+      "draft_n": 1470,
+      "accepted": 284,
+      "step_ms": 23.99
+    },
+    "explain": {
+      "tps": 160.2035212148363,
+      "accept": 0.189,
+      "draft_n": 1500,
+      "accepted": 283,
+      "wall": 2.44,
+      "finish": "length"
+    },
+    "code": {
+      "tps": 160.02299651626177,
+      "accept": 0.189,
+      "draft_n": 1501,
+      "accepted": 284,
+      "wall": 2.5,
+      "finish": "length"
+    },
+    "prose": {
+      "tps": 164.99425104887663,
+      "accept": 0.198,
+      "draft_n": 1448,
+      "accepted": 287,
+      "wall": 2.41,
+      "finish": "length"
+    }
+  }
+]

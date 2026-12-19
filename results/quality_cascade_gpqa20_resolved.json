@@ -1,0 +1,141 @@
+{
+  "total": 20,
+  "base_strict_passed": 6,
+  "base_truncated": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    17,
+    18
+  ],
+  "retries": [
+    {
+      "i": 2,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "D"
+    },
+    {
+      "i": 3,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "C"
+    },
+    {
+      "i": 4,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "C"
+    },
+    {
+      "i": 5,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "A"
+    },
+    {
+      "i": 6,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "C"
+    },
+    {
+      "i": 7,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "A"
+    },
+    {
+      "i": 8,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "D"
+    },
+    {
+      "i": 9,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "B"
+    },
+    {
+      "i": 10,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "B"
+    },
+    {
+      "i": 11,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "D"
+    },
+    {
+      "i": 12,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "B"
+    },
+    {
+      "i": 17,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": true,
+      "retry_finish": "stop",
+      "resolved_ok": true,
+      "gold": "C"
+    },
+    {
+      "i": 18,
+      "base_ok": false,
+      "base_finish": "length",
+      "retry_ok": false,
+      "retry_finish": "length",
+      "resolved_ok": false,
+      "gold": "D"
+    }
+  ],
+  "resolved_passed": 12,
+  "resolved_accuracy": 0.6,
+  "policy": "same uniform protocol: base 8192; every finish=length retried at16384; still-length counted fail; visible content only"
+}

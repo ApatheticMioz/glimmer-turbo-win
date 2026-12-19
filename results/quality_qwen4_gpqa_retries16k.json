@@ -1,0 +1,42 @@
+[
+  {
+    "i": 9,
+    "ok": true,
+    "strict_pred": "B",
+    "gold": "B",
+    "wall_s": 14.636,
+    "usage": {
+      "prompt_tokens": 307,
+      "completion_tokens": 3904,
+      "total_tokens": 4211,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3899
+      }
+    },
+    "finish": "stop",
+    "content": "Answer: B"
+  },
+  {
+    "i": 18,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "D",
+    "wall_s": 60.174,
+    "usage": {
+      "prompt_tokens": 193,
+      "completion_tokens": 16384,
+      "total_tokens": 16577,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 16384
+      }
+    },
+    "finish": "length",
+    "content": ""
+  }
+]

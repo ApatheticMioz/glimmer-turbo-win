@@ -1,0 +1,223 @@
+[
+  {
+    "i": 2,
+    "ok": true,
+    "strict_pred": "D",
+    "gold": "D",
+    "wall_s": 19.539,
+    "usage": {
+      "completion_tokens": 3556,
+      "prompt_tokens": 250,
+      "total_tokens": 3806,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish": "stop",
+    "content": "For a planet in circular orbit around the same host star, the equilibrium temperature is\n\n\\[\nT_{\\rm eq}\\propto a^{-1/2},\n\\]\n\nso the temperature ratio gives the semi-major-axis ratio:\n\n\\[\n\\frac{T_1}{T_2}=\\left(\\frac{a_2}{a_1}\\right)^{1/2}\n\\quad\\Rightarrow\\quad\n\\frac{a_2}{a_1}=1.4^2,\n\\]\n\n\\[\n\\frac{T_2}{T_3}=\\left(\\frac{a_3}{a_2}\\right)^{1/2}\n\\quad\\Rightarrow\\quad\n\\frac{a_3}{a_2}=2.3^2.\n\\]\n\nThus,\n\n\\[\n\\frac{a_3}{a_1}=1.4^2\\cdot 2.3^2=10.3684.\n\\]\n\nApplying Kepler’s third law,\n\n\\[\n\\left(\\frac{P_3}{P_1}\\right)^2=\\left(\\frac{a_3}{a_1}\\right)^3,\n\\]\n\nso\n\n\\[\n\\frac{P_3}{P_1}=10.3684^{3/2}\\approx 33.4.\n\\]\n\nThe masses and equal albedos do not affect this result under the stated equilibrium-temperature relations.\n\nAnswer: D"
+  },
+  {
+    "i": 3,
+    "ok": true,
+    "strict_pred": "C",
+    "gold": "C",
+    "wall_s": 54.809,
+    "usage": {
+      "completion_tokens": 10082,
+      "prompt_tokens": 269,
+      "total_tokens": 10351,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "stop",
+    "content": "The transition energy is\n\n\\[\n\\Delta E=\\frac{hc}{\\lambda}\\approx \\frac{1240\\ \\text{eV}\\cdot\\text{nm}}{144.8\\ \\text{nm}}\n\\approx 8.56\\ \\text{eV}.\n\\]\n\nIn LTE, the population ratio of the two levels is\n\n\\[\n\\frac{N_2}{N_1}=\\frac{g_2}{g_1}e^{-\\Delta E/(k_BT)}.\n\\]\n\nFor the same two levels, \\(g_2/g_1\\) cancels when comparing temperatures. Thus,\n\n\\[\n\\frac{(N_2/N_1)_{6000}}{(N_2/N_1)_{5500}}\n=\n\\exp\\left[-\\frac{\\Delta E}{k_B}\n\\left(\\frac1{6000}-\\frac1{5500}\\right)\\right]\n\\approx e^{1.505}\\approx 4.5.\n\\]\n\nTherefore, the level-population ratio is about \\(4.5\\) times larger without spots than with spots.\n\nAnswer: C"
+  },
+  {
+    "i": 4,
+    "ok": true,
+    "strict_pred": "C",
+    "gold": "C",
+    "wall_s": 20.874,
+    "usage": {
+      "completion_tokens": 3822,
+      "prompt_tokens": 303,
+      "total_tokens": 4125,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "stop",
+    "content": "For a circular orbit, the stellar RV semi-amplitude is\n\n\\[\nK_i \\propto \\frac{m_i}{a_i^{1/2}},\n\\]\n\nso the semimajor axes satisfy\n\n\\[\n\\frac{a_1}{a_2}\n=\n\\left(\\frac{m_1/K_1}{m_2/K_2}\\right)^2\n=\n\\left(\\frac{7/0.03}{5/0.04}\\right)^2\n\\approx 3.48.\n\\]\n\nThe equilibrium temperature scales as\n\n\\[\nT_{\\rm eq}\\propto a^{-1/2},\n\\]\n\nwith the stellar temperature, radius, and albedo canceling in the ratio. Therefore,\n\n\\[\n\\frac{T_1}{T_2}=\\sqrt{\\frac{a_2}{a_1}}\n\\approx \\frac{1}{\\sqrt{3.48}}\n\\approx 0.53.\n\\]\n\nAnswer: C"
+  },
+  {
+    "i": 5,
+    "ok": true,
+    "strict_pred": "A",
+    "gold": "A",
+    "wall_s": 42.047,
+    "usage": {
+      "completion_tokens": 7684,
+      "prompt_tokens": 256,
+      "total_tokens": 7940,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "stop",
+    "content": "The spot-to-stellar flux ratio is given by the Stefan–Boltzmann relation:\n\n\\[\n\\frac{F_{\\rm spot}}{F_\\star}\n=\\left(\\frac{T_{\\rm spot}}{T_\\star}\\right)^4\n=\\left(\\frac{5000}{6000}\\right)^4\n\\approx 0.482.\n\\]\n\nThus, each unit area of spot removes about \\(1-0.482=0.518\\) of the normal flux. For a \\(20\\%\\) spot-filling factor, the equivalent fractional photometric signal is\n\n\\[\n\\delta \\approx 0.20(0.518)\\approx 0.104.\n\\]\n\nFor a transit, \\(\\delta=(R_{\\rm pl}/R_\\star)^2\\), so\n\n\\[\n\\frac{R_{\\rm pl}}{R_\\star}=\\sqrt{0.104}\\approx 0.32.\n\\]\n\nAnswer: A"
+  },
+  {
+    "i": 6,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "C",
+    "wall_s": 90.588,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 528,
+      "total_tokens": 16912,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 7,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "A",
+    "wall_s": 90.366,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 229,
+      "total_tokens": 16613,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 8,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "D",
+    "wall_s": 90.549,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 252,
+      "total_tokens": 16636,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 9,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "B",
+    "wall_s": 90.643,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 295,
+      "total_tokens": 16679,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 10,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "B",
+    "wall_s": 90.525,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 348,
+      "total_tokens": 16732,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 11,
+    "ok": true,
+    "strict_pred": "D",
+    "gold": "D",
+    "wall_s": 18.883,
+    "usage": {
+      "completion_tokens": 3440,
+      "prompt_tokens": 143,
+      "total_tokens": 3583,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "stop",
+    "content": "The parallax is \\(plx \\propto 1/r\\), so\n\n\\[\n\\frac{d plx}{dr}\\propto -\\frac{1}{r^2}.\n\\]\n\nIf the star count per unit parallax is \\(\\propto plx^{-5}\\), then\n\n\\[\n\\frac{dN}{dr}=\\frac{dN}{dplx}\\left|\\frac{dplx}{dr}\\right|\n\\propto plx^{-5}r^{-2}\n= r^5 r^{-2}=r^3.\n\\]\n\nAnswer: D"
+  },
+  {
+    "i": 12,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "B",
+    "wall_s": 90.233,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 219,
+      "total_tokens": 16603,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 17,
+    "ok": true,
+    "strict_pred": "C",
+    "gold": "C",
+    "wall_s": 61.972,
+    "usage": {
+      "completion_tokens": 11288,
+      "prompt_tokens": 153,
+      "total_tokens": 11441,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "stop",
+    "content": "Moles in the mixture:\n\n- HCl: \\(0.400\\text{ L}\\times 0.2\\text{ M}=0.080\\) mol \\(H^+\\)\n- Acetic acid: \\(0.500\\text{ L}\\times 0.1\\text{ M}=0.050\\) mol\n- Ba(OH)\\(_2\\): \\(0.300\\text{ L}\\times 0.3\\text{ M}=0.090\\) mol, giving \\(0.180\\) mol \\(OH^-\\)\n\nStrong acid and base neutralize first:\n\n\\[\n0.180-0.080=0.100\\text{ mol excess }OH^-\n\\]\n\nThis excess neutralizes all acetic acid:\n\n\\[\n0.050\\text{ mol }OH^- + 0.050\\text{ mol CH}_3COOH \\rightarrow 0.050\\text{ mol acetate}\n\\]\n\nRemaining \\(OH^-\\):\n\n\\[\n0.100-0.050=0.050\\text{ mol}\n\\]\n\nTotal volume:\n\n\\[\n0.500+0.400+0.300=1.200\\text{ L}\n\\]\n\n\\[\n[OH^-]=\\frac{0.050}{1.200}=\\frac1{24}\\text{ M}\n\\]\n\n\\[\npOH=-\\log(1/24)=\\log 24=1.380\n\\]\n\n\\[\npH=14.000-1.380=12.62\n\\]\n\nAnswer: C"
+  },
+  {
+    "i": 18,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "D",
+    "wall_s": 90.579,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 181,
+      "total_tokens": 16565,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "length",
+    "content": ""
+  }
+]

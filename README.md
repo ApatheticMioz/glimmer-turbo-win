@@ -1,0 +1,180 @@
+# glimmer-turbo-win
+
+**Native Windows 11 build, launchers, mixed-protocol compatibility proxy, and benchmarks for
+[NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo)** - Muse Glimmer 1.5 30B
+INT4 chat on a single 24 GB RTX 3090 without WSL or Linux ports.
+
+Upstream `glimmer-turbo` is MIT-licensed and Linux-only/untested on Windows. This repo pins its exact
+llama.cpp commit (`e922afc6`) and patch, builds it with MSVC 19.44 + CUDA 13.1 on Windows 11, supplies
+PowerShell setup/launch scripts, and adds an optional proxy for legacy clients that mix OpenAI and
+Anthropic request shapes. The official Meta INT4 GGUF files are downloaded at setup time with SHA-256
+verification (not redistributed).
+
+## Measured results (RTX 3090 24 GB @ 262.5 W cap, Ryzen 7 7700, 32 GB RAM, Windows 11)
+
+Tested configuration: **ctx 524,288**, `q8_0` K/V, `SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`,
+`LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, author-recommended sampling
+**temperature 1.0 / top_p 0.95 / top_k 64 / min_p 0** (template default reasoning effort xhigh unless
+noted). The GPU was kept at its **262.5 W** limit (not raised; community references at 365-420 W and
+memory OC are not directly comparable). Idle GPU memory: **20,836-21,096 MiB used (~20.4-20.6 GiB),
+~3.4 GiB free** including the Windows desktop; no OOM across 512K-context runs.
+
+Metric convention: short-prompt decode ranges are **wall-derived** (`completion_tokens / wall_s`)
+unless marked *(server)*; long-context decode/prefill are llama.cpp server timings
+(`predicted_per_second` / `prompt_per_second`). See `RESULTS.md` and `results/` for all raw numbers.
+
+| Workload (production sampling) | Decode | Prefill / notes |
+|---|---:|---|
+| Explanation prompt, 512 tokens, 3 runs warm | **142-152 wall (147-155 server)** initial; **145-175 wall (156-178 server)** final `min_p=0` | - |
+| Code prompt, low / high / xhigh effort (400 tok) | **198-199 / 140-150 / 154** wall tok/s | - |
+| Prose prompt, low / high / xhigh effort (400 tok) | **122-126 / 110-121 / 125-139** wall tok/s | - |
+| Math prompt, low / high / xhigh effort (400 tok) | **156-167 / 190-214 / 189-206** wall tok/s | - |
+| Coherent document, ~32K prompt | **386** tok/s (server) | 1,240 tok/s (server) |
+| Coherent document, ~126K prompt | **260** tok/s (server) | 962 tok/s (server) |
+| Cold needle, **512,997-token prompt** (secret at 50% depth) | **73.2** tok/s (server) | **587.5** tok/s (server), 874.9 s wall; secret surfaced verbatim in reasoning trace, output hit max_tokens=64 (content empty) |
+| Shared pool (`-Np 2 -Kvu`): 290,971-token prompt + short request | **88.1** tok/s (server) long; short wall 14.95 s | **825.6** tok/s (server) long prefill |
+| Vision (CPU-offloaded INT4 `mmproj`) | 6/6 semantic checks | 11.9 s wall total (image encode on CPU) |
+| Vision (GPU `mmproj`, optional) | 6/6 semantic checks | 1.13 s wall, but too little VRAM headroom at 512K (not recommended) |
+
+Quality (real harnesses, strict visible-content grading, production sampling):
+- **GPQA-Diamond: 18/20 = 90.0% strict** (xhigh; base max_tokens 8192: 15/20 with 5 truncated;
+  uniform 16384-token retries resolved 3 of the 5 truncated cases, two still truncated and counted
+  fail; all 18 completed answers were correct; vendor reference 90.91% on 198).
+- **GSM8K: 39/40 = 97.5%** (low effort; 0 truncations; vendor claim 98-100%).
+- **HumanEval: 40/40 = 100%** (low effort, live tests after fixing a harness extraction bug; vendor
+  greedy/low claim 97.5%).
+- Tool call + tool-result round-trip test passed. Five captured legacy mixed-client fixtures replayed
+  5/5 HTTP 200 locally: `raw_001` returned content `AD` with 20 top-logprobs (`AD -0.008`,
+  `OVER -6.543`); streaming and tool-call streams passed. Private fixture payloads are not
+  redistributed; sanitized outcomes are in `results/legacy_fixture_replay.json` and the replay tool is
+  `bench/legacy_compat_replay.py --fixtures DIR`.
+- 512,997-token needle: the secret appeared verbatim in the reasoning trace, but the 64-token budget
+  was exhausted before final content (reported as reasoning-trace retrieval, not final-answer recall).
+
+See `RESULTS.md` and `results/` for raw JSON evidence. **Tradeoffs vs Qwen4-35B-A3B** (also measured
+locally on the same rig; raw JSONs in `results/comparison_*`): Qwen4 is **1.7-2.7x faster on
+identical short effort-high prompts** (400-token wall time) and **5.9x at ~33K / 7.1x at ~126-130K
+cold prefill**, while Glimmer has the higher external
+[Artificial Analysis v5.1 index](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5) (31 vs
+24), emits ~68% fewer output tokens per task on the
+[Meta/AA v5.0.2 table](https://research.meta.ai/blog/muse-glimmer-1-5) (66.2K vs 205.1K), and
+glimmer-turbo is 1.38x/1.15x faster at 32K/126K depth decode (server timing). Both stacks scored
+strict GPQA 18/20, GSM8K 39/40, HumanEval 40/40 locally. External/vendor benchmark figures are
+self-reported or third-party and not locally reproduced.
+
+Enable `-Np 2 -Kvu` if you need a shared KV pool with concurrent requests (the adaptive-tree fast
+path is single-request; `-Np 2` falls back to plain DFlash-2 drafting and is ~20% slower for single
+streams). One RTX 3090 / 24 GB card is the tested target hardware. Vision on CPU is slower but leaves
+~3.4 GiB VRAM free. The server has no API key and binds localhost only - do not expose it.
+
+## Requirements
+
+- Windows 10/11 x64, an NVIDIA GPU with **>= 24 GB VRAM** (upstream targets SM80+; only RTX 3090
+  `sm_86` + CUDA 13.1 was built and tested here).
+- **CUDA Toolkit 12.8+** (tested 13.1) - default install path is detected.
+- **Visual Studio 2022 Build Tools** with the *Desktop development with C++* workload (MSVC 19.44 tested).
+- `git`, `curl.exe`, `tar.exe` (Git for Windows + stock Windows 11 tools). Python 3.10+ is optional
+  for the parallel model downloader and the compatibility proxy.
+- ~23 GB free disk for models (~19.2 GB weights) + ~2 GB for build artifacts.
+
+## Quick start
+
+**Prebuilt binary (optional):** download `glimmer-turbo-win-cu131-sm86.zip` from the
+[latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (SHA-256
+`57df637911f73feffa19b83aecabcd7a04375878821632d467b14dd89a0c445c`; contains the exact binaries
+measured for `RESULTS.md`, per-file hashes in `README-release.txt`), extract it into this repo's root
+(creates `llama.cpp\build\bin\`), then skip `build.ps1` (`scripts/setup.ps1 -SkipBuild`). You still
+need the CUDA Toolkit installed; `start.ps1` copies its runtime DLLs beside the binary.
+
+```powershell
+# 1. Build llama.cpp with the pinned glimmer-turbo patch + download/verify Meta INT4 files (~19.2 GB)
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+
+# 2. Start OpenAI-compatible server on http://127.0.0.1:8080/v1
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 8080
+
+# 3. Optional: mixed OpenAI/Anthropic compatibility proxy on 18020 -> upstream 18030
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPort 18020
+```
+
+`setup.ps1` options: `-SkipBuild`, `-SkipModels`, `-SkipProxyDeps`, `-Jobs N`, `-Arch 86`,
+`-CudaHome <path>`, `-Threads N`. `start.ps1` options: `-Ctx 524288`, `-Np 1`, `-Kvu`, `-GpuVision`,
+`-Port`, `-ProxyPort`, `-MinFreeMiB 20480`, `-ModelDir`, `-BuildDir`, `-SkipGuard`.
+`start.ps1` uses `.venv-proxy\Scripts\python.exe` when present. Unit tests for the proxy:
+`.\.venv-proxy\Scripts\python.exe -m unittest discover -s tests -v`.
+
+### Mixed OpenAI/Anthropic compatibility endpoint
+
+The upstream server speaks OpenAI chat completions natively. Some legacy clients send mixed request
+shapes: a top-level `system` string, Anthropic-style tools (`name`/`description`/`input_schema`),
+Anthropic `tool_use`/`tool_result` content blocks, and a `reasoning_effort: "none"` /
+`enable_thinking: false` one-token logprob classifier request. The optional proxy on port 18020
+(upstream 18030) translates those shapes; `config/glimmer-compat.jinja` adds a `no_think` direct-answer
+generation prefill, and the proxy routes such requests through `/apply-template` + `/completion` to
+preserve top-20 token logprobs (llama.cpp's chat parser otherwise expects a model-emitted header).
+
+The server exposes the alias `qwen4-35b-a3b` alongside `muse-glimmer-1.5-30b` as a legacy drop-in
+model name. Five captured legacy request fixtures (non-stream/stream, tool calls, `include_usage`,
+logprob classifier) were replayed 5/5 HTTP 200 through the proxy; sanitized outcomes are in
+`RESULTS.md` and `results/legacy_fixture_replay.json` (the private fixture payloads are not shipped).
+
+### Concurrency / shared KV pool
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 8080 -Np 2 -Kvu
+```
+
+`-Np 1` (default) gives maximum single-stream speed and owns the full 524,288-token KV pool.
+With `-Np 2 -Kvu` llama.cpp's unified KV cache is shared across slots: a 290,971-token request and
+a short request ran concurrently (shared VRAM stayed ~21.2 GiB), long decode 88.1 tok/s (server),
+short request completed in ~15 s wall (degraded while the long prefill occupied the GPU); long
+prefill 825.6 tok/s (server). Prompt sharing across slots is disabled for sliding-window hybrid
+models without `--swa-full`, matching upstream llama.cpp. The glimmer-turbo fast tree path is
+single-request; `-Np 2` uses standard DFlash-2 drafting (~113-125 tok/s single stream wall).
+
+## Manual build / files
+
+- `patches/glimmer-turbo.patch` - upstream patch (SHA-256 `8c469cf8...db43`), applied to llama.cpp
+  commit `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`).
+- `scripts/build.ps1` - extracts pinned source, applies patch, builds `llama-server` with CUDA/Ninja,
+  copies CUDA runtime DLLs beside the executable. Output: `llama.cpp\build\bin\llama-server.exe`.
+- `scripts/download_models.ps1` + `scripts/fetch_file.py` - parallel ranged download + SHA-256 check of
+  `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`, `dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`,
+  `mmproj-Muse-Glimmer-1.5-30B-INT4.gguf` from `meta-models/Muse-Glimmer-1.5-30B-GGUF` revision
+  `916bf4e6737f6e99751310a7d4c569f21da516aa`.
+- `config/glimmer-compat.jinja` - Muse Glimmer template plus `no_think` direct-answer branch
+  (Apache-2.0, see `LICENSE.apache-2.0`).
+- `proxy/anthropic_compat_proxy.py` - FastAPI/aiohttp compatibility proxy.
+- `LICENSE` - MIT for this repo's original code; `LICENSE.llama.cpp` and
+  `LICENSE.upstream-glimmer-turbo` for upstream components.
+- `bench/` - production-sampling benchmarks: `serve_bench.py` (long-context prefill/decode, needle,
+  asymmetric concurrency), `eval_suite.py` (GPQA/GSM8K/HumanEval; **executes model-generated Python
+  unsandboxed - run only in an isolated environment**), `effort_bench.py`, `vision_probe.py`,
+  `tool_probe.py`, `legacy_compat_replay.py`, `roofline.py`.
+
+## Security / provenance
+
+- The pinned upstream patch was audited (changes only llama.cpp C++/CUDA/common parser files; no
+  network/exec/download code). Official Meta GGUF SHA-256 digests are verified on download against
+  both pinned hashes and the upstream `versions.env` values.
+- Model weights are Apache-2.0 / Meta usage policy; llama.cpp and glimmer-turbo are MIT. See
+  `NOTICE.md` and license files. No weights or NVIDIA CUDA DLLs are redistributed in this repository.
+
+## Hardware / roofline notes
+
+At 262.5 W, dense EXL3 plain-decode HBM floor is **18.99 ms/token** (`17.78 GB / 936.2 GB/s` ->
+52.65 tok/s theoretical no-speculation bound). A stock speculating ExLlama baseline measured **53-62
+wall tok/s (56-64 server)**; the full sm86/Tree-16 build measured **66-128 wall tok/s** on 400-token
+effort prompts (79-82 wall on the 512-token explain bench). glimmer-turbo packs Meta INT4 Q4_K's
+repeated per-256-block scales into 133 bytes (from 144) and uses INT4 tensor-core kernels: packed
+target+draft = **16.23 GB** (`14.49 + 1.74 GB`), HBM floor **17.34 ms/step**; measured warm step
+**23.75 ms** with mean **4.09 emitted tokens/step**, effective **~683 GB/s (73% of 936 GB/s nominal)**;
+predicted 172.0 vs 171.6 measured tok/s, and same-acceptance ceiling **~236 tok/s (+38% theoretical
+headroom, needs kernel work, not config tuning)**. `bench/roofline.py` reproduces the math.
+
+Tuning pilots (single-run T=1.0, ~+/-10% variance): adaptive N=32 `grow 0.01/0.5/0.8` beat fixed
+16/24/32 and early-stop variants overall; `LLAMA_ARG_BATCH` 1536-4096 gave identical 32K prefill
+(~1,453-1,463 tok/s); `--spec-draft-n-max` 4/6/8/10/12/15 was **inconclusive** (no setting won all
+four workloads; n=6 beat 15 on 3/4, n=10's 255 tok/s code outlier had 34% acceptance), so 15 is kept
+for parity with the upstream launcher (the binary's own `--help` default is 3). Other patch env
+knobs are default-on fusions or upstream-tuned; no remaining config lever was found.

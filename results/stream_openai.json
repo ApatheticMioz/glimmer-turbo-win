@@ -1,0 +1,12 @@
+{
+  "model": "qwen4-35b-a3b",
+  "stream": true,
+  "done_marker": true,
+  "chunks": 63,
+  "ttft_s": 0.44,
+  "wall_s": 0.66,
+  "usage": null,
+  "text": "",
+  "tool_calls": {},
+  "tools_mode": false
+}

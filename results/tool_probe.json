@@ -1,0 +1,35 @@
+{
+  "stage1_wall_s": 1.125,
+  "stage1_finish": "tool_calls",
+  "stage1_usage": {
+    "completion_tokens": 85,
+    "prompt_tokens": 683,
+    "total_tokens": 768,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "tool_call_ok": true,
+  "tool_call": {
+    "id": "2yq5aV7DE9109IGGDx7YvBk42qpl6Auj",
+    "name": "get_weather",
+    "args": {
+      "city": "Paris"
+    }
+  },
+  "stage1_content_head": "I'll check the current weather in Paris using the weather tool.",
+  "stage1_reasoning_head": "What is weather in Paris right now? Use get_weather tool.\n\nCall it.",
+  "stage2_wall_s": 0.276,
+  "stage2_finish": "stop",
+  "stage2_usage": {
+    "completion_tokens": 32,
+    "prompt_tokens": 766,
+    "total_tokens": 798,
+    "prompt_tokens_details": {
+      "cached_tokens": 678
+    }
+  },
+  "stage2_content": "The weather in Paris right now is **sunny** with a temperature of **17°C**.",
+  "roundtrip_ok": true,
+  "ok": true
+}

@@ -1,0 +1,45 @@
+[
+  {
+    "wall_s": 2134.836,
+    "usage": {
+      "prompt_tokens": 904849,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_time": 2130.71,
+      "prompt_tokens_per_sec": 424.67,
+      "completion_tokens": 32,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 22,
+        "rejected_prediction_tokens": 128
+      },
+      "completion_time": 2.92,
+      "completion_tokens_per_sec": 10.97,
+      "total_tokens": 904881,
+      "total_time": 2133.63
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 904849,
+      "prompt_ms": 2130710.0,
+      "prompt_per_token_ms": 2.354768585697724,
+      "prompt_per_second": 424.6701803624144,
+      "predicted_n": 32,
+      "predicted_ms": 2920.0,
+      "predicted_per_token_ms": 91.25,
+      "predicted_per_second": 10.95890410958904,
+      "draft_n": 150,
+      "draft_n_accepted": 22
+    },
+    "wall_decode_tps": 0.01,
+    "wall_prefill_tps": 424.7,
+    "server_decode_tps": 10.96,
+    "finish": "length",
+    "content_len": 0,
+    "target_tokens": 930000,
+    "depth": 0.5,
+    "needle": "NEEDLE-7741-0-930000",
+    "recalled": false,
+    "prompt_tokens": 904849
+  }
+]

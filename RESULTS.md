@@ -1,0 +1,173 @@
+# Measured results - RTX 3090 24 GB, Windows 11 native, 262.5 W cap
+
+**Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
+MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. The card's power limit was
+**262.5 W** (driver default 350 W, max 365 W; not raised; community references at 365-420 W + memory
+OC are not directly comparable). All decode numbers are at the model authors' recommended sampling
+**temperature 1.0, top_p 0.95, top_k 64, min_p 0.0** unless marked low-effort/greedy.
+
+**Metric convention:** short-prompt decode ranges (512-token explain and 400-token effort prompts)
+are **wall-derived** (`completion_tokens / wall_s`); long-context 32K/126K/513K prefill and decode
+numbers are llama.cpp **server timings** (`prompt_per_second` / `predicted_per_second`). Both are
+labelled explicitly below.
+
+**Build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
+`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp
+`e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`); compiled natively
+with MSVC 19.44 + CUDA 13.1 (375 targets, sm_86). Models: official Meta
+`meta-models/Muse-Glimmer-1.5-30B-GGUF` revision `916bf4e6737f6e99751310a7d4c569f21da516aa` - INT4
+Q4_K target 15,686,273,440 B (`ded20b3b...deb91`), DFlash-2 drafter 1,883,980,192 B
+(`f60ab6de...61d2`), INT4 vision mmproj 1,664,293,760 B (`7b7ccaf0...2827`), all SHA-256 verified.
+Config: `-c 524288 -ctk q8_0 -ctv q8_0 -fa on -np 1`, `SPEC_TREE_N=32`,
+`SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, CPU-offloaded vision.
+Load 14-22 s; GPU memory 20,836-21,096 MiB used (~20.4-20.6 GiB) with ~3.4 GiB free including desktop.
+
+## Throughput
+
+### Short context, production sampling (wall-derived)
+
+`glimmer_bench` 512-token explanation prompt (warm):
+
+| Config | Wall tok/s (`completion_tokens/wall_s`) | Server tok/s (`predicted_per_second`) |
+|---|---:|---:|
+| Initial (3 runs) | 141.8-152.4 | 146.7-155.3 |
+| Final `min_p=0` (2 runs; run 2 has 165-token prompt cache hit) | 145.4-174.7 | 155.6-178.2 |
+
+`effort_bench` 400-token prompts, 2 runs each (all wall-derived):
+
+| Prompt | low | high | xhigh |
+|---|---:|---:|---:|
+| Code (thread-safe LRU cache) | 198.0-199.0 tok/s | 139.9-150.4 tok/s | 154.4 tok/s |
+| Prose (FlashAttention explanation) | 122.0-126.2 tok/s | 109.9-121.2 tok/s | 124.6-139.4 tok/s |
+| Math (rate problem) | 156.2-166.7 tok/s | 189.6-213.9 tok/s | 188.7-206.2 tok/s |
+
+Raw: `results/bench_final_512k.json`, `results/comparison_glimmer_turbo_initial_bench.json`,
+`results/effort_bench_512k.json`.
+
+### Long context (cold coherent War & Peace / Sherlock corpus; server timing)
+
+`serve_bench.py bench`, 128 generated tokens:
+
+| Prompt tokens | Prefill tok/s (server) | Decode tok/s (server) |
+|---:|---:|---:|
+| 1,095 | 1,102.9 | 713.4 (128 tokens, 121/122 drafts accepted) |
+| 33,155 | 1,240.3 | 386.2 |
+| 124,675 | 962.4 | 260.3 |
+| 512,997 (needle, 64 tok) | 587.5 | 73.2 |
+
+**512K needle:** 512,997-token prompt (secret `NEEDLE-7741-0-530000` at 50% depth); the secret
+surfaced verbatim in the reasoning trace (`"The secret passcode is NEEDLE-7741-0-530000"`), while the
+64-token budget was exhausted before final content (`finish=length`, `content=""`). Wall 874.9 s,
+prefill 587.5 tok/s, decode 73.2 tok/s, 21.3% acceptance, mean len 4.20.
+`results/prefill_coherent.json`, `results/needle_512k.json`.
+
+### Concurrency / shared KV pool
+
+`-np 2 -kvu` (unified 524,288-token KV buffer shared across two slots): single-stream decode falls to
+99.2-111.3 tok/s wall (single-stream server timing 112.8-125.4 tok/s; upstream fast tree path is
+single-request). Asymmetric pair launched together: request A 290,971 prompt tokens + 96 output
+tokens; request B 181 prompt + 96 output tokens. Both markers isolated correctly; long request
+prefill **825.6 tok/s** (server), decode **88.1 tok/s** (server, mean len 4.52); short request wall
+14.95 s (0.44 s prefill at 410 tok/s, decode degraded during overlap). GPU stayed ~21,182 MiB used /
+3,141 MiB free. `results/concurrency_asym_shared_pool.json`, `results/np2_single_bench.json`.
+
+### Vision
+
+- CPU-offloaded INT4 mmproj (default): generated PNG red square / blue circle / green triangle ->
+  6/6 semantic checks, 11.88 s wall total (CPU image encode; component time not separately saved),
+  ~3.4 GiB VRAM free.
+- GPU mmproj (flag removed): 6/6 checks in 1.13 s wall, but leaves too little VRAM headroom at 512K
+  for safe Windows desktop use (not recommended). No raw GPU-VRAM snapshot was saved for this run.
+  `results/vision_cpu_mmproj.json`, `results/vision_gpu_mmproj.json`.
+
+## Quality (production sampling, strict visible-content grading)
+
+WARNING: `bench/eval_suite.py` executes model-generated Python for HumanEval unsandboxed; run only in
+an isolated environment. An early harness bug trimmed code inside docstrings / dropped prompt helpers;
+it was fixed and stored outputs were regraded with robust prompt+completion candidate assembly.
+
+| Benchmark | glimmer-turbo result | Notes / vendor reference |
+|---|---:|---|
+| GPQA-Diamond first 20 (`fingertap/GPQA-Diamond`) | **18/20 = 90.0% strict** | xhigh; base at max_tokens 8192: 15/20 strict, 5 truncated [4,9,10,12,18]. All 5 truncated cases retried uniformly at 16384: 4, 9, 12 resolved correctly; 10 and 18 still length and counted fail. All 18 completed answers correct. Vendor reference 90.91% on 198 (`results/quality_gpqa20_resolved.json`) |
+| GSM8K test first 40 (`openai/gsm8k`) | **39/40 = 97.5%** | low effort, strict visible content, 0 truncations; vendor claim 98-100% |
+| HumanEval test first 40 (`openai/openai_humaneval`) | **40/40 = 100%** | low effort, live unit-test execution with fixed harness; vendor greedy/low claim 97.5% |
+
+Tool call + tool-result roundtrip passed (`get_weather` Paris -> correct 17 C sunny answer, 1.13 s
+stage 1, 0.28 s cached stage 2). Five captured legacy mixed-client fixtures replayed 5/5 HTTP 200
+through the compatibility proxy: `raw_001` returned visible content `"AD"` with 20 top-logprobs
+(`AD -0.008`, `OVER -6.543`); streaming and tool calls passed, `include_usage` emitted. Private
+fixture payloads are not redistributed; sanitized outcomes in `results/legacy_fixture_replay.json`,
+full raw `raw_001` response retained in the local benchmark archive.
+
+## Comparison to other local stacks on the same rig (262.5 W)
+
+All quality numbers below use the same strict visible-content grading and fixed HumanEval harness.
+GPQA truncation policy is uniform: base max_tokens 8192, retry every `finish=length` at 16384,
+still-length = fail (GSM8K base 4096, retries at 8192 for Cascade truncations).
+
+| Stack | Short decode (wall unless marked) | 32K / 126K decode (server) | 523K decode / prefill (server) | Prefill ~128K (server) | GPQA / GSM / HE (%) |
+|---|---:|---:|---:|---:|---|
+| **glimmer-turbo** (INT4 Q4_K + Q4U packing + adaptive 32-tree, 512K q8_0 KV) | **145-175** (explain final wall; 156-178 server) | **386 / 260** | **73.2 / 587.5** | 962 | **90 / 97.5 / 100** |
+| Qwen4-35B-A3B (Seppia v0.7.0 profile 500,224 ctx, DFlash2+vision, top_k 20) | 282-364 (effort high) | 279.5 / 226.0 | - | 6,839 | 90 / 97.5 / 100 |
+| ExLlamaV3 1.7.4 + TabbyAPI + sm86 Tree-16 (512K q4 KV) | 66-128 (effort; 79-82 explain) | 75.0 / 50.5 | 34.7 / 646.5 | 1,306 | 95 / 97.5 / 100 |
+| Nemotron Cascade-3 Q4_NL (512K f16, no drafter, text-only) | 169-176 (explain; 175-178 server) | - | - | - | 60 / 100 / 92.5 |
+| llama.cpp master + PR #35154 Glimmer baseline (256K f16) | 66-82 (explain wall; 66-86 server) | - | - | - | - |
+| TQLLM 3.5.0 TQ_L (512K q8) | ~33 (T=1, no draft; single local probe) | - | - | - | - |
+
+Cascade resolved fractions: GPQA 12/20 (base 6/20), GSM8K 40/40 (base 38/40), HumanEval 37/40.
+ExLlama GPQA 19/20 (base 17/20 + retries 9,18 pass, 10 still length).
+Comparison raw JSONs are shipped in `results/comparison_*.json` (Qwen4 effort/prefill, ExLlama
+bench/effort/prefill/concurrency/1M needle/stock, Cascade bench, llama.cpp baseline bench).
+No raw GPU-VRAM snapshot or 1M during-prompt peak snapshot was saved for the Cascade and ExLlama
+comparison runs; those figures are omitted rather than estimated.
+
+Comparison notes:
+- Qwen4-35B-A3B is **1.7-2.7x faster on identical short effort-high prompts** (per prompt: code
+  1.96-2.38x, prose 2.32-2.70x, math 1.68-1.92x; wall-derived), **5.91x faster at ~33K** and
+  **7.11x faster at ~126-130K** cold prefill (server), while glimmer-turbo is 1.38x faster at ~32K
+  depth decode and 1.15x at ~126K depth decode (server). Qwen4's local Seppia profile caps
+  hand-written ctx at 500,224 (the Qwen4 model natively supports 1,048,576).
+- Glimmer's external advantages: [Artificial Analysis v5.1](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5)
+  index **31 vs Qwen4 24**, ~68% fewer output tokens per task on the
+  [Meta/AA v5.0.2 table](https://research.meta.ai/blog/muse-glimmer-1-5) (66.2K vs 205.1K), higher
+  512K local context profile, and stronger vendor-reported agentic coding scores (DeepSWE v1.1 74.1
+  vs 63.0; Terminal-Bench 4.1 34.9 vs 21.2 per Meta's launch table). These external/vendor numbers
+  are not locally reproduced.
+- Nemotron Cascade-3 Q4_NL is text-only with no drafter; lower quality on our suite; not chosen.
+  ExLlamaV3 sm86/Tree-16 is the ExLlama fallback: idle 21,971 MiB / 2,352 MiB free at 1M, 904,849
+  prompt tokens completed at 424.7 prefill / 11.0 decode (server) with `recalled=false` (only a
+  needle prefix in the truncated reasoning trace); 1M is tight/headless-only, not recommended.
+- glimmer-turbo is a 1-day community patch (upstream tested ~46K ctx, single maintainer); we audited
+  the patch, verified hashes, and tested 512K/tools/vision/concurrency, but long-term stability remains
+  unproven. Keep fallback launchers available.
+
+## Tuning sweeps (pilot, defaults kept)
+
+`results/tree_sweep.json` (single run per workload/config, 384-token prompts, T=1.0/top_p=.95/top_k=64;
+single-run variation is ~5-10%, so treat as a pilot):
+
+| SPEC_TREE_N / GROW | explain warm | explain | code | prose |
+|---|---:|---:|---:|---:|
+| **32 / 0.01,0.5,0.8 (default)** | **171.6** | **178.1** | 178.5 | **165.4** |
+| fixed 16 | 153.7 | 168.9 | 171.8 | 156.1 |
+| fixed 24 | 154.1 | 148.2 | 170.3 | 124.3 |
+| fixed 32 | 145.5 | 148.0 | 140.9 | 118.7 |
+| 32 / 0.02,0.7,0.9 | 153.3 | 165.2 | **186.6** | 145.1 |
+| 32 / 0.0,0.3,0.6 | 159.6 | 160.2 | 160.0 | 165.0 |
+
+Default N=32 adaptive was best overall in this pilot; early-stop helped code slightly but lost
+prose/explain. `results/batch_sweep.json`: `LLAMA_ARG_BATCH` 1536/2048/3072/4096 gave the same 32K
+prompt prefill (~1,453-1,463 tok/s) and wall time (22.8 s); 32-token decode samples were too short to
+conclude decode differences, so 1536 (upstream default) is kept. `--spec-draft-n-max` sweep
+(4/6/8/10/12/15) in `results/draft_n_sweep.json` was **inconclusive**: no setting won all four
+workloads (n=6 beat 15 on 3/4; n=10's 255 tok/s code outlier had 34% acceptance; single-run T=1.0
+variance ~+/-10%), so 15 is kept for parity with the upstream launcher (the built binary's own
+`--help` default is 3).
+
+## Raw evidence
+
+All JSON files are under `results/`: Glimmer throughput/prefill/needle/concurrency/vision/tool/tree/
+batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExLlama, Cascade;
+regraded HumanEval; GSM8K; roofline; `comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp
+baseline speed; sanitized `legacy_fixture_replay.json`. Local benchmark timestamps 2026-12-19 23:18 -
+2026-12-20 05:40.

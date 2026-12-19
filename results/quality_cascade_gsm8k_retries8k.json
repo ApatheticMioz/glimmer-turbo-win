@@ -1,0 +1,36 @@
+[
+  {
+    "i": 2,
+    "ok": true,
+    "pred": 70000.0,
+    "gold": 70000.0,
+    "wall_s": 9.918,
+    "usage": {
+      "completion_tokens": 1798,
+      "prompt_tokens": 94,
+      "total_tokens": 1892,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "stop",
+    "content": "Josh buys a house for $80,000. He then spends $50,000 on repairs, for a total investment of $130,000.  \n\nThe repairs increased the value of the house by 150%. The original value before repairs was $80,000. An increase of 150% means the value went up by 150% of $80,000:  \n\\[ 1.5 \\times 80,000 = 120,000 \\]  \n\nSo the new value of the house is:  \n\\[ 80,000 + 120,000 = 200,000 \\]  \n\nProfit is the final value minus the total money spent:  \n\\[ 200,000 - 130,000 = 70,000 \\]  \n\n#### 70000"
+  },
+  {
+    "i": 37,
+    "ok": true,
+    "pred": 2.0,
+    "gold": 2.0,
+    "wall_s": 22.141,
+    "usage": {
+      "completion_tokens": 4043,
+      "prompt_tokens": 98,
+      "total_tokens": 4141,
+      "prompt_tokens_details": {
+        "cached_tokens": 6
+      }
+    },
+    "finish": "stop",
+    "content": "The total money John has after selling his toys is the amount he spent on video games plus the money he has left. He buys 8 video games at $20 each, so he spends $160, and has $5 left, giving a total of $165.\n\nHe sells each lego set for $15. Let \\(x\\) be the number of lego sets he sells. Then \\(15x = 165\\), so \\(x = 11\\). He started with 13 lego sets, so the number he still has is \\(13 - 11 = 2\\).\n\n#### 2"
+  }
+]

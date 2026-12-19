@@ -1,0 +1,98 @@
+[
+  {
+    "wall_s": 1.224,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 1095,
+      "total_tokens": 1223,
+      "prompt_tokens_details": {
+        "cached_tokens": 145
+      }
+    },
+    "timings": {
+      "cache_n": 145,
+      "prompt_n": 950,
+      "prompt_ms": 861.364,
+      "prompt_per_token_ms": 0.906698947368421,
+      "prompt_per_second": 1102.901909065157,
+      "predicted_n": 128,
+      "predicted_ms": 178.011,
+      "predicted_per_token_ms": 1.4016614173228346,
+      "predicted_per_second": 713.4390571369186,
+      "draft_n": 122,
+      "draft_n_accepted": 121
+    },
+    "wall_decode_tps": 104.59,
+    "wall_prefill_tps": 1271.2,
+    "server_decode_tps": 713.44,
+    "finish": "length",
+    "reasoning_head": "[document bench0]\nCraftsmen\nand industrious artisans, return to your work, your houses, your shops,\nwhere the protection of guards awaits you! You shall receive proper pay\nfor your work. And lastly you too, peasants, come from the forests where\nyou are hiding in terror, return to your huts without fear, in full\nassurance that you will find protection! Markets are established in the\ncity where peas",
+    "content_len": 0,
+    "target_tokens": 1024,
+    "prompt_tokens": 1095
+  },
+  {
+    "wall_s": 27.318,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 33155,
+      "total_tokens": 33283,
+      "prompt_tokens_details": {
+        "cached_tokens": 145
+      }
+    },
+    "timings": {
+      "cache_n": 145,
+      "prompt_n": 33010,
+      "prompt_ms": 26613.956,
+      "prompt_per_token_ms": 0.8062392002423507,
+      "prompt_per_second": 1240.3266917552583,
+      "predicted_n": 128,
+      "predicted_ms": 328.842,
+      "predicted_per_token_ms": 2.589307086614173,
+      "predicted_per_second": 386.20370877199383,
+      "draft_n": 165,
+      "draft_n_accepted": 116
+    },
+    "wall_decode_tps": 4.69,
+    "wall_prefill_tps": 1245.8,
+    "server_decode_tps": 386.2,
+    "finish": "length",
+    "reasoning_head": "[document bench1]\nat in the depth of her soul she too\nhad doubts about this marriage.\n\n“You see he writes,” said she, showing her son a letter of Prince\nAndrew’s, with that latent grudge a mother always has in regard to a\ndaughter’s future married happiness, “he writes that he won’t come\nbefore December. What can be keeping him? Illness, probably! His health\nis very delicate. Don’t tell Natásha. A",
+    "content_len": 0,
+    "target_tokens": 32768,
+    "prompt_tokens": 33155
+  },
+  {
+    "wall_s": 130.204,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 124675,
+      "total_tokens": 124803,
+      "prompt_tokens_details": {
+        "cached_tokens": 145
+      }
+    },
+    "timings": {
+      "cache_n": 145,
+      "prompt_n": 124530,
+      "prompt_ms": 129392.705,
+      "prompt_per_token_ms": 1.0390484622179395,
+      "prompt_per_second": 962.4190173626868,
+      "predicted_n": 128,
+      "predicted_ms": 487.807,
+      "predicted_per_token_ms": 3.841,
+      "predicted_per_second": 260.34886748242644,
+      "draft_n": 172,
+      "draft_n_accepted": 115
+    },
+    "wall_decode_tps": 0.98,
+    "wall_prefill_tps": 963.5,
+    "server_decode_tps": 260.35,
+    "finish": "length",
+    "reasoning_head": "[document bench2]\nody said there were; but as to not meeting with\nmany people in this neighbourhood, I believe there are few\nneighbourhoods larger. I know we dine with four-and-twenty families.”\n\nNothing but concern for Elizabeth could enable Bingley to keep his\ncountenance. His sister was less delicate, and directed her eye towards\nMr. Darcy with a very expressive smile. Elizabeth, for the sake o",
+    "content_len": 0,
+    "target_tokens": 131072,
+    "prompt_tokens": 124675
+  }
+]

@@ -1,0 +1,142 @@
+{
+  "hardware": {
+    "nominal_bw_gbs": 936.2,
+    "fp16_tflops": 142.0,
+    "int8_tops": 284.0,
+    "power_cap_w": 262.5,
+    "author_ref_w": 420.0,
+    "power_scale_of_ref": 0.625
+  },
+  "exl3_plain_decode": {
+    "weights_gb": 17.78,
+    "hbm_floor_ms": 18.99,
+    "max_tok_s_nominal_bw": 52.65,
+    "tq_l_weights_gb": 15.12,
+    "tq_l_hbm_floor_ms": 16.15,
+    "tq_l_max_tok_s": 61.92,
+    "measured_stock_exl3_speculative_wall_tps": [
+      53.3,
+      62.4
+    ],
+    "measured_stock_exl3_speculative_server_tps": [
+      55.8,
+      64.0
+    ],
+    "tq_l_single_probe_t1_no_draft_tps": [
+      32.6,
+      33.0
+    ],
+    "note": "floor is theoretical no-speculation bandwidth bound; stock ExLlama bench used its drafter; TQLLM 32.6-33 is a single probe (log only, not a raw bench JSON)"
+  },
+  "exl3_tree16": {
+    "flops_per_token_gflop": 59.2,
+    "m16_mem_floor_ms": 18.99,
+    "m16_fp16_compute_floor_ms": 6.67,
+    "ideal_m16_bw_ceiling_tps": 842.5,
+    "author_step_ms_420w_docs": 27.7,
+    "scaled_step_ms_at_262_5w": 44.32,
+    "measured_step_ms_local": 44.7,
+    "ceiling_if_all16_at_measured_step": 357.9,
+    "note": "power scaling 0.625 is empirical for compute-bound EXL3 only"
+  },
+  "glimmer_turbo_int4": {
+    "target_file_gb": 15.68627344,
+    "packed_target_gb": 14.489,
+    "packed_draft_gb": 1.74,
+    "packed_total_gb": 16.229,
+    "hbm_floor_ms": 17.34,
+    "measured_step_ms": 23.75,
+    "emitted_tokens_per_step": 4.09,
+    "accepted_drafts_per_step": 3.09,
+    "predicted_tps": 172.0,
+    "measured_tps": 171.56,
+    "effective_bw_gbs": 683.3,
+    "effective_bw_pct": 73.0,
+    "ceiling_same_accept_at_floor_tps": 235.7,
+    "ceiling_perfect_accept_at_measured_step_tps": 673.7
+  },
+  "prefill_measured_tps": {
+    "glimmer_turbo": {
+      "1K": 1102.9,
+      "32K": 1240.3,
+      "126K": 962.4,
+      "513K": 587.5
+    },
+    "exl3_tree16": {
+      "1K": 1373.3,
+      "32K": 1578.0,
+      "126K": 1305.7,
+      "523K": 646.5
+    },
+    "qwen4_live_moe": {
+      "742tok": 1642.5,
+      "33K": 7335.9,
+      "130K": 6839.4
+    },
+    "dense_fp16_peak_tps": 2398.6,
+    "dense_int8_peak_tps": 4797.3
+  },
+  "kv": {
+    "f16_bytes_per_tok": 13312.0,
+    "q8_bytes_per_tok": 7072.0,
+    "q4_bytes_per_tok": 3744.0,
+    "q8_gib_524288": 3.453125,
+    "q4_gib_524288": 1.828125,
+    "q4_gib_1049600": 3.659820556640625,
+    "q8_gib_1048576": 6.90625,
+    "swa_ring_mib_f16": 78.0
+  },
+  "measurement_note": "short-prompt decode ranges are wall-derived (completion_tokens/wall_s) unless labelled server; 32K/126K/513K prefill+decode are server timings; see RESULTS.md",
+  "decode_measured_tps": {
+    "glimmer_turbo": {
+      "short_wall_initial": [
+        141.8,
+        152.4
+      ],
+      "short_wall_final": [
+        145.4,
+        175.0
+      ],
+      "short_server_initial": [
+        146.7,
+        155.3
+      ],
+      "short_server_final": [
+        155.6,
+        178.2
+      ],
+      "32K": 386.2,
+      "126K": 260.3,
+      "513K": 73.2
+    },
+    "qwen4": {
+      "short_effort_high_wall": [
+        281.7,
+        363.6
+      ],
+      "33K": 279.5,
+      "130K": 226.0
+    },
+    "exl3_tree16": {
+      "short_wall_explain_512tok": [
+        79.4,
+        81.9
+      ],
+      "short_wall_effort_400tok": [
+        65.7,
+        128.2
+      ],
+      "short_server_explain_512tok": [
+        84.1,
+        85.1
+      ],
+      "short_server_effort_400tok": [
+        68.1,
+        138.5
+      ],
+      "32K": 75.0,
+      "126K": 50.5,
+      "523K": 34.7
+    }
+  }
+}

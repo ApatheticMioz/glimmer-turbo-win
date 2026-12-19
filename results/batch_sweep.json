@@ -1,0 +1,30 @@
+[
+  {
+    "batch": 1536,
+    "prompt_tokens": 32877,
+    "prefill_tps": 1462.8,
+    "decode_tps": 100.6,
+    "wall": 22.83
+  },
+  {
+    "batch": 2048,
+    "prompt_tokens": 32877,
+    "prefill_tps": 1456.6,
+    "decode_tps": 172.1,
+    "wall": 22.82
+  },
+  {
+    "batch": 3072,
+    "prompt_tokens": 32877,
+    "prefill_tps": 1453.6,
+    "decode_tps": 191.3,
+    "wall": 22.84
+  },
+  {
+    "batch": 4096,
+    "prompt_tokens": 32877,
+    "prefill_tps": 1453.0,
+    "decode_tps": 127.8,
+    "wall": 22.92
+  }
+]

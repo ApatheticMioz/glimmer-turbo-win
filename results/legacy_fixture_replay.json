@@ -1,0 +1,138 @@
+[
+  {
+    "file": "raw_001.bin",
+    "model": "qwen4-35b-a3b",
+    "stream": false,
+    "has_system": false,
+    "tools_kind": null,
+    "reasoning_effort": "none",
+    "http": 200,
+    "wall_s": 0.94,
+    "content_type": "application/json",
+    "finish": "stop",
+    "usage": {
+      "prompt_tokens": 926,
+      "completion_tokens": 1,
+      "total_tokens": 927
+    },
+    "tool_calls": [],
+    "has_logprobs": true,
+    "logprobs_content_len": 1,
+    "top_logprobs_len": 20,
+    "content_head": "AD",
+    "top_logprobs_head": [
+      [
+        "AD",
+        -0.008
+      ],
+      [
+        "OVER",
+        -6.543
+      ]
+    ]
+  },
+  {
+    "file": "raw_002.bin",
+    "model": "qwen4-35b-a3b",
+    "stream": false,
+    "has_system": true,
+    "tools_kind": "anthropic",
+    "reasoning_effort": null,
+    "http": 200,
+    "wall_s": 3.88,
+    "content_type": "application/json; charset=utf-8",
+    "finish": "tool_calls",
+    "usage": {
+      "completion_tokens": 312,
+      "prompt_tokens": 3561,
+      "total_tokens": 3873,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "tool_calls": [
+      "bash"
+    ],
+    "has_logprobs": false,
+    "logprobs_content_len": null,
+    "top_logprobs_len": null,
+    "content_head": "Running the requested echo command."
+  },
+  {
+    "file": "raw_003.bin",
+    "model": "qwen4-35b-a3b",
+    "stream": true,
+    "has_system": false,
+    "tools_kind": "openai",
+    "reasoning_effort": "high",
+    "http": 200,
+    "wall_s": 1.53,
+    "content_type": "text/event-stream",
+    "stream_done": true,
+    "chunks": 221,
+    "usage": {
+      "completion_tokens": 269,
+      "prompt_tokens": 3561,
+      "total_tokens": 3830,
+      "prompt_tokens_details": {
+        "cached_tokens": 3402
+      }
+    },
+    "tool_names": [
+      "bash"
+    ],
+    "content_head": "Running the requested echo via bash, then returning its exact stdout."
+  },
+  {
+    "file": "raw_004.bin",
+    "model": "qwen4-35b-a3b",
+    "stream": false,
+    "has_system": true,
+    "tools_kind": "anthropic",
+    "reasoning_effort": null,
+    "http": 200,
+    "wall_s": 1.18,
+    "content_type": "application/json; charset=utf-8",
+    "finish": "tool_calls",
+    "usage": {
+      "completion_tokens": 202,
+      "prompt_tokens": 3647,
+      "total_tokens": 3849,
+      "prompt_tokens_details": {
+        "cached_tokens": 3402
+      }
+    },
+    "tool_calls": [
+      "finish"
+    ],
+    "has_logprobs": false,
+    "logprobs_content_len": null,
+    "top_logprobs_len": null,
+    "content_head": ""
+  },
+  {
+    "file": "raw_005.bin",
+    "model": "qwen4-35b-a3b",
+    "stream": true,
+    "has_system": false,
+    "tools_kind": "openai",
+    "reasoning_effort": "high",
+    "http": 200,
+    "wall_s": 0.56,
+    "content_type": "text/event-stream",
+    "stream_done": true,
+    "chunks": 38,
+    "usage": {
+      "completion_tokens": 78,
+      "prompt_tokens": 3761,
+      "total_tokens": 3839,
+      "prompt_tokens_details": {
+        "cached_tokens": 3402
+      }
+    },
+    "tool_names": [
+      "finish"
+    ],
+    "content_head": ""
+  }
+]

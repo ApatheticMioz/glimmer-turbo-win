@@ -1,0 +1,87 @@
+[
+  {
+    "i": 4,
+    "ok": true,
+    "strict_pred": "C",
+    "gold": "C",
+    "wall_s": 31.201,
+    "usage": {
+      "completion_tokens": 6465,
+      "prompt_tokens": 425,
+      "total_tokens": 6890,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish": "stop",
+    "content": "The Doppler shift of a stellar line gives the stellar\nradial velocity semi-amplitude $K$.  For the same line\n\n$$\\frac{\\Delta\\lambda}{\\lambda_0}=\\frac{K}{c}\\;,$$\n\nso\n\n$$\\frac{K_1}{K_2}=\\frac{0.03}{0.04}=\\frac34 .$$\n\nBoth planets transit, so $\\sin i\\simeq 1$, and $e=0$.  For a\ncircular orbit\n\n$$K = \\left(\\frac{2\\pi G}{P}\\right)^{1/3}\n\\frac{M_p\\sin i}{(M_*+M_p)^{2/3}} \\propto M_p P^{-1/3},$$\n\nwith $M_*$ common.  Hence\n\n$$\\frac{P_1}{P_2}= \\left[\\frac{M_{p1}/K_1}{M_{p2}/K_2}\\right]^3\n= \\left[\\frac{7}{5}\\cdot\\frac{0.04}{0.03}\\right]^3\n= \\left(\\frac{28}{15}\\right)^3 .$$\n\nBy Kepler's third law $a\\propto P^{2/3}$, so\n\n$$\\frac{a_1}{a_2}= \\left(\\frac{28}{15}\\right)^2 \\approx 3.48.$$\n\nThe equilibrium temperature is\n\n$$T_{\\rm eq} \\propto T_* \\sqrt{\\frac{R_*}{a}}\\,(1-A)^{1/4},$$\n\nwith the same star and the same albedo for both planets.\nThus\n\n$$\\frac{T_{{\\rm eq},1}}{T_{{\\rm eq},2}}\n= \\sqrt{\\frac{a_2}{a_1}} = \\frac{15}{28} \\approx 0.53.$$\n\nAnswer: C"
+  },
+  {
+    "i": 9,
+    "ok": true,
+    "strict_pred": "B",
+    "gold": "B",
+    "wall_s": 53.355,
+    "usage": {
+      "completion_tokens": 10577,
+      "prompt_tokens": 407,
+      "total_tokens": 10984,
+      "prompt_tokens_details": {
+        "cached_tokens": 145
+      }
+    },
+    "finish": "stop",
+    "content": "The $pp$ neutrino continuum ends at $0.42\\,{\\rm MeV}$ and the\n$pep$ neutrino is a line at $1.442\\,{\\rm MeV}$.\nIn $700-900\\,{\\rm keV}$ the $pp$-chain contributes the\n$^{8}{\\rm B}$ continuum from $pp$-III and the $^{7}{\\rm Be}$\nelectron-capture line at $0.862\\,{\\rm MeV}$, in band 2, from\n$pp$-II.\n\nStopping $pp$-III removes $^{8}{\\rm B}$ neutrinos from those\narriving now, after the $\\approx 8.5$ min Sun-Earth transit.\nThe $^{7}{\\rm Be}$ population, with a $53\\,{\\rm d}$ lifetime,\nand hence the $^{7}{\\rm Be}$ line flux $\\sim 4\\times10^{9}\\,\n{\\rm cm^{-2}s^{-1}}$, is essentially unchanged in $8.5$ min,\nand the $pp$-III branching is only $\\sim10^{-3}$ of $pp$-II.\n\nBand 1 then contains essentially only the CNO continua,\n$^{13}{\\rm N}$ and $^{15}{\\rm O}$, $\\sim10^{8}\\,{\\rm cm^{-2}s^{-1}}$\nin a $100\\,{\\rm keV}$ bin, whereas band 2 is dominated by the\n$^{7}{\\rm Be}$ line.  Hence\n\n$$\\frac{{\\rm Flux}(700-800\\,{\\rm keV})}{{\\rm Flux}(800-900\\,{\\rm keV})}\n\\sim \\frac{10^{8}}{4\\times10^{9}} \\sim 10^{-2}.$$\n\nAnswer: B"
+  },
+  {
+    "i": 10,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "B",
+    "wall_s": 109.118,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 472,
+      "total_tokens": 16856,
+      "prompt_tokens_details": {
+        "cached_tokens": 145
+      }
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 12,
+    "ok": true,
+    "strict_pred": "B",
+    "gold": "B",
+    "wall_s": 28.1,
+    "usage": {
+      "completion_tokens": 4879,
+      "prompt_tokens": 351,
+      "total_tokens": 5230,
+      "prompt_tokens_details": {
+        "cached_tokens": 145
+      }
+    },
+    "finish": "stop",
+    "content": "The impact parameter at conjunction for a circular orbit is\n\n$$b = \\frac{a\\cos i}{R_*}$$\n\nCoplanarity gives the same inclination $i$ for both planets, so\n\n$$\\frac{b_2}{b_1} = \\frac{a_2}{a_1}.$$\n\nFor the known planet $b_1 = 0.2$. A transit, and for a circular orbit the corresponding occultation, requires the projected centre to pass within about a stellar radius of the centre,\n\n$$b_2 \\lesssim 1,$$\n\nwith $R_{p2}/R_* \\ll 1$ giving only a small correction. Hence\n\n$$\\frac{a_2}{a_1} \\lesssim \\frac{1}{0.2} = 5.$$\n\nBy Kepler's third law $P \\propto a^{3/2}$ for the same star, so\n\n$$P_2 \\lesssim P_1\\left(\\frac{a_2}{a_1}\\right)^{3/2}\n= 3\\,{\\rm d}\\times 5^{3/2} \\approx 33.5\\ {\\rm d}.$$\n\nAnswer: B"
+  },
+  {
+    "i": 18,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "D",
+    "wall_s": 109.514,
+    "usage": {
+      "completion_tokens": 16384,
+      "prompt_tokens": 315,
+      "total_tokens": 16699,
+      "prompt_tokens_details": {
+        "cached_tokens": 145
+      }
+    },
+    "finish": "length",
+    "content": ""
+  }
+]

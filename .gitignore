@@ -1,0 +1,9 @@
+/llama.cpp/
+/models/
+/downloads/
+/.venv-proxy/
+/**/__pycache__/
+*.pyc
+*.log
+bench/eval_cache/
+

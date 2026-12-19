@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-20 02:24:11 +05:00",
+  "tag": "glimmer_turbo_conc_done",
+  "gpu": "2026/12/20 02:24:10.942, NVIDIA GeForce RTX 3090, 21182 MiB, 3141 MiB, 24576 MiB, 0 %, 55, 161.07 W, 262.50 W, 1695 MHz, 9751 MHz",
+  "ram_free_gib": 1.87,
+  "ram_visible_gib": 31.1,
+  "d_free_gib": 355.39,
+  "processes": [
+    {
+      "name": "llama-server",
+      "id": 13908,
+      "ws_mib": 19320.9,
+      "cpu_s": 739.1
+    },
+    {
+      "name": "python",
+      "id": 23728,
+      "ws_mib": 4.2,
+      "cpu_s": 0
+    },
+    {
+      "name": "python",
+      "id": 28596,
+      "ws_mib": 60.5,
+      "cpu_s": 0.8
+    }
+  ]
+}

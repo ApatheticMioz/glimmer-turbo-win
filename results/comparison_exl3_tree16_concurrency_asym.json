@@ -1,0 +1,89 @@
+{
+  "wall_s": 321.894,
+  "total_completion_tokens": 192,
+  "aggregate_decode_tps": 0.6,
+  "workers": [
+    {
+      "wall_s": 321.89,
+      "usage": {
+        "prompt_tokens": 286401,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_time": 319.05,
+        "prompt_tokens_per_sec": 897.67,
+        "completion_tokens": 96,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 75,
+          "rejected_prediction_tokens": 240
+        },
+        "completion_time": 1.81,
+        "completion_tokens_per_sec": 52.97,
+        "total_tokens": 286497,
+        "total_time": 320.87
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 286401,
+        "prompt_ms": 319050.0,
+        "prompt_per_token_ms": 1.1139975069919448,
+        "prompt_per_second": 897.6680771039022,
+        "predicted_n": 96,
+        "predicted_ms": 1810.0,
+        "predicted_per_token_ms": 18.854166666666668,
+        "predicted_per_second": 53.03867403314918,
+        "draft_n": 315,
+        "draft_n_accepted": 75
+      },
+      "wall_decode_tps": 0.3,
+      "wall_prefill_tps": 897.7,
+      "server_decode_tps": 53.04,
+      "finish": "length",
+      "content_len": 0,
+      "worker": 0,
+      "marker": "MARKER-913-0",
+      "marker_ok": true
+    },
+    {
+      "wall_s": 11.514,
+      "usage": {
+        "prompt_tokens": 181,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_time": 0.37,
+        "prompt_tokens_per_sec": 489.19,
+        "completion_tokens": 96,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 76,
+          "rejected_prediction_tokens": 224
+        },
+        "completion_time": 4.43,
+        "completion_tokens_per_sec": 21.67,
+        "total_tokens": 277,
+        "total_time": 4.8
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 181,
+        "prompt_ms": 370.0,
+        "prompt_per_token_ms": 2.044198895027624,
+        "prompt_per_second": 489.18918918918916,
+        "predicted_n": 96,
+        "predicted_ms": 4430.0,
+        "predicted_per_token_ms": 46.145833333333336,
+        "predicted_per_second": 21.670428893905193,
+        "draft_n": 300,
+        "draft_n_accepted": 76
+      },
+      "wall_decode_tps": 8.34,
+      "wall_prefill_tps": 489.2,
+      "server_decode_tps": 21.67,
+      "finish": "length",
+      "content_len": 0,
+      "worker": 1,
+      "marker": "MARKER-913-1",
+      "marker_ok": true
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "i": 9,
+    "ok": true,
+    "strict_pred": "B",
+    "gold": "B",
+    "wall_s": 138.826,
+    "usage": {
+      "prompt_tokens": 407,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_time": 0.7,
+      "prompt_tokens_per_sec": 581.43,
+      "completion_tokens": 14656,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 11400,
+        "rejected_prediction_tokens": 37440
+      },
+      "completion_time": 137.95,
+      "completion_tokens_per_sec": 106.24,
+      "total_tokens": 15063,
+      "total_time": 138.68
+    },
+    "finish": "stop",
+    "content": "The $pp$ chain branches after ${}^{3}{\\rm He}$ formation are\n\n* pp-I: ${}^{3}{\\rm He}+{}^{3}{\\rm He}\\to {}^{4}{\\rm He}+2p$\n* pp-II: ${}^{3}{\\rm He}+{}^{4}{\\rm He}\\to {}^{7}{\\rm Be}+\\gamma$,\n  ${}^{7}{\\rm Be}+e^{-}\\to {}^{7}{\\rm Li}+\\nu_{e}$, with the\n  $862\\,{\\rm keV}$ line, $89\\%$ of the ${}^{7}{\\rm Be}$ flux\n  $\\approx 5\\times10^{9}\\,{\\rm cm^{-2}s^{-1}}$,\n* pp-III: ${}^{3}{\\rm He}+{}^{4}{\\rm He}\\to {}^{7}{\\rm Be}+\\gamma$,\n  ${}^{7}{\\rm Be}+p\\to {}^{8}{\\rm B}+\\gamma$,\n  ${}^{8}{\\rm B}\\to {}^{8}{\\rm Be}+e^{+}+\\nu_{e}$, continuum to\n  $\\sim15\\,{\\rm MeV}$, flux $\\sim5\\times10^{6}\\,{\\rm cm^{-2}s^{-1}}$.\n\nStopping pp-III removes the already negligible ${}^{8}{\\rm B}$\ncontinuum.  $8.5\\,{\\rm min}>8.3\\,{\\rm min}$ light travel time,\nand ${}^{8}{\\rm B}$ lives $<1\\,{\\rm s}$, so no ${}^{8}{\\rm B}$\nneutrinos arrive now.  The ${}^{7}{\\rm Be}$ line is pp-II,\nnot pp-III, and its $53\\,{\\rm d}$ lifetime means its rate is\nunchanged; it lies in the $800$--$900\\,{\\rm keV}$ band.\n\nThe $700$--$800\\,{\\rm keV}$ band has no line.  It is filled\nonly by the CNO continuum, ${}^{13}{\\rm N}$ and ${}^{15}{\\rm O}$,\n$\\sim10^{8}\\,{\\rm cm^{-2}s^{-1}}$ per $100\\,{\\rm keV}$, versus\n$\\sim4.5\\times10^{9}\\,{\\rm cm^{-2}s^{-1}}$ of ${}^{7}{\\rm Be}$\nline in the $800$--$900\\,{\\rm keV}$ band.  Hence\n\n$$\\frac{\\Phi(700\\!-\\!800)}{\\Phi(800\\!-\\!900)}\\approx\n\\frac{1.2\\times10^{8}}{4.6\\times10^{9}}\\sim 2\\!-\\!3\\times10^{-2}\n\\sim 10^{-2}.$$\n\nAnswer: B"
+  },
+  {
+    "i": 10,
+    "ok": false,
+    "strict_pred": null,
+    "gold": "B",
+    "wall_s": 184.567,
+    "usage": {
+      "prompt_tokens": 472,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_time": 0.37,
+      "prompt_tokens_per_sec": 1275.68,
+      "completion_tokens": 16384,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 12104,
+        "rejected_prediction_tokens": 52096
+      },
+      "completion_time": 184.06,
+      "completion_tokens_per_sec": 89.02,
+      "total_tokens": 16856,
+      "total_time": 184.45
+    },
+    "finish": "length",
+    "content": ""
+  },
+  {
+    "i": 18,
+    "ok": true,
+    "strict_pred": "D",
+    "gold": "D",
+    "wall_s": 110.461,
+    "usage": {
+      "prompt_tokens": 315,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_time": 0.28,
+      "prompt_tokens_per_sec": 1125.0,
+      "completion_tokens": 10045,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 7485,
+        "rejected_prediction_tokens": 30915
+      },
+      "completion_time": 110.07,
+      "completion_tokens_per_sec": 91.26,
+      "total_tokens": 10360,
+      "total_time": 110.37
+    },
+    "finish": "stop",
+    "content": "Solid sulfur is $S_8$.  With chlorine:\n\n$$S_8 + 8Cl_2 \\to 8SCl_2$$\n\n$SCl_2$, sulfur dichloride, is a bright red liquid.  Its hydrolysis gives sulfur back, strong acid $HCl$, and weak acid $H_2SO_3$ from $SO_2$.\n\nWith hydrogen:\n\n$$SCl_2 + 2H_2 \\to H_2S + 2HCl$$\n\n$H_2S$ is extremely hazardous.  $H_2 + Cl_2 \\to 2HCl$, and liquid $HCl$ is a non-aqueous solvent.\n\n$H_2S$ is bent, with a $C_2$ axis and two vertical mirror planes.\n\nAnswer: D"
+  }
+]
