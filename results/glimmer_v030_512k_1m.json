@@ -39,91 +39,32 @@
       "verify": "fresh mirror extraction of pinned tarball + 3 patches: git apply --check exit 0; all 24 source files SHA-256 match build tree"
     },
     "source_hashes": {
-      "common/arg.cpp": {
-        "sha256": "564ad7f7ae267c126e4f3cc6329bdf7f4ee4d33779674e3ee778f0b847d29dab",
-        "size": 235492
-      },
-      "src/llama-graph.h": {
-        "sha256": "134d0afe73af094e351f120637ab3f393e88bc687beff7f3dce38665fa61b569",
-        "size": 60641
-      },
-      "src/llama-graph.cpp": {
-        "sha256": "16b4da948eb7078a86cc2a609e5e38deb18a70850f0ec20294221939fc52ccd4",
-        "size": 191306
-      },
-      "src/llama-kv-cache.h": {
-        "sha256": "c53266671cc9215f4237031ee723f1844f14956d1400d616c8e42f3f9819226b",
-        "size": 19873
-      },
-      "src/llama-kv-cache.cpp": {
-        "sha256": "f8512027c9424e60c9def2a4bc885f083c801e5de62059ead1e43ea7d127b9f2",
-        "size": 121943
-      },
-      "src/llama-kv-cache-iswa.h": {
-        "sha256": "3f0d15016eb87faab35663179f3259500949d78d07148d8571955e9b76c591e1",
-        "size": 5187
-      },
-      "src/llama-kv-cache-iswa.cpp": {
-        "sha256": "54607e48af8fae80ce4b1a28025baaec71e85a2fdad0b7ea882bcb1c79f4bf85",
-        "size": 12003
-      },
-      "src/llama-memory-hybrid-iswa.h": {
-        "sha256": "a26cdbed99668dd1dbdf0873971702f4a8333889ba3ad5bb348b40371fba67c8",
-        "size": 4685
-      },
-      "src/llama-memory-hybrid-iswa.cpp": {
-        "sha256": "ef3626dffd355650a1bd5c168e9f6727cc212007a4eb065bace0e30ce1956904",
-        "size": 10326
-      },
-      "src/llama-memory.h": {
-        "sha256": "fb17ba00b2ef0a4c648cd871d35b9aad12cc3f27b47d29e45030c082d20ff77e",
-        "size": 6365
-      },
-      "src/llama-model.cpp": {
-        "sha256": "147cdd35a746916bb8f4cd508cac1b2dac2614421324217007cbfa8b55e1d6a5",
-        "size": 186340
-      },
-      "src/llama-mmap.cpp": {
-        "sha256": "681e6065c7d291536a22b257f2c0c128eed4c06c3c522937e36e473f1c39ea9b",
-        "size": 38913
-      },
-      "src/llama-context.cpp": {
-        "sha256": "f41f23653e5390e7003bac8ef3321ff9d15afe1703dbc754567a2dcea34033cd",
-        "size": 216648
-      },
-      "ggml/include/ggml.h": {
-        "sha256": "83c1e07276f390efa0bd4a13fd803aa8bfeeaf03dbf89c3bbb231518c3b47332",
-        "size": 119975
-      },
-      "ggml/src/ggml.c": {
-        "sha256": "9b2b3d987f673e3062f0948c66d101784129f1a547091f604781b4022f6f4664",
-        "size": 279403
-      },
-      "ggml/src/ggml-cpu/ops.cpp": {
-        "sha256": "79eb7bab0042ef44bc98a1740597d7efb7e83985fbfd0e019ae24de28253ed18",
-        "size": 458003
-      },
-      "ggml/src/ggml-cuda/fattn.cu": {
-        "sha256": "56c996e45515b199daf8d9c221e7bee5eb78814c36d703c698c599a3270b17a1",
-        "size": 51543
-      },
-      "ggml/src/ggml-cuda/smallops.cu": {
-        "sha256": "713725b95c0b14e78479f719b0d36663db4217e4a253142d28a34ae239204204",
-        "size": 28196
-      },
-      "ggml/src/ggml-cuda/smallops-fattn.cuh": {
-        "sha256": "1a58428f18b33e665f55bbe8de7809cc62636bd693a3b11097f8a621fa5b128c",
-        "size": 45192
-      },
-      "ggml/src/ggml-cuda/smallops-kernels.cuh": {
-        "sha256": "304e227aecee92e77e5cd1d148987a539cfb6715f18c8af9c0573e386be8b662",
-        "size": 13488
-      },
-      "ggml/src/ggml-cuda/smallops.cuh": {
-        "sha256": "85e7074625d406ab384bb3f802fb535dbd2eb9c960611f80d92faef726349e20",
-        "size": 1497
-      }
-    }
+      "common/arg.cpp": "564ad7f7ae267c126e4f3cc6329bdf7f4ee4d33779674e3ee778f0b847d29dab",
+      "common/common.cpp": "7a1ff15cb23824ed1af21f31df94aa8b5e7c7e095aefa219191d5de6f5684ae3",
+      "common/common.h": "e52a3556b1978e869f71474b0ee88ce8d6834f998a306ade13b2f0b6ff259281",
+      "common/spec-tree.cpp": "08e742e68bc5117a7d20478caf853e6847017b039389bc552f363518850acc95",
+      "common/speculative.cpp": "86808b70763b93ceba163aa03f2ee8bd8f590293df7a68fb61a71e68d4cc2fc9",
+      "ggml/include/ggml.h": "83c1e07276f390efa0bd4a13fd803aa8bfeeaf03dbf89c3bbb231518c3b47332",
+      "ggml/src/ggml-cpu/ops.cpp": "79eb7bab0042ef44bc98a1740597d7efb7e83985fbfd0e019ae24de28253ed18",
+      "ggml/src/ggml-cuda/fattn.cu": "56c996e45515b199daf8d9c221e7bee5eb78814c36d703c698c599a3270b17a1",
+      "ggml/src/ggml-cuda/smallops-fattn.cuh": "1a58428f18b33e665f55bbe8de7809cc62636bd693a3b11097f8a621fa5b128c",
+      "ggml/src/ggml-cuda/smallops-kernels.cuh": "304e227aecee92e77e5cd1d148987a539cfb6715f18c8af9c0573e386be8b662",
+      "ggml/src/ggml-cuda/smallops.cu": "713725b95c0b14e78479f719b0d36663db4217e4a253142d28a34ae239204204",
+      "ggml/src/ggml.c": "9b2b3d987f673e3062f0948c66d101784129f1a547091f604781b4022f6f4664",
+      "include/llama.h": "80f43659c4d6eaec1705ae4d106d23aff6e2b0854b6e7b35fa0068bd3f367cf9",
+      "src/llama-context.cpp": "f41f23653e5390e7003bac8ef3321ff9d15afe1703dbc754567a2dcea34033cd",
+      "src/llama-graph.cpp": "16b4da948eb7078a86cc2a609e5e38deb18a70850f0ec20294221939fc52ccd4",
+      "src/llama-graph.h": "134d0afe73af094e351f120637ab3f393e88bc687beff7f3dce38665fa61b569",
+      "src/llama-kv-cache-iswa.cpp": "54607e48af8fae80ce4b1a28025baaec71e85a2fdad0b7ea882bcb1c79f4bf85",
+      "src/llama-kv-cache-iswa.h": "3f0d15016eb87faab35663179f3259500949d78d07148d8571955e9b76c591e1",
+      "src/llama-kv-cache.cpp": "f8512027c9424e60c9def2a4bc885f083c801e5de62059ead1e43ea7d127b9f2",
+      "src/llama-kv-cache.h": "c53266671cc9215f4237031ee723f1844f14956d1400d616c8e42f3f9819226b",
+      "src/llama-memory-hybrid-iswa.cpp": "ef3626dffd355650a1bd5c168e9f6727cc212007a4eb065bace0e30ce1956904",
+      "src/llama-memory-hybrid-iswa.h": "a26cdbed99668dd1dbdf0873971702f4a8333889ba3ad5bb348b40371fba67c8",
+      "src/llama-memory.h": "fb17ba00b2ef0a4c648cd871d35b9aad12cc3f27b47d29e45030c082d20ff77e",
+      "src/llama-model.cpp": "147cdd35a746916bb8f4cd508cac1b2dac2614421324217007cbfa8b55e1d6a5"
+    },
+    "source_hashes_count": 24
   },
   "features": {
     "hybrid_swa_kv": "--cache-type-k-swa / --cache-type-v-swa (-ctks/-ctvs) select separate base/global vs SWA KV types; global q4_1/q4_1 + SWA q8_0/q8_0 used for the 1M plan; draft swa_full=false guard and O(1) common_draft_tree_builder::set_history included.",
@@ -684,14 +625,6 @@
         "32k": true
       }
     },
-    "preserved_peerC_parity": {
-      "dll_new_sha256": "979e7dd7f144b8f4aa2d8c04a7f156e67d70f77201fef36bad933b419467d97d",
-      "dll_bak_sha256": "ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977",
-      "match_648_and_32k": {
-        "648": true,
-        "32k": true
-      }
-    },
     "exact_505k_parity": {
       "prompt_tokens": 505540,
       "seed": 2026,
@@ -699,6 +632,14 @@
       "baseline_message_sha256": "75e002f8d60a5c5c225e8b07550ebed87269367fcd13b584d0547bd53cde9a05",
       "match": true,
       "note": "same 505,540-token prompt, jinja template, Q8/Q8, GLIMMER_Q8_ATTN=1, GLIMMER_MASK_FREE=1, max_tokens=256; exact match to prior W8 baseline full-message SHA"
+    },
+    "initial_v030_parity_check": {
+      "dll_new_sha256": "979e7dd7f144b8f4aa2d8c04a7f156e67d70f77201fef36bad933b419467d97d",
+      "dll_bak_sha256": "ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977",
+      "match_648_and_32k": {
+        "648": true,
+        "32k": true
+      }
     }
   },
   "windows_ram_mmap_fix": {
@@ -1433,58 +1374,6 @@
     },
     "scope_caveat": "Full 856,289-token prefill/needle proof executed on q4_1/q4_1 + SWA q8_0 with SPEC_TREE_N=16; q8_0/q4_1 verified load/VRAM only (2,005 MiB free). SPEC_TREE_N=16 vs 32 was not repeated separately on a full 1M prefill."
   },
-  "preserved_peerC_120k": {
-    "load_results": [
-      {
-        "name": "q8q8_2plane",
-        "prefill_tok_s": 1086.0754277927463,
-        "decode_tok_s": 215.64573211726056,
-        "mem_idle": {
-          "workingset_mib": 3174.6,
-          "private_mib": 21763.1
-        },
-        "message_sha256": "2ba9d94edbc6ba0910a2ded0376eb8d39e2081054c7b57fb75054512fd57e470"
-      },
-      {
-        "name": "q8q8_q8blk",
-        "prefill_tok_s": 1133.9159426826322,
-        "decode_tok_s": 163.70573284636762,
-        "mem_idle": {
-          "workingset_mib": 3177.5,
-          "private_mib": 21871.2
-        },
-        "message_sha256": "e397e15360ef26ce456d79dc2ef84069847a3f9ca43d60463bb41031273fb22f"
-      },
-      {
-        "name": "q8q4_q8blk",
-        "prefill_tok_s": 1124.5102321029924,
-        "decode_tok_s": 229.64159700871556,
-        "mem_idle": {
-          "workingset_mib": 3175.6,
-          "private_mib": 21690.8
-        },
-        "message_sha256": "7eee19e6e1b5f99d712159c2e86841a6cb1b76ff54a780f49548ec6a2a8410ef"
-      },
-      {
-        "name": "q4q4_q8blk",
-        "prefill_tok_s": 1178.0756008292012,
-        "decode_tok_s": 214.82729570345407,
-        "mem_idle": {
-          "workingset_mib": 3176.2,
-          "private_mib": 21507.5
-        },
-        "message_sha256": "69d2c878ca0d60321fac1e4ff5a82949b21bf3b9f3011dbd67ae38130778b447"
-      }
-    ],
-    "ram_mmap_before_mib": 16468.5,
-    "ram_mmap_after_mib": {
-      "q8q8_2plane": 3174.6,
-      "q8q8_q8blk": 3177.5,
-      "q8q4_q8blk": 3175.6,
-      "q4q4_q8blk": 3176.2
-    },
-    "note": "Earlier integrated-build 120K A/B evidence; preserved here after v0.3.0 RAM/VRAM and 1M runs."
-  },
   "gpqa_spot_rows_0_9": {
     "config": {
       "ctx": 32768,
@@ -1677,7 +1566,9 @@
           "i": 4,
           "ok": false,
           "pred": "C",
-          "gold": "C"
+          "gold": "C",
+          "finish": "length",
+          "strict_pred": null
         },
         {
           "i": 5,
@@ -1707,11 +1598,20 @@
           "i": 9,
           "ok": false,
           "pred": "A",
-          "gold": "B"
+          "gold": "B",
+          "finish": "length",
+          "strict_pred": null
         }
-      ]
+      ],
+      "budget_note": "base 8,192 budget only (no 16K retry); both rows 4 and 9 passed on 16K retry (10/10 resolved)"
     },
-    "note": "Both v0.3 configs beat baseline 8/10 on rows 0..9: row 4 now passes strictly, row 9 remains finish=length with no answer. This is a spot check, not a full N=100 rerun; see glimmer_gpqa_extra80_summary.json for N=100 provenance."
+    "note": "Both v0.3 configs beat baseline 8/10 on rows 0..9: row 4 now passes strictly, row 9 remains finish=length with no answer. This is a spot check, not a full N=100 rerun; see glimmer_gpqa_extra80_summary.json for N=100 provenance.",
+    "protocol_note": "Spot check on rows 0-9 using base 8,192 max_tokens only (no 16,384 retry). Baseline pre-v0.3.0 scored 8/10 at the base 8,192 budget (rows 4 and 9 hit finish=length) and 10/10 under the full 16,384 retry protocol (quality_gpqa20_resolved.json).",
+    "baseline_pre_v030_with_16k_retry": {
+      "passed": 10,
+      "total": 10,
+      "source": "results/quality_gpqa20_resolved.json"
+    }
   },
   "ud_q4kxl_probe": {
     "name": "UD-Q4_K_XL",
@@ -1751,11 +1651,11 @@
   },
   "mask_free_integration_notes": {
     "patches_applied": [
-      "02_mask_free_attention.patch",
-      "02b_mask_free_smallops.patch"
+      "mask-free graph/context hunks",
+      "mask-free smallops hunks"
     ],
     "rebased_hunks": [
-      "02b smallops.cu launch_attn: merged Mask-Free branch with Peer C W16 q8blk prefill; added smallops_attn_q8blk_w16_maskfree",
+      "smallops.cu launch_attn: merged Mask-Free branch with v0.3.0 W16 q8blk prefill; added smallops_attn_q8blk_w16_maskfree",
       "02b smallops-fattn.cuh q8blk template args: fixed <W,KQ4,VQ4,true,false>; w16 kernel templated on MASKFREE with keep-bit mask parity",
       "02 fattn.cu get_alloc_size: compact-mask nodes return ggml_nbytes(dst) instead of aborting during graph reserve/memory fitting; compute-time GGML_ABORT fail-closed guard retained"
     ]
@@ -1768,7 +1668,59 @@
     "1M full 856K prefill was executed on q4_1/q4_1 only; q8_0/q4_1 was load/VRAM-verified (2,005 MiB free) but not full-prefill tested. SPEC_TREE_N=16 vs 32 was not repeated separately at 1M.",
     "Decode tok/s varies strongly with T=1 draft acceptance; lprof srv.step is the stable kernel-latency metric.",
     "1M q8_0/q8_0 KV is not claimed to fit 24 GB; the 1M fit relies on the hybrid global q4_1 (or q8_0/q4_1) + SWA q8_0 plan with mask-free attention.",
-    "GPQA rows 0..9 spot check (9/10 vs baseline 8/10) is not a full N=100 rerun; N=100 provenance mixes pre-W8 first-20 and release-W8 extra-80 as documented in glimmer_gpqa_extra80_summary.json.",
+    "GPQA rows 0..9 spot check (9/10 vs baseline 8/10) is not a full N=100 rerun; N=100 provenance mixes pre-W8 first-20 and release-W8 extra-80 as documented in glimmer_gpqa_extra80_summary.json. (Note: both v0.3.0 and the 8/10 baseline count are base-8,192 no-retry; under the 16K retry protocol baseline scored 10/10 on rows 0-9.)",
     "UD-Q4_K_XL probe used a short 1,396-token prompt without draft speculative decoding; decode 36.50 tok/s is not comparable to tree-drafting configs."
-  ]
+  ],
+  "initial_v030_120k_check": {
+    "load_results": [
+      {
+        "name": "q8q8_2plane",
+        "prefill_tok_s": 1086.0754277927463,
+        "decode_tok_s": 215.64573211726056,
+        "mem_idle": {
+          "workingset_mib": 3174.6,
+          "private_mib": 21763.1
+        },
+        "message_sha256": "2ba9d94edbc6ba0910a2ded0376eb8d39e2081054c7b57fb75054512fd57e470"
+      },
+      {
+        "name": "q8q8_q8blk",
+        "prefill_tok_s": 1133.9159426826322,
+        "decode_tok_s": 163.70573284636762,
+        "mem_idle": {
+          "workingset_mib": 3177.5,
+          "private_mib": 21871.2
+        },
+        "message_sha256": "e397e15360ef26ce456d79dc2ef84069847a3f9ca43d60463bb41031273fb22f"
+      },
+      {
+        "name": "q8q4_q8blk",
+        "prefill_tok_s": 1124.5102321029924,
+        "decode_tok_s": 229.64159700871556,
+        "mem_idle": {
+          "workingset_mib": 3175.6,
+          "private_mib": 21690.8
+        },
+        "message_sha256": "7eee19e6e1b5f99d712159c2e86841a6cb1b76ff54a780f49548ec6a2a8410ef"
+      },
+      {
+        "name": "q4q4_q8blk",
+        "prefill_tok_s": 1178.0756008292012,
+        "decode_tok_s": 214.82729570345407,
+        "mem_idle": {
+          "workingset_mib": 3176.2,
+          "private_mib": 21507.5
+        },
+        "message_sha256": "69d2c878ca0d60321fac1e4ff5a82949b21bf3b9f3011dbd67ae38130778b447"
+      }
+    ],
+    "ram_mmap_before_mib": 16468.5,
+    "ram_mmap_after_mib": {
+      "q8q8_2plane": 3174.6,
+      "q8q8_q8blk": 3177.5,
+      "q8q4_q8blk": 3175.6,
+      "q4q4_q8blk": 3176.2
+    },
+    "note": "Earlier integrated-build 120K A/B evidence; preserved here after v0.3.0 RAM/VRAM and 1M runs."
+  }
 }

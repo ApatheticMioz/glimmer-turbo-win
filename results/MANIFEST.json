@@ -248,8 +248,8 @@
     },
     {
       "file": "glimmer_v030_512k_1m.json",
-      "bytes": 51818,
-      "sha256": "78fb151cee3a46fcde5f2af22611621c157a03bf8a4cd0a70714c7c52e629fa1"
+      "bytes": 51835,
+      "sha256": "691a14694382529f2171ca8a937f3be4bc311b77dac13d00378f3b28f138f6a3"
     },
     {
       "file": "glimmer_w16_occ2_rejected.json",

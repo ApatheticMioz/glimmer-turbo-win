@@ -272,6 +272,7 @@ class RepoTests(unittest.TestCase):
         path_pat = r"C:" + r"\\Users|D:" + r"\\LLM"
         proxy_name_pat = "(?i)" + "cas" + "tor"
         extra_path_pat = "Ap" + "ath(?!etic)"
+        internal_peer_pat = r"(?i)\bpeer\s*[a-z0-9]|peerc\b"
         token_pat = "gh" + "o_[A-Za-z0-9]{10,}|github_" + "pat_[A-Za-z0-9_]{10,}|sk-" + "[A-Za-z0-9]{20,}"
         files = [ROOT / "README.md", ROOT / "RESULTS.md", ROOT / "proofs/verify_kernel_proofs.py"]
         files += sorted((ROOT / "results").glob("*.json"))
@@ -282,6 +283,7 @@ class RepoTests(unittest.TestCase):
             self.assertNotRegex(text, path_pat, str(p))
             self.assertNotRegex(text, proxy_name_pat, str(p))
             self.assertNotRegex(text, extra_path_pat, str(p))
+            self.assertNotRegex(text, internal_peer_pat, str(p))
             self.assertNotRegex(text, token_pat, str(p))
 
 

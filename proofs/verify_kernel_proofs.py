@@ -975,8 +975,9 @@ sec("1d_roofline_vram", {
     "roofline": roof,
 })
 
-out_path = os.path.join(HERE, "verify_kernel_proofs_results.json")
-with open(out_path, "w", encoding="utf-8") as f:
-    json.dump(RESULTS, f, indent=2, sort_keys=True)
-print("\nWrote", out_path)
+if "--write-json" in sys.argv:
+    out_path = os.path.join(HERE, "verify_kernel_proofs_results.json")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(RESULTS, f, indent=2, sort_keys=True)
+    print("\nWrote", out_path)
 print("ALL CHECKS PASSED")

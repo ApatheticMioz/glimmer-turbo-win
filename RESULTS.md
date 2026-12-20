@@ -459,9 +459,8 @@ Honest scope: full 856K prefill was run on q4_1/q4_1 only; q8_0/q4_1 was load/VR
 (2,005 MiB free) but not given a second 30-minute prefill; `SPEC_TREE_N=16` vs 32 was not
 repeated separately at 1M.
 
-**GPQA rows 0..9 spot check (reasoning_effort=high, max_tokens=8192, jinja, ctx 32768, seed 2026):**
-both v0.3.0 configs scored **9/10** (`q4_1/q4_1` and `q8_0/q8_0`) vs **8/10** baseline strict on
-the same rows; row 4 now passes strictly and row 9 remains `finish=length` with no answer. This is
+**GPQA rows 0..9 spot check (reasoning_effort=high, base max_tokens=8192 only with no 16K retry, jinja, ctx 32768, seed 2026):**
+both v0.3.0 configs scored **9/10** (`q4_1/q4_1` and `q8_0/q8_0`) vs **8/10** pre-v0.3 baseline at the same base 8,192 budget (under the full 16,384 retry protocol, the pre-v0.3 baseline scored **10/10** on rows 0..9 since both rows 4 and 9 passed on retry). At 8,192, row 4 now passes strictly and row 9 remains `finish=length` with no answer. This is
 a spot check, not a full N=100 rerun; `glimmer_gpqa_extra80_summary.json` documents the N=100
 provenance caveats.
 
@@ -473,7 +472,7 @@ failure; it is not a Q4_U model). Short 1,396-token probe without draft: prefill
 decode 36.5 tok/s, coherent answer.
 
 **Rejected follow-ups and proofs (`results/glimmer_w16_occ2_rejected.json`).**
-- Occupancy-2/W16 128-reg decode attention experiment (32K/120K/256K/505K): **rejected**, baseline (separate from v0.3.0's shipped `Q8_blk` W16 **prefill** kernel for `n_rows>=64, n_batches>=120`)
+- Occupancy-2/W16 128-reg decode attention experiment (32K/120K/256K/505K): **rejected**, baseline (separate from v0.3.0's shipped `Q8_blk` W16 **prefill** kernel for `GLIMMER_Q8_ATTN` active, `n_rows>=64, n_rows%16==0, n_batches>=120`)
   restored byte-exact (`ggml-cuda.dll` `ecd92e74...1977`). `w8_occ2_parity` (128 reg, 16 B stack,
   46,592 B shared) and `w16_parity` matched 648/32K/120K/256K but were equal/slower (e.g. 256K
   `w16_parity` step 47.0-48.9 ms vs 39.49 ms `w8_orig`; 505K `w16_parity` 77.81 ms vs 58.08 ms).
