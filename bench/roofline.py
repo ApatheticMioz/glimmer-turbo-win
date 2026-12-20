@@ -47,7 +47,7 @@ def main():
     # Actual per-step traffic from kernel grids/partial unit mask (nsys sqlite):
     #   u4 traffic 15.457775 GB = target layers+output 13.772024448 + draft unique Q4U excl fc 1.212790
     #     + partial output-head selector re-read of target output 0.322469 + inject fc+k/v 0.150492.
-    #   BF16 matmul traffic ~0.2249 GB (10 conv_proj 0.221514 + selector_hidden 0.003408; predecessor/
+    #   BF16 matmul traffic ~0.2249 GB (10 conv_proj 0.221512 + selector_hidden 0.003408; predecessor/
     #     successor 0.2069 GB rows only via dflash2_score, never full matrices). Total >=15.6827 GB.
     target_packed_gb = 14.529896576
     draft_packed_gb = 1.760036096
@@ -134,7 +134,9 @@ def main():
                                "measured_non_weight_gpu_ms": round(meas_non_weight_ms, 3),
                                "measured_host_ms": round(meas_host_ms, 3),
                                "measured_step_lprof_ms": meas_step_lprof_ms,
-                               "realistic_floor_practical_plus_nonweight_plus_host_ms": round(practical_total_ms, 3),
+                               "realistic_floor_practical_plus_nonweight_plus_host_ms": round(practical_total_ms, 4),
+                               "realistic_residual_ms": round(meas_step_lprof_ms - practical_total_ms, 4),
+                               "realistic_residual_pct": round(100.0 * (meas_step_lprof_ms - practical_total_ms) / meas_step_lprof_ms, 2),
                                "realistic_ceiling_same_accept_tps": round(practical_tps, 1),
                                "measured_step_ms": MEASURED_GT_STEP_MS,
                                "emitted_tokens_per_step": round(gt_emitted_per_step, 2),
@@ -152,7 +154,7 @@ def main():
             "qwen4_live_moe": {"742tok": 1642.5, "33K": 7335.9, "130K": 6839.4},
             "dense_params_b": round(PARAMS_DENSE / 1e9, 3),
             "dense_flops_per_token_gflop": round(flops_per_tok, 2),
-            "dense_active_excl_token_embd_gflop": 53.03,
+            "dense_active_excl_token_embd_gflop": 53.02,
             "dense_fp16_peak_tps": round(GPU_FP16_TFLOPS * 1000.0 / flops_per_tok, 1),
             "dense_int8_peak_tps": round(GPU_INT8_TOPS * 1000.0 / flops_per_tok, 1),
             "glimmer_1240_tflops": round(1240.3 * flops_per_tok / 1000.0, 1),

@@ -168,8 +168,8 @@
     "gpu_busy_total_incl_topk": 22.9703,
     "u4_mul_mat": 19.7421,
     "bf16_mul_mat": 0.3456,
-    "non_u4_gpu_incl_bf16_topk": 3.2281,
-    "non_weight_gpu_excl_bf16": 2.8825,
+    "non_u4_gpu_incl_bf16_topk": 3.2282,
+    "non_weight_gpu_excl_bf16": 2.8826,
     "host_gap_vs_lprof_mode2_step": 0.3877,
     "lprof_mode2_step": 23.358,
     "attention_growth_first_last_step_ms": {
@@ -529,7 +529,7 @@
       "partial_output_selector_reread_12_of_26_units": 0.322469,
       "inject_fc_plus_kv": 0.150492
     },
-    "bf16_traffic_note": "10 conv_proj 0.221514 GB + selector_hidden 0.003408 GB; selector predecessor/successor 0.2069 GB are only row-indexed via dflash2_score, never full-matrix read; + small candidate-row rest reads.",
+    "bf16_traffic_note": "10 conv_proj 0.221512 GB + selector_hidden 0.003408 GB; selector predecessor/successor 0.2069 GB are only row-indexed via dflash2_score, never full-matrix read; + small candidate-row rest reads.",
     "u4_measured_ms": 19.7421,
     "u4_bw_gbs": 783.0,
     "u4_bw_pct_practical_843_6": 92.8,
@@ -550,13 +550,13 @@
       "bf16_floor_ms": 0.267
     },
     "realistic_floor_ms": {
-      "u4_practical_floor": 18.324,
-      "bf16_practical_floor": 0.267,
-      "non_weight_gpu_measured": 2.883,
-      "host_measured": 0.388,
-      "total": 21.86
+      "u4_practical_floor": 18.3236,
+      "bf16_practical_floor": 0.2666,
+      "non_weight_gpu_measured": 2.8826,
+      "host_measured": 0.3877,
+      "total_unrounded": 21.8605
     },
-    "residual_ms": 1.498,
+    "residual_ms": 1.4975,
     "residual_pct_of_measured_step": 6.41,
     "realistic_ceiling_same_accept_tps_at_4_09": 187.1,
     "warm_tree_sweep": {
@@ -564,6 +564,11 @@
       "emitted_per_step": 4.09,
       "predicted_tps": 172.0,
       "measured_tps": 171.56
+    },
+    "bf16_traffic_components_gb": {
+      "conv_proj_10_layers": 0.22151168,
+      "selector_hidden": 0.003408,
+      "total_approx": 0.2249
     }
   },
   "negative_experiments": {

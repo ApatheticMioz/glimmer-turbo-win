@@ -185,8 +185,8 @@ grows, mean reported):
   1.007, RMS norms 0.544, u4_quantize 0.345, fused norm+add+quantize 0.363, draft conv/norm/attn
   ~0.70, softcap/mask/etc). LPROF wall step **23.358 ms** -> host gap **0.388 ms** (LPROF host
   phases are non-additive due async/queue boundaries).
-- Realistic floor under unchanged kernels = practical weight 18.592 + non-weight GPU 2.883 + host
-  0.388 = **21.862 ms** (~187 tok/s at 4.09 emitted/step); measured +**1.50 ms (+6.4%)**. Warm
+- Realistic floor under unchanged kernels = practical weight 18.590 + non-weight GPU 2.883 + host
+  0.388 = **21.860 ms** (unrounded 21.8605; ~187 tok/s at 4.09 emitted/step); measured +**1.498 ms (+6.41%)**. Warm
   tree-sweep 23.75 ms / 4.09 emitted/step = 172.0 predicted vs 171.6 measured tok/s.
 - Tested safe levers (all matched or lost to defaults; not proof of global optimality): U4_PREFETCH
   0/512/1024/2048/4096/8192 KiB (interleaved default 23.78/23.97 vs pf0 23.83/24.10 ms); graph chunk

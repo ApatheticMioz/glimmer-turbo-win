@@ -180,7 +180,7 @@ head 833 GB/s are at practical peak, while small-grid ffn_down+wo (719) and QKV+
 ~1.4 ms; BF16 0.346 ms / 0.225 GB = 651 GB/s; other non-weight GPU kernels 2.883 ms (attention/QKV/
 combine ~1.007, norms 0.544, quantize 0.345, fused norm+add+quantize 0.363, draft ~0.70, top-k 0.061).
 LPROF wall step **23.358 ms** includes ~0.388 ms host gap. Realistic floor under unchanged kernels =
-practical-weight 18.592 + non-weight GPU 2.883 + host 0.388 = **21.862 ms** (~187 tok/s at 4.09 emitted
+practical-weight 18.590 + non-weight GPU 2.883 + host 0.388 = **21.860 ms** (unrounded 21.8605) (~187 tok/s at 4.09 emitted
 tokens/step), so measured is **+1.50 ms (+6.4%)**. Tested safe levers all matched or lost to defaults
 (not proof of global optimality): U4_PREFETCH 0-8192 KiB, CUDA_GRAPH_CHUNK_SIZE 0-4096, 8 alternative
 non-swiglu Q4U block/warp/clamp configs (exploratory, non-interleaved, temporary dispatch reverted),
