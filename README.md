@@ -61,7 +61,7 @@ loads, copies and shared-tile unpack per output row while keeping the original W
 and per-row arithmetic (bit-identical outputs; short and SWA regimes keep W=4). On the same
 ~119,387-token prompt / 256 output tokens, LPROF server step time fell **33,886 -> 32,581 us
 (-3.85%)**, server decode rose **359.41 -> 373.95 tok/s (+4.05%)**; on ~31,409-token prompts / 512
-output tokens, opposite-order paired runs improved **+0.36% / +2.01%**. Retained full-message parity
+output tokens, opposite-order paired runs improved **decode TPS +0.36% / +2.01%** (step time -0.36% / -1.95%). Retained full-message parity
 (`results/w8_parity_full.json`; full old/new `choices[0].message` payloads stored) shows identical
 canonical message JSON SHA-256 and draft counts at 648-token/512-out (`022d303a...`), 31,410-token/512-out
 (`6701ce72...`) and 119,388-token/256-out (`24e7cab4...`); the latter rerun measured step

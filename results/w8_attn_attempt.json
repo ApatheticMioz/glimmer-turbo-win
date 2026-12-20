@@ -213,10 +213,10 @@
   },
   "decision": "Accepted and deployed: bit-identical assistant message JSON SHA-256 and draft counts in retained evidence, short-context behavior unchanged (conditional false when context < ~7.7K), long-context decode improved -3.85% step time / +4.05% decode TPS at ~119K prompt in the earlier timing pair and -2.59% / +2.76% in the retained-full-parity pair; 32K paired improved -0.36% and -1.95% across two prompts (and -0.60% in the retained-full-parity pair). Canonical server runs the patched ggml-cuda.dll.",
   "caveats": [
-    "512K-context decode was not re-benchmarked end-to-end after the patch (prefill takes ~15 minutes); attention time scales with context and the measured 119K gain is the primary evidence; extrapolation to 512K is not claimed as a measurement.",
     "First-call/clock variance remains; 32K pair benefit depends on tree size/acceptance (148 vs 94 steps).",
     "Residual short-context profile (~1.5 ms over unchanged-kernel floor) is untouched; this optimization targets long-context attention where smallops_attn dominates.",
-    "All paths for n_rows not divisible by 8 and contexts below the threshold keep the upstream W=4 schedule unchanged."
+    "All paths for n_rows not divisible by 8 and contexts below the threshold keep the upstream W=4 schedule unchanged.",
+    "512K W8 rebenchmark was unpaired with a different 520,463-token prompt and 40.0% acceptance vs old 21.3%; estimated per-step time ~56.0 vs ~56.5 ms despite +1.5% longer prompt, so no large per-step gain is claimed; needle was not surfaced in the first 64 reasoning tokens."
   ],
   "512k_rebenchmark_after_w8": {
     "raw_file": "glimmer_w8_512k_needle.json",
