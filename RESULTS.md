@@ -227,9 +227,13 @@ grows, mean reported):
 `n_chunks` from the W=4 layout. Each block handles 8 query rows instead of 4 (half the duplicated
 K/V loads/raw copies/shared-tile unpack) with unchanged per-row arithmetic; short (<~7.7K) and SWA
 regimes keep W=4 (all-context W=8 regressed SWA grids because they would use half the SMs).
-- Parity: identical full response SHA-256 and draft counts old/new at 649-token/128-out, two
-  31K-token/512-out prompts, and a 119,387-token/256-out prompt (20 steps, draft_n=315,
-  accepted=234).
+- Parity (retained full payloads in `results/w8_parity_full.json`): canonical UTF-8 JSON SHA-256
+  of the full old/new `choices[0].message` and draft counts identical at 648-token/512-out
+  (`022d303a...`, draft 504/487), 31,410-token/512-out (`6701ce72...`, draft 2190/365), and
+  119,388-token/256-out (`24e7cab4...`, draft 345/232); retained rerun step -0.64%/-0.60%/-2.59%
+  and decode +0.66%/+0.59%/+2.76%. Earlier timing runs (`w8_ab32k_*`, `w8_ab126k_*`) also logged
+  identical draft counts/steps/prompt tokens; their response hash prefixes were stdout-only and not
+  archived as full payloads, so the retained full-message file is the primary parity evidence.
 - LPROF end-to-end (~119,387 prompt tokens, 256 output tokens, 262.5 W): step mean
   **33,886.2 -> 32,581.0 us (-3.85%)**, target inject 29,378.3 -> 28,181.2 us (-4.08%), server
   decode **359.41 -> 373.95 tok/s (+4.05%)**, predicted decode 709.50 -> 681.91 ms; prefill
@@ -242,10 +246,10 @@ regimes keep W=4 (all-context W=8 regressed SWA grids because they would use hal
   (6.241 -> 6.500 ms capture noise); prefill smallops_attn total 3121.5 -> 3049.8 ms (-2.30%).
 - Prebuilt release v0.2.0 zip SHA-256 `7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`
   (63,708,402 B); new `ggml-cuda.dll` SHA-256 `ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977`
-  (70,227,456 B), other 8 files unchanged. 512K decode was not re-benchmarked end-to-end after the
-  patch; ~126K is the primary long-context measurement. The ~1.5 ms short-context profile residual
-  (~6.4%) is unchanged; short and SWA paths use the original kernel instantiations.
-Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`.
+  (70,227,456 B), other 8 files unchanged from v0.1.0. 512K decode was not re-benchmarked end-to-end
+  after the patch; ~126K is the primary long-context measurement. The ~1.5 ms short-context profile
+  residual (~6.4%) is unchanged; short and SWA paths use the original kernel instantiations.
+Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`.
 
 ## Raw evidence
 
@@ -253,4 +257,4 @@ All JSON files are under `results/`: Glimmer throughput/prefill/needle/concurren
 batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExLlama, Cascade;
 regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys breakdown + negative sweeps);
 `comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline speed; sanitized
-`legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json` and `w8_attn_nsys.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.
+`legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json` and `w8_parity_full.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.

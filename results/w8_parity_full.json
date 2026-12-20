@@ -1,0 +1,155 @@
+{
+  "method": "Deterministic serve_bench corpus prompt (fixed start=12345), seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, one request per fresh LPROF=1 server process, old DLL (4e06354c...) vs new W8 DLL (ecd92e74...). message_sha256 is SHA-256 of canonical UTF-8 JSON of choices[0].message (sort_keys, separators=(',',':')); full message retained below. Logs tags w8_parity_*; LPROF=1 timings server-reported.",
+  "cases": [
+    {
+      "context": "short",
+      "target_tokens": 512,
+      "max_tokens": 512,
+      "salt": "parityshort",
+      "old": {
+        "tag": "w8_parity_short_old",
+        "step_mean_us": 28133.0,
+        "prompt_tokens": 648,
+        "completion_tokens": 512,
+        "prompt_ms": 629.804,
+        "predicted_ms": 672.698,
+        "decode_tps": 759.6276486625499,
+        "draft_n": 504,
+        "draft_n_accepted": 487,
+        "message_sha256": "022d303aedd5f747ab9859ee11993d341a0014e94540f515c6ca73292f0f2acb",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "[document parityshort]\nn comparison to the art of a miniature\npainter. To make this latter observation quite exact we must not use the\nterm miniature in its restricted sense, and must think rather of Memling\nat one end of the history of painting and Meissonier at the other, than\nof Cosway or any of his kind. And I am not so certain that I should\nmyself use the word “narrow” in connection with her. If her world is a\nmicrocosm, the cosmic quality of it is at least as eminent as the\nlittleness. She does not touch what she did not feel herself called to\npaint; I am not so sure that she could not have painted what she did not\nfeel herself called to touch. It is at least remarkable that in two very\nshort periods of writing--one of about three years, and another of not\nmuch more than five--she executed six capital works, and has not left a\nsingle failure. It is possible that the romantic paste in her\ncomposition was defective: we must always remember that hardly\nanybody born in her decade--that of the eighteenth-century\nseventies--independently exhibited the full romantic quality. Even Scott\nrequired hill and mountain and ballad, even Coleridge metaphysics and\nGerman to enable them to chip the classical shell. Miss Austen was an\nEnglish girl, brought up in a country retirement, at the time when\nladies went back into the house if there was a white frost which might\npierce their kid shoes, when a sudden cold was the subject of the\ngravest fears, when their studies, their ways, their conduct were\nsubject to all those fantastic limits and restrictions against which\nMary Wollstonecraft protested with better general sense than particular\ntaste or judgment. Miss Austen, too, drew back when the white frost\ntouched her shoes; but I think she would have made a pretty good journey\neven in a black one._\n\n_For if her knowledge was not very extended, she knew two things which\nonly genius knows. The one was humanity, and the other was art. On the\nfirst head she could not make a mistake; her men, though limited, are\ntrue, and her women are, in the old sense,\n[end]\n\nIn one concise paragraph, summarize the overall theme of this document.\n\nWe need to answer: In one concise paragraph, summarize the overall"
+        },
+        "finish": "length"
+      },
+      "new": {
+        "tag": "w8_parity_short_new",
+        "step_mean_us": 27954.0,
+        "prompt_tokens": 648,
+        "completion_tokens": 512,
+        "prompt_ms": 629.281,
+        "predicted_ms": 668.297,
+        "decode_tps": 764.6300970975478,
+        "draft_n": 504,
+        "draft_n_accepted": 487,
+        "message_sha256": "022d303aedd5f747ab9859ee11993d341a0014e94540f515c6ca73292f0f2acb",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "[document parityshort]\nn comparison to the art of a miniature\npainter. To make this latter observation quite exact we must not use the\nterm miniature in its restricted sense, and must think rather of Memling\nat one end of the history of painting and Meissonier at the other, than\nof Cosway or any of his kind. And I am not so certain that I should\nmyself use the word “narrow” in connection with her. If her world is a\nmicrocosm, the cosmic quality of it is at least as eminent as the\nlittleness. She does not touch what she did not feel herself called to\npaint; I am not so sure that she could not have painted what she did not\nfeel herself called to touch. It is at least remarkable that in two very\nshort periods of writing--one of about three years, and another of not\nmuch more than five--she executed six capital works, and has not left a\nsingle failure. It is possible that the romantic paste in her\ncomposition was defective: we must always remember that hardly\nanybody born in her decade--that of the eighteenth-century\nseventies--independently exhibited the full romantic quality. Even Scott\nrequired hill and mountain and ballad, even Coleridge metaphysics and\nGerman to enable them to chip the classical shell. Miss Austen was an\nEnglish girl, brought up in a country retirement, at the time when\nladies went back into the house if there was a white frost which might\npierce their kid shoes, when a sudden cold was the subject of the\ngravest fears, when their studies, their ways, their conduct were\nsubject to all those fantastic limits and restrictions against which\nMary Wollstonecraft protested with better general sense than particular\ntaste or judgment. Miss Austen, too, drew back when the white frost\ntouched her shoes; but I think she would have made a pretty good journey\neven in a black one._\n\n_For if her knowledge was not very extended, she knew two things which\nonly genius knows. The one was humanity, and the other was art. On the\nfirst head she could not make a mistake; her men, though limited, are\ntrue, and her women are, in the old sense,\n[end]\n\nIn one concise paragraph, summarize the overall theme of this document.\n\nWe need to answer: In one concise paragraph, summarize the overall"
+        },
+        "finish": "length"
+      },
+      "message_sha256_equal": true,
+      "delta": {
+        "step_mean_us": -179.0,
+        "step_mean_pct": -0.636,
+        "predicted_ms": -4.401,
+        "predicted_pct": -0.654,
+        "decode_tps_pct": 0.659
+      }
+    },
+    {
+      "context": "32k",
+      "target_tokens": 32768,
+      "max_tokens": 512,
+      "salt": "parity32k",
+      "old": {
+        "tag": "w8_parity_32k_old",
+        "step_mean_us": 27198.9,
+        "prompt_tokens": 31410,
+        "completion_tokens": 512,
+        "prompt_ms": 21397.778,
+        "predicted_ms": 3971.186,
+        "decode_tps": 128.67692422364502,
+        "draft_n": 2190,
+        "draft_n_accepted": 365,
+        "message_sha256": "6701ce7223a950e98ad6365ce30dafc6653f4dda52d0e1540e2ef844a7cca338",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "n comparison to the art of a miniature\npainter. ... [document parity32k] ... Pride and Prejudice text beginning.\n\nWe need to summarize overall theme of this document.\n\nDocument parity32k\n\nContent includes:\n\nStarts with a critical essay by George Saintsbury? It appears first part is a review / introduction praising Jane Austen, Pride and Prejudice, Mr Collins, Mr Bennet, Lady Catherine, Darcy, Elizabeth, etc. Then list of illustrations. Then Pride and Prejudice Chapters I - XIII partial? Ends at Chapter XIII beginning reading letter.\n\nSo overall theme? The document is a 1894(?) edition of Jane Austen's Pride and Prejudice, preceded by critical introduction by George Saintsbury praising Austen's realism, character creation, etc., followed by beginning of novel.\n\nWe need in one concise paragraph, summarize overall theme.\n\nProbably: This document presents Jane Austen's Pride and Prejudice ... Theme of ... Pride and prejudice, social manners, marriage, class, character...\n\nThe prompt: \"In one concise paragraph, summarize the overall theme of this document.\"\n\nWe need likely produce one paragraph. Must be concise. Should capture both introduction and novel excerpt? Overall theme of this document.\n\nProbably answer: It is an illustrated edition of Pride and Prejudice, opening with Saintsbury's critical appreciation of Austen's realism and mastery of character—especially Mr Collins, Mr Bennet, Elizabeth Bennet and Mr Darcy—followed by the novel's opening chapters, which trace in the Hertfordshire society of the 1790s the comic clash of pride, prejudice, manners, fortune and marriage prospects centred on the Bennet family, Jane's love for Bingley and Elizabeth's growing interest in Darcy.\n\nThat's one paragraph? One paragraph means no line breaks? Probably single block.\n\nMake concise paragraph.\n\nShould we mention parity32k? Probably not.\n\nEnsure one paragraph: No extra paragraphs. Single paragraph text.\n\nProbably avoid bullet points.\n\nMake sure it's one concise paragraph.\n\nPotential nuance: The user likely testing summarization of long document. The document parity32k indicates maybe it's a test for context? But we just summarize.\n\nOverall theme: Austen's exploration of human nature, social status, love, marriage in Regency England, through sharply observed characters.\n\nSaintsbury emphasizes realism, miniature painting, Swiftian satire.\n\nNovel excerpt up to chapter 13 introduces Bennets, Bingley, Darcy, Lucas, Collins coming.\n\nThus summary"
+        },
+        "finish": "length"
+      },
+      "new": {
+        "tag": "w8_parity_32k_new",
+        "step_mean_us": 27034.9,
+        "prompt_tokens": 31410,
+        "completion_tokens": 512,
+        "prompt_ms": 21231.318,
+        "predicted_ms": 3947.825,
+        "decode_tps": 129.43836162950484,
+        "draft_n": 2190,
+        "draft_n_accepted": 365,
+        "message_sha256": "6701ce7223a950e98ad6365ce30dafc6653f4dda52d0e1540e2ef844a7cca338",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "n comparison to the art of a miniature\npainter. ... [document parity32k] ... Pride and Prejudice text beginning.\n\nWe need to summarize overall theme of this document.\n\nDocument parity32k\n\nContent includes:\n\nStarts with a critical essay by George Saintsbury? It appears first part is a review / introduction praising Jane Austen, Pride and Prejudice, Mr Collins, Mr Bennet, Lady Catherine, Darcy, Elizabeth, etc. Then list of illustrations. Then Pride and Prejudice Chapters I - XIII partial? Ends at Chapter XIII beginning reading letter.\n\nSo overall theme? The document is a 1894(?) edition of Jane Austen's Pride and Prejudice, preceded by critical introduction by George Saintsbury praising Austen's realism, character creation, etc., followed by beginning of novel.\n\nWe need in one concise paragraph, summarize overall theme.\n\nProbably: This document presents Jane Austen's Pride and Prejudice ... Theme of ... Pride and prejudice, social manners, marriage, class, character...\n\nThe prompt: \"In one concise paragraph, summarize the overall theme of this document.\"\n\nWe need likely produce one paragraph. Must be concise. Should capture both introduction and novel excerpt? Overall theme of this document.\n\nProbably answer: It is an illustrated edition of Pride and Prejudice, opening with Saintsbury's critical appreciation of Austen's realism and mastery of character—especially Mr Collins, Mr Bennet, Elizabeth Bennet and Mr Darcy—followed by the novel's opening chapters, which trace in the Hertfordshire society of the 1790s the comic clash of pride, prejudice, manners, fortune and marriage prospects centred on the Bennet family, Jane's love for Bingley and Elizabeth's growing interest in Darcy.\n\nThat's one paragraph? One paragraph means no line breaks? Probably single block.\n\nMake concise paragraph.\n\nShould we mention parity32k? Probably not.\n\nEnsure one paragraph: No extra paragraphs. Single paragraph text.\n\nProbably avoid bullet points.\n\nMake sure it's one concise paragraph.\n\nPotential nuance: The user likely testing summarization of long document. The document parity32k indicates maybe it's a test for context? But we just summarize.\n\nOverall theme: Austen's exploration of human nature, social status, love, marriage in Regency England, through sharply observed characters.\n\nSaintsbury emphasizes realism, miniature painting, Swiftian satire.\n\nNovel excerpt up to chapter 13 introduces Bennets, Bingley, Darcy, Lucas, Collins coming.\n\nThus summary"
+        },
+        "finish": "length"
+      },
+      "message_sha256_equal": true,
+      "delta": {
+        "step_mean_us": -164.0,
+        "step_mean_pct": -0.603,
+        "predicted_ms": -23.361,
+        "predicted_pct": -0.588,
+        "decode_tps_pct": 0.592
+      }
+    },
+    {
+      "context": "126k",
+      "target_tokens": 126000,
+      "max_tokens": 256,
+      "salt": "parity126k",
+      "old": {
+        "tag": "w8_parity_126k_old",
+        "step_mean_us": 33280.0,
+        "prompt_tokens": 119388,
+        "completion_tokens": 256,
+        "prompt_ms": 103168.892,
+        "predicted_ms": 763.894,
+        "decode_tps": 333.81594828601874,
+        "draft_n": 345,
+        "draft_n_accepted": 232,
+        "message_sha256": "24e7cab4b3e08147ef9856556fe3448ff81922e4b2f0db11065ba9eafa83de40",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "n comparison to the art of a miniature\npainter. To make this latter observation quite exact we must not use the\nterm miniature in its restricted sense, and must think rather of Memling\nat one end of the history of painting and Meissonier at the other, than\nof Cosway or any of his kind. And I am not so certain that I should\nmyself use the word “narrow” in connection with her. If her world is a\nmicrocosm, the cosmic quality of it is at least as eminent as the\nlittleness. She does not touch what she did not feel herself called to\npaint; I am not so sure that she could not have painted what she did not\nfeel herself called to touch. It is at least remarkable that in two very\nshort periods of writing--one of about three years, and another of not\nmuch more than five--she executed six capital works, and has not left a\nsingle failure. It is possible that the romantic paste in her\ncomposition was defective: we must always remember that hardly\nanybody born in her decade--that of the eighteenth-century\nseventies--independently exhibited the full romantic quality. Even Scott\n"
+        },
+        "finish": "length"
+      },
+      "new": {
+        "tag": "w8_parity_126k_new",
+        "step_mean_us": 32417.3,
+        "prompt_tokens": 119388,
+        "completion_tokens": 256,
+        "prompt_ms": 100888.315,
+        "predicted_ms": 743.382,
+        "decode_tps": 343.0268690928756,
+        "draft_n": 345,
+        "draft_n_accepted": 232,
+        "message_sha256": "24e7cab4b3e08147ef9856556fe3448ff81922e4b2f0db11065ba9eafa83de40",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "n comparison to the art of a miniature\npainter. To make this latter observation quite exact we must not use the\nterm miniature in its restricted sense, and must think rather of Memling\nat one end of the history of painting and Meissonier at the other, than\nof Cosway or any of his kind. And I am not so certain that I should\nmyself use the word “narrow” in connection with her. If her world is a\nmicrocosm, the cosmic quality of it is at least as eminent as the\nlittleness. She does not touch what she did not feel herself called to\npaint; I am not so sure that she could not have painted what she did not\nfeel herself called to touch. It is at least remarkable that in two very\nshort periods of writing--one of about three years, and another of not\nmuch more than five--she executed six capital works, and has not left a\nsingle failure. It is possible that the romantic paste in her\ncomposition was defective: we must always remember that hardly\nanybody born in her decade--that of the eighteenth-century\nseventies--independently exhibited the full romantic quality. Even Scott\n"
+        },
+        "finish": "length"
+      },
+      "message_sha256_equal": true,
+      "delta": {
+        "step_mean_us": -862.7,
+        "step_mean_pct": -2.592,
+        "predicted_ms": -20.512,
+        "predicted_pct": -2.685,
+        "decode_tps_pct": 2.759
+      }
+    }
+  ]
+}

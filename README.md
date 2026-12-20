@@ -60,11 +60,15 @@ See `RESULTS.md` and `results/` for raw JSON evidence.
 loads, copies and shared-tile unpack per output row while keeping the original W=4 chunk boundaries
 and per-row arithmetic (bit-identical outputs; short and SWA regimes keep W=4). On the same
 ~119,387-token prompt / 256 output tokens, LPROF server step time fell **33,886 -> 32,581 us
-(-3.85%)**, server decode rose **359.41 -> 373.95 tok/s (+4.05%)**, and response hash / draft counts
-were identical (20 steps); on ~31,409-token prompts / 512 output tokens, opposite-order paired runs
-improved **+0.36% / +2.01%**. Nsight at ~32K: global long-attention kernel 14.774 -> 14.095 ms
-(-4.6%), prefill attention -2.30%. Full evidence `results/w8_attn_attempt.json`,
-`results/w8_attn_nsys.json`; 512K decode was not re-benchmarked end-to-end after this patch.
+(-3.85%)**, server decode rose **359.41 -> 373.95 tok/s (+4.05%)**; on ~31,409-token prompts / 512
+output tokens, opposite-order paired runs improved **+0.36% / +2.01%**. Retained full-message parity
+(`results/w8_parity_full.json`; full old/new `choices[0].message` payloads stored) shows identical
+canonical message JSON SHA-256 and draft counts at 648-token/512-out (`022d303a...`), 31,410-token/512-out
+(`6701ce72...`) and 119,388-token/256-out (`24e7cab4...`); the latter rerun measured step
+**33,280.0 -> 32,417.3 us (-2.59%)** and decode **333.82 -> 343.03 tok/s (+2.76%)**. Nsight at ~32K:
+global long-attention kernel 14.774 -> 14.095 ms (-4.6%), prefill attention -2.30%. Full evidence
+`results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`; 512K
+decode was not re-benchmarked end-to-end after this patch.
 
 **Tradeoffs vs Qwen4-35B-A3B** (also measured
 locally on the same rig; raw JSONs in `results/comparison_*`): Qwen4 is **1.7-2.7x faster on

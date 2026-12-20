@@ -23,48 +23,55 @@
     }
   },
   "numerical_parity": {
-    "method": "Same deterministic prompt, fixed seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, old vs new DLL in alternating server processes; compare full assistant message hash, completion length, draft_n and draft_n_accepted.",
-    "short_649tok_128out": {
-      "w8_path_active": false,
-      "response_sha256_equal": true,
-      "response_sha256": "22b691d4e09fac5fe5cd284f573f3fc511a0bb937ef85b79be5dc71904fb851b",
-      "reasoning_len": 501,
-      "draft_n_accepted": [
-        137,
-        120
-      ]
-    },
-    "32k_prompt_512out_salt0": {
-      "w8_path_active": true,
-      "old_tag": "w8_ab32k_0_old",
-      "new_tag": "w8_ab32k_2_new",
-      "response_sha256_prefix16": "008ec9fbbbfb",
-      "response_sha256_equal": true,
-      "draft_n": 2235,
-      "draft_n_accepted": 362,
-      "completion_tokens": 512
-    },
-    "32k_prompt_512out_salt1": {
-      "w8_path_active": true,
-      "old_tag": "w8_ab32k_3_old",
-      "new_tag": "w8_ab32k_1_new",
-      "response_sha256_prefix16": "d44ed6eedf40",
-      "response_sha256_equal": true,
-      "draft_n": 1417,
-      "draft_n_accepted": 416,
-      "completion_tokens": 512
-    },
-    "126k_prompt_256out": {
-      "w8_path_active": true,
-      "old_tag": "w8_ab126k_old",
-      "new_tag": "w8_ab126k_new",
-      "response_sha256_prefix16": "f7b45c60ce861a06",
-      "response_sha256_equal": true,
-      "draft_n": 315,
-      "draft_n_accepted": 234,
-      "completion_tokens": 256
-    },
-    "verdict": "Bit-identical outputs and draft counts at 649, ~31K and ~119K prompt contexts, including 512-token and 256-token generations."
+    "primary_evidence_file": "glimmer_w8_parity_full.json",
+    "method": "Deterministic serve_bench corpus prompt (fixed start=12345), seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, old vs new DLL in separate fresh LPROF server processes. Primary parity metric is SHA-256 of the canonical UTF-8 JSON of choices[0].message (role+reasoning+content); the full old/new messages are retained in glimmer_w8_parity_full.json so hashes are independently verifiable.",
+    "retained_full_message_parity": [
+      {
+        "context": "short",
+        "prompt_tokens": 648,
+        "max_tokens": 512,
+        "draft_generated": 504,
+        "draft_accepted": 487,
+        "message_sha256": "022d303aedd5f747ab9859ee11993d341a0014e94540f515c6ca73292f0f2acb",
+        "equal": true,
+        "w8_path_active": false,
+        "step_mean_us_old": 28133.0,
+        "step_mean_us_new": 27954.0,
+        "step_pct": -0.636,
+        "decode_pct": 0.659
+      },
+      {
+        "context": "32k",
+        "prompt_tokens": 31410,
+        "max_tokens": 512,
+        "draft_generated": 2190,
+        "draft_accepted": 365,
+        "message_sha256": "6701ce7223a950e98ad6365ce30dafc6653f4dda52d0e1540e2ef844a7cca338",
+        "equal": true,
+        "w8_path_active": true,
+        "step_mean_us_old": 27198.9,
+        "step_mean_us_new": 27034.9,
+        "step_pct": -0.603,
+        "decode_pct": 0.592
+      },
+      {
+        "context": "126k",
+        "prompt_tokens": 119388,
+        "max_tokens": 256,
+        "draft_generated": 345,
+        "draft_accepted": 232,
+        "message_sha256": "24e7cab4b3e08147ef9856556fe3448ff81922e4b2f0db11065ba9eafa83de40",
+        "equal": true,
+        "w8_path_active": true,
+        "step_mean_us_old": 33280.0,
+        "step_mean_us_new": 32417.3,
+        "step_pct": -2.592,
+        "decode_pct": 2.759
+      }
+    ],
+    "earlier_timing_pairs_note": "The earlier paired timing runs (w8_ab32k_* and w8_ab126k_*, used in sustained_server_ab below) logged identical draft counts, step counts and prompt tokens within each pair; their response hashes were printed to stdout only as prefixes and were not archived as full payloads, so they are supporting evidence only. Primary parity is the retained full-message evidence above.",
+    "code_level_proof": "The patch changes only the host dispatch smallops_attn<W> and query-row group count in ggml/src/ggml-cuda/smallops.cu. n_chunks, chunk k_beg/k_end ranges, per-row Q/K/V load+MMA/softmax/accumulation order, parts/meta layout and all arithmetic are unchanged; W8 only changes which warps in a block cooperatively load/unpack K/V for the same query rows/chunks.",
+    "verdict": "Canonical assistant message JSON is bit-identical (full SHA-256) at short (~648 prompt tokens), ~31K and ~119K contexts; full messages retained and hash-checked."
   },
   "sustained_server_ab": {
     "note": "LPROF=1 server timings, single request per fresh process, 262.5 W cap, same deterministic prompt/seed within each pair; pairs balanced in opposite order. prompt_ms includes the cold prompt; decode predicted_ms/TPS are server-reported.",
@@ -112,7 +119,7 @@
           "inject_us_per_step": 23489.5,
           "predicted_ms": 2592.967,
           "decode_tps": 197.072,
-          "prompt_ms": 21410.0
+          "prompt_ms": 21409.65
         },
         "new": {
           "tag": "w8_ab32k_1_new",
@@ -123,15 +130,15 @@
           "inject_us_per_step": 23029.4,
           "predicted_ms": 2541.99,
           "decode_tps": 201.024,
-          "prompt_ms": 21277.0
+          "prompt_ms": 21276.81
         },
         "delta_step_mean_us": -532.5,
         "delta_step_mean_pct": -1.952,
         "delta_predicted_ms": -50.977,
         "delta_predicted_pct": -1.966,
         "delta_decode_tps_pct": 2.005,
-        "delta_prompt_ms": -133.0,
-        "delta_prompt_pct": -0.62
+        "delta_prompt_ms": -132.84,
+        "delta_prompt_pct": -0.6205
       },
       "average_pair_delta_step_mean_us": -315.35,
       "average_pair_delta_step_mean_pct": -1.158,
@@ -178,7 +185,7 @@
         "delta_prompt_ms": -2469.21,
         "delta_prompt_pct": -2.393
       },
-      "notes": "Same old/new response hash, draft_n=315 and accepted=234 over 20 steps. Decode gain +4.05% and target inject -4.08% are consistent with attention scaling with context; prompt delta includes run-order/clock variance and the small prefill attention reduction measured below."
+      "notes": "Same old/new response/draft counts over 20 steps in the earlier pair (primary full-message parity is in glimmer_w8_parity_full.json; this pair's response hash was stdout prefix f7b45c60ce861a06). Decode +4.05% and target inject -4.08% are consistent with attention scaling with context; prompt delta includes run-order/clock variance and the small prefill attention reduction measured below."
     }
   },
   "nsys_kernel_evidence": {
@@ -200,11 +207,11 @@
     "decode_swa_grid_ms": {
       "old_grid_10_4_2": 6.241,
       "new_grid_10_4_2_fallback": 6.5,
-      "note": "W=4 retained; 4% capture noise, avoids the +29% regression of all-path W=8 in the earlier all-context capture"
+      "note": "W=4 retained; +4.1% is capture noise. An unarchived exploratory all-context W=8 capture (raw artifacts deleted, no JSON retained) showed a large SWA regression because those grids have only 40 W8 blocks and use half the SMs; the final condition keeps W=4 for SWA/short contexts."
     },
     "note": "Smallops_attn_prefill uses a mixture of W8 (624 calls, 1937.583ms) and W4 for early batches (2548 calls, 1112.171ms); total is 2.3% below old prefill attention."
   },
-  "decision": "Accepted and deployed: bit-identical outputs, short-context behavior unchanged (conditional false when context < ~7.7K), long-context decode improved -3.85% step time / +4.05% decode TPS at ~119K prompt; 32K paired improved -0.36% and -1.95% across two prompts. Canonical server runs the patched ggml-cuda.dll.",
+  "decision": "Accepted and deployed: bit-identical assistant message JSON SHA-256 and draft counts in retained evidence, short-context behavior unchanged (conditional false when context < ~7.7K), long-context decode improved -3.85% step time / +4.05% decode TPS at ~119K prompt in the earlier timing pair and -2.59% / +2.76% in the retained-full-parity pair; 32K paired improved -0.36% and -1.95% across two prompts (and -0.60% in the retained-full-parity pair). Canonical server runs the patched ggml-cuda.dll.",
   "caveats": [
     "512K-context decode was not re-benchmarked end-to-end after the patch (prefill takes ~15 minutes); attention time scales with context and the measured 119K gain is the primary evidence; extrapolation to 512K is not claimed as a measurement.",
     "First-call/clock variance remains; 32K pair benefit depends on tree size/acceptance (148 vs 94 steps).",
