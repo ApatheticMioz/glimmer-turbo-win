@@ -72,7 +72,7 @@ $serverArgs = @(
     '--model-draft', $Draft, '-ngld', '999', '--spec-type', 'draft-dflash', '--spec-draft-n-max', '15',
     '--jinja', '--chat-template-file', $Template,
     '--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0',
-    '--host', '127.0.0.1', '--port', "$Port", '--alias', 'qwen4-35b-a3b,muse-glimmer-1.5-30b'
+    '--host', '127.0.0.1', '--port', "$Port", '--alias', 'muse-glimmer-1.5-30b'
 )
 if (-not $GpuVision) { $serverArgs += '--no-mmproj-offload' }
 if ($Kvu) { $serverArgs += '-kvu' }
@@ -98,7 +98,7 @@ try {
         if ($proxyProc.HasExited) { throw "proxy exited ($($proxyProc.ExitCode)); install dependencies: python -m pip install -r proxy\requirements.txt" }
         Write-Host "[glimmer-turbo] compatibility proxy http://127.0.0.1:$ProxyPort -> upstream http://127.0.0.1:$Port"
     }
-    Write-Host "[glimmer-turbo] http://127.0.0.1:$Port/v1  model=qwen4-35b-a3b  ctx=$Ctx  np=$Np  gpu_vision=$GpuVision"
+    Write-Host "[glimmer-turbo] http://127.0.0.1:$Port/v1  model=muse-glimmer-1.5-30b  ctx=$Ctx  np=$Np  gpu_vision=$GpuVision"
     & $Exe @serverArgs
     $rc = $LASTEXITCODE
 } finally {

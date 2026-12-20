@@ -106,7 +106,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 8080 -Np 2 -Kvu
 ```
 
-`start.ps1` takes `-Ctx` (default 524288), `-Np`, `-Kvu`, `-GpuVision`, `-MinFreeMiB` (default 20480), `-ModelDir`, `-BuildDir` and `-SkipGuard`. With `-Np 2 -Kvu` the tree path falls back to plain DFlash-2 drafting; prompt sharing between slots is off for sliding-window models without `--swa-full`, which is the llama.cpp behaviour. The model can be requested as `muse-glimmer-1.5-30b` or the old alias `qwen4-35b-a3b`. There is no API key and the server binds localhost only.
+`start.ps1` takes `-Ctx` (default 524288), `-Np`, `-Kvu`, `-GpuVision`, `-MinFreeMiB` (default 20480), `-ModelDir`, `-BuildDir` and `-SkipGuard`. With `-Np 2 -Kvu` the tree path falls back to plain DFlash-2 drafting; prompt sharing between slots is off for sliding-window models without `--swa-full`, which is the llama.cpp behaviour. The server exposes `muse-glimmer-1.5-30b` as its model name. There is no API key and the server binds localhost only.
 
 ### Compatibility proxy
 

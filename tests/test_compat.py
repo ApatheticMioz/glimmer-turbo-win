@@ -12,7 +12,7 @@ from anthropic_compat_proxy import normalize  # noqa: E402
 class NormalizeTests(unittest.TestCase):
     def test_top_level_system_and_anthropic_tools(self):
         payload = {
-            "model": "qwen4-35b-a3b",
+            "model": "muse-glimmer-1.5-30b",
             "system": "You are helpful.",
             "messages": [{"role": "user", "content": "hi"}],
             "tools": [{

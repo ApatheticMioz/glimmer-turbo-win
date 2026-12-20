@@ -37,6 +37,7 @@ Q4_K target 15,686,273,440 B (`ded20b3b...deb91`), DFlash-2 drafter 1,883,980,19
 Config: `-c 524288 -ctk q8_0 -ctv q8_0 -fa on -np 1`, `SPEC_TREE_N=32`,
 `SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, CPU-offloaded vision.
 Load 14-22 s; GPU memory 20,836-21,134 MiB used (~20.4-20.6 GiB, desktop/profile-dependent) with ~3.1-3.4 GiB free.
+Some older result files record `"model": "qwen4-35b-a3b"`. That was a leftover alias from the Qwen4 setup on this machine; the server was running Muse Glimmer 1.5 for those runs. `scripts/start.ps1` now exposes only `muse-glimmer-1.5-30b`.
 
 ## Throughput
 
