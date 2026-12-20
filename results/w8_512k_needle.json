@@ -1,0 +1,36 @@
+{
+  "prompt_chars": 2120137,
+  "prompt_sha256": "8bf42c824db4725e14c75ac9d3204055d1855604a535b093b27f8abe9c227ed2",
+  "needle": "NEEDLE-7741-W8-512K",
+  "wall_s": 837.581,
+  "usage": {
+    "completion_tokens": 64,
+    "prompt_tokens": 520463,
+    "total_tokens": 520527,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 520463,
+    "prompt_ms": 836259.989,
+    "prompt_per_token_ms": 1.6067616506841023,
+    "prompt_per_second": 622.3698453185233,
+    "predicted_n": 64,
+    "predicted_ms": 512.049,
+    "predicted_per_token_ms": 8.127761904761904,
+    "predicted_per_second": 123.03510015643035,
+    "draft_n": 135,
+    "draft_n_accepted": 54
+  },
+  "server_decode_tps": 123.03510015643035,
+  "server_prefill_tps": 622.3698453185233,
+  "finish": "length",
+  "content": "",
+  "content_len": 0,
+  "reasoning_head": "[document needle-w8-512k]\nby Holmes and submitted to the\ndefending counsel. Old Turner lived for seven months after our\ninterview, but he is now dead; and there is every prospect that the son\nand daughter may come to live happily together in ignorance of the\nblack cloud",
+  "reasoning_len": 270,
+  "recalled_in_reasoning": false,
+  "recalled_in_content": false
+}

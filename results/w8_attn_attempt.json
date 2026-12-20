@@ -217,5 +217,24 @@
     "First-call/clock variance remains; 32K pair benefit depends on tree size/acceptance (148 vs 94 steps).",
     "Residual short-context profile (~1.5 ms over unchanged-kernel floor) is untouched; this optimization targets long-context attention where smallops_attn dominates.",
     "All paths for n_rows not divisible by 8 and contexts below the threshold keep the upstream W=4 schedule unchanged."
-  ]
+  ],
+  "512k_rebenchmark_after_w8": {
+    "raw_file": "glimmer_w8_512k_needle.json",
+    "config": "canonical W8 server 18030, ctx524288, q8_0 KV, prompt520,463 tokens (target530000 deterministic corpus needle inserted 50%, needle not surfaced within first64 generated tokens), max_tokens64, T=1/top_p=.95/top_k64",
+    "wall_s": 837.581,
+    "prompt_tokens": 520463,
+    "prompt_ms": 836259.989,
+    "prefill_tps": 622.3698,
+    "predicted_ms": 512.049,
+    "decode_tps": 123.0351,
+    "completion_tokens": 64,
+    "draft_generated": 135,
+    "draft_accepted": 54,
+    "acceptance_pct": 40.0,
+    "mean_len": 7.0,
+    "old_v0_1_0_reference": "glimmer_turbo_512k_needle.json: prompt512,997 tokens, wall874.944s, prefill587.328, predicted_ms860.24, decode73.235, draft225 accepted48 (21.3%), mean_len4.20",
+    "comparison_note": "Not a paired same-prompt comparison: prompt length differs (+1.5%), sampling draws differ, and new acceptance was 40.0% vs 21.3%. Prefill server rate was 622.37 vs 587.33 tok/s (+5.96%, includes W8 prefill attention reduction plus run/clock variation). Headline decode tok/s (123.0 vs73.2) is mostly higher acceptance/tokens-per-step, NOT a 68% per-step gain: estimated per-step time from completion/mean_len is ~56.0ms new vs ~56.5ms old despite 1.5% more context, so no large per-step gain is claimed at 512K. W8 bit-identical attention kernel gain at ~119K was 2.6-3.9%; W8 512K per-step effect remains effectively within run noise in this unpaired test. Needle recall was not exercised (secret outside first64 reasoning tokens)."
+  },
+  "knob_sweep_file": "glimmer_knob_sweep.json",
+  "knob_verdict": "Remaining knobs tested: SMALLOPS_TOPK=0 neutral/+0.22% (identical acceptance); U4_FUSION=0 +10.2%, DRAFTOPT=0 +5.2%, SMALLOPS=0 +5.1%, LOOPOPT=0 +0.84%, LLAMA_Q4U=0 +54.4% slower. SPEC_TREE_MODEL has no alternate artifact. Defaults retained."
 }

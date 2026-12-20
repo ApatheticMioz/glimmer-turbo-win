@@ -1,0 +1,257 @@
+{
+  "method": "lprof_glimmer.py LPROF=1, 3 requests x 256 tokens, seed=2026, production sampling, canonical config, env knob overrides; same binaries; server fresh process per case. SPEC_TREE_MODEL untested because no non-default tree model artifact exists (embedded k_model default).",
+  "default_step_mean_us": 24004.9,
+  "cases": [
+    {
+      "name": "default",
+      "env": {},
+      "rc": 0,
+      "step_mean_us": 24004.9,
+      "step_delta_us": 0.0,
+      "step_delta_pct": 0.0,
+      "inject_mean_us": 20437.8,
+      "draft_mean_us": 3096.9,
+      "tokens_per_step_mean": 3.9,
+      "reqs": [
+        {
+          "i": 0,
+          "kind": "explain",
+          "wall": 1.94,
+          "srv_tps": 150.22533800701052,
+          "acc": "185/1042"
+        },
+        {
+          "i": 1,
+          "kind": "code",
+          "wall": 1.6,
+          "srv_tps": 170.8548437348199,
+          "acc": "193/930"
+        },
+        {
+          "i": 2,
+          "kind": "prose",
+          "wall": 1.66,
+          "srv_tps": 163.34342859778315,
+          "acc": "189/975"
+        }
+      ]
+    },
+    {
+      "name": "SMALLOPS_TOPK_0",
+      "env": {
+        "SMALLOPS_TOPK": "0"
+      },
+      "rc": 0,
+      "step_mean_us": 24057.9,
+      "step_delta_us": 53.0,
+      "step_delta_pct": 0.22,
+      "inject_mean_us": 20462.1,
+      "draft_mean_us": 2938.4,
+      "tokens_per_step_mean": 3.9,
+      "reqs": [
+        {
+          "i": 0,
+          "kind": "explain",
+          "wall": 2.0,
+          "srv_tps": 150.72195817968066,
+          "acc": "185/1042"
+        },
+        {
+          "i": 1,
+          "kind": "code",
+          "wall": 1.59,
+          "srv_tps": 171.18678088964762,
+          "acc": "193/930"
+        },
+        {
+          "i": 2,
+          "kind": "prose",
+          "wall": 1.65,
+          "srv_tps": 161.5750462231358,
+          "acc": "189/975"
+        }
+      ]
+    },
+    {
+      "name": "U4_FUSION_0",
+      "env": {
+        "GGML_CUDA_U4_FUSION": "0"
+      },
+      "rc": 0,
+      "step_mean_us": 26441.8,
+      "step_delta_us": 2436.9,
+      "step_delta_pct": 10.15,
+      "inject_mean_us": 22583.1,
+      "draft_mean_us": 3356.5,
+      "tokens_per_step_mean": 3.8,
+      "reqs": [
+        {
+          "i": 0,
+          "kind": "explain",
+          "wall": 2.07,
+          "srv_tps": 150.55083895193002,
+          "acc": "192/937"
+        },
+        {
+          "i": 1,
+          "kind": "code",
+          "wall": 1.85,
+          "srv_tps": 148.70746966367616,
+          "acc": "190/983"
+        },
+        {
+          "i": 2,
+          "kind": "prose",
+          "wall": 2.0,
+          "srv_tps": 133.55806004560876,
+          "acc": "182/1095"
+        }
+      ]
+    },
+    {
+      "name": "DRAFTOPT_0",
+      "env": {
+        "DRAFTOPT": "0"
+      },
+      "rc": 0,
+      "step_mean_us": 25253.1,
+      "step_delta_us": 1248.2,
+      "step_delta_pct": 5.2,
+      "inject_mean_us": 109.4,
+      "draft_mean_us": 4747.2,
+      "tokens_per_step_mean": 4.0,
+      "reqs": [
+        {
+          "i": 0,
+          "kind": "explain",
+          "wall": 2.0,
+          "srv_tps": 155.4993725142968,
+          "acc": "192/937"
+        },
+        {
+          "i": 1,
+          "kind": "code",
+          "wall": 1.62,
+          "srv_tps": 168.4352366515075,
+          "acc": "194/915"
+        },
+        {
+          "i": 2,
+          "kind": "prose",
+          "wall": 1.8,
+          "srv_tps": 148.60079242100994,
+          "acc": "186/1020"
+        }
+      ]
+    },
+    {
+      "name": "SMALLOPS_0",
+      "env": {
+        "SMALLOPS": "0"
+      },
+      "rc": 0,
+      "step_mean_us": 25220.8,
+      "step_delta_us": 1215.9,
+      "step_delta_pct": 5.07,
+      "inject_mean_us": 21879.6,
+      "draft_mean_us": 2921.0,
+      "tokens_per_step_mean": 3.8,
+      "reqs": [
+        {
+          "i": 0,
+          "kind": "explain",
+          "wall": 1.98,
+          "srv_tps": 155.84263194370595,
+          "acc": "191/952"
+        },
+        {
+          "i": 1,
+          "kind": "code",
+          "wall": 1.66,
+          "srv_tps": 166.88012052016862,
+          "acc": "194/900"
+        },
+        {
+          "i": 2,
+          "kind": "prose",
+          "wall": 2.01,
+          "srv_tps": 132.1834581991844,
+          "acc": "178/1155"
+        }
+      ]
+    },
+    {
+      "name": "LOOPOPT_0",
+      "env": {
+        "LOOPOPT": "0"
+      },
+      "rc": 0,
+      "step_mean_us": 24206.6,
+      "step_delta_us": 201.7,
+      "step_delta_pct": 0.84,
+      "inject_mean_us": 19400.4,
+      "draft_mean_us": 3057.9,
+      "tokens_per_step_mean": 3.7,
+      "reqs": [
+        {
+          "i": 0,
+          "kind": "explain",
+          "wall": 1.82,
+          "srv_tps": 169.1674704885689,
+          "acc": "193/930"
+        },
+        {
+          "i": 1,
+          "kind": "code",
+          "wall": 1.69,
+          "srv_tps": 162.88652813433603,
+          "acc": "190/975"
+        },
+        {
+          "i": 2,
+          "kind": "prose",
+          "wall": 1.97,
+          "srv_tps": 135.0757218605489,
+          "acc": "177/1162"
+        }
+      ]
+    },
+    {
+      "name": "LLAMA_Q4U_0",
+      "env": {
+        "LLAMA_Q4U": "0"
+      },
+      "rc": 0,
+      "step_mean_us": 37062.2,
+      "step_delta_us": 13057.3,
+      "step_delta_pct": 54.39,
+      "inject_mean_us": 31545.6,
+      "draft_mean_us": 4931.0,
+      "tokens_per_step_mean": 4.2,
+      "reqs": [
+        {
+          "i": 0,
+          "kind": "explain",
+          "wall": 2.26,
+          "srv_tps": 135.6385864650776,
+          "acc": "204/765"
+        },
+        {
+          "i": 1,
+          "kind": "code",
+          "wall": 2.36,
+          "srv_tps": 114.78751255910431,
+          "acc": "195/893"
+        },
+        {
+          "i": 2,
+          "kind": "prose",
+          "wall": 2.76,
+          "srv_tps": 96.85866459629688,
+          "acc": "184/1057"
+        }
+      ]
+    }
+  ],
+  "verdict": "All defaults retained: U4_FUSION=0 +10.2%, DRAFTOPT=0 +5.2%, SMALLOPS=0 +5.1%, LOOPOPT=0 +0.84%, LLAMA_Q4U=0 +54.4% slower; SMALLOPS_TOPK=0 +0.22% within noise with identical acceptance. Fusion bit subsets disabled via aggregate masks all slower."
+}

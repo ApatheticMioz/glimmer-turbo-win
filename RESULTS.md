@@ -246,10 +246,23 @@ regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a lar
   (6.241 -> 6.500 ms capture noise); prefill smallops_attn total 3121.5 -> 3049.8 ms (-2.30%).
 - Prebuilt release v0.2.0 zip SHA-256 `7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`
   (63,708,402 B); new `ggml-cuda.dll` SHA-256 `ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977`
-  (70,227,456 B), other 8 files unchanged from v0.1.0. 512K decode was not re-benchmarked end-to-end
-  after the patch; ~126K is the primary long-context measurement. The ~1.5 ms short-context profile
-  residual (~6.4%) is unchanged; short and SWA paths use the original kernel instantiations.
-Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`.
+  (70,227,456 B), other 8 files unchanged from v0.1.0.
+- 512K W8 rebenchmark (`results/w8_512k_needle.json`, unpaired 520,463-token prompt/64 out):
+  wall 837.58 s, prefill **622.37 tok/s** vs old reference 587.33 (prompt +1.5% longer), decode
+  **123.04 tok/s** at 40.0% acceptance (54/135, mean len 7.00) vs old 73.24 at 21.3% (48/225,
+  len 4.20). Estimated per-step ~56.0 ms new vs ~56.5 ms old despite +1.5% longer prompt, so the
+  decode TPS rise is mostly acceptance/tokens-per-step, not a large per-step gain; needle was not
+  surfaced in the first 64 reasoning tokens. Comparisons are not paired/same-prompt.
+- Rejected follow-up small-grid Q4U schedule `nt=1,nw=3,nv=1`: warmed balanced 8-run sustained A/B
+  regressed +227.98 us (+0.95%) per step (old mean 24119.95 vs new 24347.93 us); restored.
+  `results/u4_nt1nw3nv1_attempt.json`, `results/u4_nt1nw3nv1_dll_ab2.json`.
+- Remaining-knob sweep (`results/knob_sweep.json`, fixed seed, 3x256): default step 24004.9 us;
+  `SMALLOPS_TOPK=0` +0.22% (identical acceptance, noise); `U4_FUSION=0` +10.15%; `DRAFTOPT=0`
+  +5.20%; `SMALLOPS=0` +5.07%; `LOOPOPT=0` +0.84%; `LLAMA_Q4U=0` +54.39%. Defaults retained;
+  `SPEC_TREE_MODEL` has no alternate model artifact. The ~1.5 ms short-context profile residual is
+  unchanged; short and SWA paths use the original kernel instantiations.
+Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`,
+`results/w8_512k_needle.json`, `results/knob_sweep.json`, `results/u4_nt1nw3nv1_attempt.json`.
 
 ## Raw evidence
 
@@ -257,4 +270,4 @@ All JSON files are under `results/`: Glimmer throughput/prefill/needle/concurren
 batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExLlama, Cascade;
 regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys breakdown + negative sweeps);
 `comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline speed; sanitized
-`legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json` and `w8_parity_full.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.
+`legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json`, `w8_parity_full.json`, `w8_512k_needle.json`, `knob_sweep.json`, `u4_nt1nw3nv1_attempt.json`, `u4_nt1nw3nv1_dll_ab2.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.

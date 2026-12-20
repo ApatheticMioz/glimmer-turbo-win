@@ -1,0 +1,27 @@
+{
+  "attempt": "non-swiglu Q4U decode dispatch nt=1,nw=3,nv=1 for nu16/nu78 ncol9..16 (grid416, REG96)",
+  "candidate": {
+    "dll_sha256": "960063c06af312ef8127f9c0be08a78a61d20217ab2536e3708c4037bba328fa"
+  },
+  "first_bug": "initial condition ncol<=32 mismatched ncg for ncol<=8; fixed to ncol 9..16; smoke passed",
+  "sustained_ab_file": "glimmer_u4_nt1nw3nv1_dll_ab2.json",
+  "runs": {
+    "old_step_mean_us": [
+      23915.1,
+      24165.0,
+      24174.0,
+      24225.7
+    ],
+    "new_step_mean_us": [
+      24242.7,
+      24341.5,
+      24393.9,
+      24413.6
+    ],
+    "old_mean": 24119.95,
+    "new_mean": 24347.925,
+    "delta_us": 227.975,
+    "delta_pct": 0.945
+  },
+  "verdict": "REJECTED: sustained server step time +0.95% slower over 8 warmed balanced old/new runs; no parity run required. u4.cu restored 81f694ab..., DLL restored ecd92e74...; candidate DLL kept temp only."
+}

@@ -67,8 +67,12 @@ canonical message JSON SHA-256 and draft counts at 648-token/512-out (`022d303a.
 (`6701ce72...`) and 119,388-token/256-out (`24e7cab4...`); the latter rerun measured step
 **33,280.0 -> 32,417.3 us (-2.59%)** and decode **333.82 -> 343.03 tok/s (+2.76%)**. Nsight at ~32K:
 global long-attention kernel 14.774 -> 14.095 ms (-4.6%), prefill attention -2.30%. Full evidence
-`results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`; 512K
-decode was not re-benchmarked end-to-end after this patch.
+`results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`.
+512K W8 rebenchmark (`results/w8_512k_needle.json`, unpaired 520,463-token prompt/64 out): wall
+837.58 s, prefill **622.37 tok/s** (old ref 587.33), decode **123.04 tok/s** at 40.0% acceptance
+(54/135, mean len 7.00) vs old 73.24 at 21.3% (48/225, len 4.20); estimated per-step ~56.0 vs
+~56.5 ms despite +1.5% longer prompt, so decode TPS rise is mostly acceptance and no large 512K
+per-step gain is claimed; needle was not surfaced in the first 64 reasoning tokens.
 
 **Tradeoffs vs Qwen4-35B-A3B** (also measured
 locally on the same rig; raw JSONs in `results/comparison_*`): Qwen4 is **1.7-2.7x faster on
