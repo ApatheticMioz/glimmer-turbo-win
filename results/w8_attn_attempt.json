@@ -143,7 +143,7 @@
       "average_pair_delta_step_mean_us": -315.35,
       "average_pair_delta_step_mean_pct": -1.158,
       "average_pair_delta_predicted_pct": -1.165,
-      "notes": "Two different salt prompts have different acceptance/tree sizes (148 vs 94 steps for 512 output tokens); within each salt old/new accept identical draft counts and response hash. Both pairs improve old->new."
+      "notes": "Two different salt prompts have different acceptance/tree sizes (148 vs 94 steps for 512 output tokens); within each salt old/new accept identical draft counts and matching stdout response-hash prefixes (full-message parity is retained separately in glimmer_w8_parity_full.json). Both pairs improve old->new."
     },
     "126k_prompt_max256": {
       "target_tokens": 126000,

@@ -226,7 +226,7 @@ grows, mean reported):
 `smallops_attn<8>` when `n_rows % 8 == 0 && n_batches >= 120 && ref_groups*n_batches >= 480`, keeping
 `n_chunks` from the W=4 layout. Each block handles 8 query rows instead of 4 (half the duplicated
 K/V loads/raw copies/shared-tile unpack) with unchanged per-row arithmetic; short (<~7.7K) and SWA
-regimes keep W=4 (all-context W=8 regressed SWA grids because they would use half the SMs).
+regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a large SWA regression because those grids would use half the SMs).
 - Parity (retained full payloads in `results/w8_parity_full.json`): canonical UTF-8 JSON SHA-256
   of the full old/new `choices[0].message` and draft counts identical at 648-token/512-out
   (`022d303a...`, draft 504/487), 31,410-token/512-out (`6701ce72...`, draft 2190/365), and

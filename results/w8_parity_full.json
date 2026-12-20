@@ -1,5 +1,5 @@
 {
-  "method": "Deterministic serve_bench corpus prompt (fixed start=12345), seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, one request per fresh LPROF=1 server process, old DLL (4e06354c...) vs new W8 DLL (ecd92e74...). message_sha256 is SHA-256 of canonical UTF-8 JSON of choices[0].message (sort_keys, separators=(',',':')); full message retained below. Logs tags w8_parity_*; LPROF=1 timings server-reported.",
+  "method": "Deterministic serve_bench corpus prompt (fixed start=12345), seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, one request per fresh LPROF=1 server process, old DLL (4e06354c...) vs new W8 DLL (ecd92e74...). message_sha256 is SHA-256 of canonical UTF-8 JSON of choices[0].message serialized with json.dumps(msg, ensure_ascii=False, sort_keys=True, separators=(',',':')).encode('utf-8'); full message retained below. Logs tags w8_parity_*; LPROF=1 timings server-reported.",
   "cases": [
     {
       "context": "short",
