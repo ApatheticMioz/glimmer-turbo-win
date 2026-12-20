@@ -1,0 +1,215 @@
+{
+  "attempt": "Relax smallops_norm_add_norm_u4 fusion safety check for the fused-u4 path only: allow m.out (F32 norm output) to overlap x/res when the subsequent Q4U matmul plan consumes only the quantized act written by the fused kernel; keep strict disjointness for the F32 fallback. This fuses residual-chain rms_norm(fused_add) + rms_norm(fused) + u4_quantize into one smallops_norm_add_norm_u4 kernel for ~51 layer boundaries.",
+  "nsys_profile_new_vs_old": {
+    "method": "one 384-token request under Nsight graph-node trace; mean per steady step",
+    "old_gpu_busy_ms": 22.9703,
+    "new_gpu_busy_ms": 22.876,
+    "delta_ms": -0.0943,
+    "old_kernels_per_step": 798.1,
+    "new_kernels_per_step": 656.9,
+    "kernels_removed_per_step": 141.2,
+    "old_non_weight_gpu_ms": 2.8826,
+    "new_non_weight_gpu_est_ms": 2.6,
+    "note": "Raw run-to-run GPU clock variance ~0.3-0.6%; new u4 kernels measured 19.859 vs old 19.742ms; nonweight kernels saved ~0.28ms (smallops_norm_add_norm_u4 101/step 0.731ms replacing old 51/step 0.363 + rms_norm_f32 107/step 0.544 + part of u4_quantize 110->68/step 0.345->0.250)."
+  },
+  "sustained_ab_16_runs": {
+    "method": "16 balanced alternating server runs (old/new DLL, 6 production-sampling 384-token requests each, LPROF=1; two batches of 8)",
+    "old": {
+      "runs": 8,
+      "step_mean_us_avg": 23962.5,
+      "step_mean_runs": [
+        23582.5,
+        23940.8,
+        24138.1,
+        24127.1,
+        23624.6,
+        23887.0,
+        24179.3,
+        24220.3
+      ],
+      "step_p50_us_avg": 23518.2,
+      "draft_phase_us_avg": 3067.0,
+      "target_wait_plus_inject_phase_us_avg": 20478.2,
+      "req_tps_avg": 170.55
+    },
+    "new": {
+      "runs": 8,
+      "step_mean_us_avg": 23946.1,
+      "step_mean_runs": [
+        23691.2,
+        23963.7,
+        24042.6,
+        24087.2,
+        23706.4,
+        23909.6,
+        24039.9,
+        24128.1
+      ],
+      "step_p50_us_avg": 23532.8,
+      "draft_phase_us_avg": 3124.7,
+      "target_wait_plus_inject_phase_us_avg": 20431.0,
+      "req_tps_avg": 168.81
+    },
+    "delta_step_mean_us": -16.4,
+    "delta_pct": -0.068,
+    "verdict": "Wall step neutral/slightly faster within noise (+0.07% old->new by mean ~-16us), far below the 0.28ms nonweight kernel saving; no reliable end-to-end speedup."
+  },
+  "numerical_parity": {
+    "old_vs_new": [
+      {
+        "kind": "code",
+        "temp": 0.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_token_logprob_diff": 0.00373
+      },
+      {
+        "kind": "code",
+        "temp": 1.0,
+        "content_equal": true,
+        "reasoning_equal": false,
+        "first_tokens_equal": true,
+        "max_token_logprob_diff": 0.00648
+      },
+      {
+        "kind": "prose",
+        "temp": 0.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_token_logprob_diff": 0.00258
+      },
+      {
+        "kind": "prose",
+        "temp": 1.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_token_logprob_diff": 0.00374
+      }
+    ],
+    "old_vs_old_identical": [
+      {
+        "kind": "code",
+        "temp": 0.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          396,
+          396
+        ]
+      },
+      {
+        "kind": "code",
+        "temp": 1.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          429,
+          429
+        ]
+      },
+      {
+        "kind": "prose",
+        "temp": 0.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          386,
+          386
+        ]
+      },
+      {
+        "kind": "prose",
+        "temp": 1.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          425,
+          425
+        ]
+      }
+    ],
+    "new_vs_new_identical": [
+      {
+        "kind": "code",
+        "temp": 0.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          396,
+          396
+        ]
+      },
+      {
+        "kind": "code",
+        "temp": 1.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          416,
+          416
+        ]
+      },
+      {
+        "kind": "prose",
+        "temp": 0.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          386,
+          386
+        ]
+      },
+      {
+        "kind": "prose",
+        "temp": 1.0,
+        "content_equal": true,
+        "reasoning_equal": true,
+        "first_tokens_equal": true,
+        "max_first_top_logprob_diff": 0.0,
+        "finish_x": "length",
+        "finish_y": "length",
+        "reasoning_chars": [
+          425,
+          425
+        ]
+      }
+    ],
+    "verdict": "All 4 deterministic/sampled responses content-equal, first top tokens/logprobs equal; max token logprob diff <=0.0065; one T=1.0 reasoning path differed in length due tiny rounding. Not bit-identical to stock path."
+  },
+  "decision": "Rejected: neutral sustained wall speed despite 141 fewer kernels/step and ~0.28ms nonweight GPU saving; retains stock upstream kernels and exact numerical behavior. Source/DLL restored byte-exact.",
+  "reverted": {
+    "smallops_cu_sha256": "04293d1084fa22c7d6e4e128d9bdfbad327aac7c61e904a063bd351b91880aec",
+    "ggml_cuda_dll_sha256": "4e06354c737522437febf014ba3ec561e86ad549762fa7074b4bdead12ae361a"
+  }
+}
