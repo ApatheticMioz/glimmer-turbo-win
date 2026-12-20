@@ -21,7 +21,7 @@ def post(url, payload, timeout=1200):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-url", default="http://127.0.0.1:18050")
+    ap.add_argument("--base-url", default="http://127.0.0.1:8080")
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-tokens", type=int, default=400)

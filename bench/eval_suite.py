@@ -9,7 +9,7 @@ Datasets are fetched through the public Hugging Face datasets-server rows API:
   humaneval    : openai/openai_humaneval (test, 164 Python coding tasks)
 
 Usage:
-  python eval_suite.py --base-url http://127.0.0.1:8086 --model Muse-Glimmer-1.5-30B-TQ_L.gguf \
+  python eval_suite.py --base-url http://127.0.0.1:8080 --model muse-glimmer-1.5-30b \
       --datasets gpqa,gsm8k --limit 40 --reasoning-effort xhigh --out results.json
 """
 from __future__ import annotations

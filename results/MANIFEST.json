@@ -139,11 +139,6 @@
       "sha256": "380f5835137f14695fbf39ae7b7d328f6780898044b17aa48ab8bc625bfd0f0e"
     },
     {
-      "file": "exl3_sm86_tree16_512k_gsm8k40_low.json",
-      "bytes": 74646,
-      "sha256": "33d14c6d94b542a6faa7d6e96fd12c3f80f6cee7f9c5fabd94155c2b420d2d6d"
-    },
-    {
       "file": "exl3_sm86_tree16_512k_humaneval40_low.json",
       "bytes": 117182,
       "sha256": "a26341044ac3dcc1e72234615de829fb5a6363af000113dc0b203016c4da5de3"
@@ -159,24 +154,9 @@
       "sha256": "da8f1dc62eaa335f51ae0e130e948b563a70fe937e4b7bc4880ea4c3cb5348c3"
     },
     {
-      "file": "glimmer_norm_fusion_dll_ab3.json",
-      "bytes": 15740,
-      "sha256": "37e5bbeb5eb3296f8c32a2c91f1c2036d73f6b6be686c1b5084a02f856a7dd66"
-    },
-    {
-      "file": "glimmer_turbo_512k_needle.json",
-      "bytes": 1167,
-      "sha256": "01b0a92430305ede6b473629ab4dd566b32e6245ac5eab457761d8e38183abeb"
-    },
-    {
       "file": "glimmer_turbo_final_gpqa20_xhigh.json",
       "bytes": 52195,
       "sha256": "1672ed16bc14363d27930cd992bcfee8c2e7804f384402e2e73acb75739e4455"
-    },
-    {
-      "file": "glimmer_turbo_final_gsm8k40_low.json",
-      "bytes": 60408,
-      "sha256": "4ecef108e5e24a2eb827b20582b0cf2525b0c6c4072a96d2bf5603699f965bc4"
     },
     {
       "file": "glimmer_turbo_final_humaneval40_low.json",
@@ -372,11 +352,6 @@
       "file": "qwen4_500k_gpqa20_xhigh.json",
       "bytes": 51423,
       "sha256": "9ae81f66cf84ec3ca4ff9d775db8834da995a421be6fb06e8560191eee029557"
-    },
-    {
-      "file": "qwen4_500k_gsm8k40_low.json",
-      "bytes": 58000,
-      "sha256": "31666b14405fc4c61b78738870bcdf5095523044b814994c4345ddfb34b655f3"
     },
     {
       "file": "qwen4_500k_humaneval40_low.json",

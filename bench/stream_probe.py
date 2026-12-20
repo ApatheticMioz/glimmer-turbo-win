@@ -7,8 +7,8 @@ import argparse, json, sys, time, urllib.request
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-url", default="http://127.0.0.1:18050")
-    ap.add_argument("--model", default="qwen4-35b-a3b")
+    ap.add_argument("--base-url", default="http://127.0.0.1:8080")
+    ap.add_argument("--model", default="muse-glimmer-1.5-30b")
     ap.add_argument("--max-tokens", type=int, default=128)
     ap.add_argument("--tools", action="store_true")
     ap.add_argument("--out", default=None)

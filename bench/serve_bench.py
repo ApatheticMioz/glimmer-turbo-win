@@ -3,11 +3,11 @@
 retrieval, and concurrent/asymmetric requests.
 
 Examples:
-  python serve_bench.py bench --base-url http://127.0.0.1:18050 --model target-4.0bpw \
+  python serve_bench.py bench --base-url http://127.0.0.1:8080 --model muse-glimmer-1.5-30b \
       --lengths 1024,32768,131072 --out bench.json
-  python serve_bench.py needle --base-url http://127.0.0.1:18050 --model target-4.0bpw \
+  python serve_bench.py needle --base-url http://127.0.0.1:8080 --model muse-glimmer-1.5-30b \
       --length 400000 --depth 0.5 --out needle.json
-  python serve_bench.py concurrency --base-url http://127.0.0.1:18050 --model target-4.0bpw \
+  python serve_bench.py concurrency --base-url http://127.0.0.1:8080 --model muse-glimmer-1.5-30b \
       --workers 2 --long-prompt 300000 --out conc.json
 """
 from __future__ import annotations
@@ -182,7 +182,7 @@ def main():
     sub = ap.add_subparsers(dest="mode", required=True)
     for name in ("bench", "needle", "concurrency"):
         sp = sub.add_parser(name)
-        sp.add_argument("--base-url", default="http://127.0.0.1:18030")
+        sp.add_argument("--base-url", default="http://127.0.0.1:8080")
         sp.add_argument("--model", required=True)
         sp.add_argument("--max-tokens", type=int, default=64)
         sp.add_argument("--temperature", type=float, default=1.0)

@@ -21,7 +21,7 @@ steps, so its step time is 56.92 ms new against 60.79 ms old (-6.37%), not "~56.
 The unpaired 520,463-token run has 10 steps, or 51.20 ms/step. Two external figures were also
 corrected (DeepSWE 74.1 vs 61.8; Terminal-Bench 4.1 34.8% vs 21.2%), and text claiming to know
 which Afterburner profile is currently loaded was removed. The extra-80 GPQA file and the partial
-65K retry probe are now in `results/` and the manifest (99 files).
+65K retry probe are now in `results/` and the manifest (94 files).
 
 **Build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp

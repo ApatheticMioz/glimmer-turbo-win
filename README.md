@@ -143,7 +143,7 @@ I kept five captured request bodies from a local legacy client and replayed them
 - `scripts/`: `setup.ps1`, `build.ps1`, `download_models.ps1`, `start.ps1` and the parallel downloader.
 - `config/glimmer-compat.jinja`, `proxy/anthropic_compat_proxy.py`: template and compatibility proxy.
 - `bench/`: the probes I used for long context, needle, concurrency, agentic loops, the quality tests and the roofline script. See [bench/README.md](bench/README.md).
-- `results/`: sanitized JSON files and `MANIFEST.json` with every file's size and SHA-256 (99 files).
+- `results/`: sanitized JSON files and `MANIFEST.json` with every file's size and SHA-256 (94 files).
 - `RESULTS.md`: full tables, the profile comparison, negative experiments, open gaps and corrections.
 - `tests/`: proxy tests plus checks that every JSON parses and every manifest hash matches. CI runs these eight Python tests on `windows-latest`; it does not build CUDA or run a GPU test.
 

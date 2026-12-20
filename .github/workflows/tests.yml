@@ -1,4 +1,4 @@
-name: compatibility proxy tests
+name: tests
 
 on:
   push:
