@@ -1,0 +1,75 @@
+{
+  "l2prefetch_variant": {
+    "change": "u4_load: ld.global.cg.v4.b32 -> ld.global.cg.L2::256B.v4.b32 in ggml/src/ggml-cuda/u4-kernels.cuh",
+    "nsys_single_request": {
+      "old_non_swiglu_u4_ms": 9.9615,
+      "new_non_swiglu_u4_ms": 9.801,
+      "old_swiglu_u4_ms": 9.3422,
+      "new_swiglu_u4_ms": 9.378,
+      "old_gpu_busy_ms": 22.9703,
+      "new_gpu_busy_ms": 22.662,
+      "note": "separate captures, clock variance ~0.3-0.6%; single-capture delta not decisive"
+    },
+    "sustained_ab_with_warmup_8_runs": {
+      "old": {
+        "runs": 4,
+        "step_mean_us_avg": 24195.2,
+        "runs_step": [
+          24021.1,
+          24220.2,
+          24260.6,
+          24279.1
+        ],
+        "tps_avg": 172.14
+      },
+      "new": {
+        "runs": 4,
+        "step_mean_us_avg": 24338.5,
+        "runs_step": [
+          24268.4,
+          24302.5,
+          24409.7,
+          24373.2
+        ],
+        "tps_avg": 159.26
+      },
+      "delta_us": 143.3,
+      "delta_pct": 0.59
+    },
+    "verdict": "REGRESSION +0.38% sustained (warmup-balanced 8 runs); rejected."
+  },
+  "norm_fusion_warmup_check": {
+    "file": "glimmer_norm_fusion_dll_ab3.json",
+    "deltas": {
+      "old": {
+        "runs": 4,
+        "step_mean_us_avg": 24273.1,
+        "runs_step": [
+          24199.3,
+          24312.1,
+          24253.3,
+          24327.8
+        ],
+        "tps_avg": 164.83
+      },
+      "new": {
+        "runs": 4,
+        "step_mean_us_avg": 24252.8,
+        "runs_step": [
+          24206.7,
+          24268.0,
+          24267.1,
+          24269.6
+        ],
+        "tps_avg": 166.95
+      }
+    },
+    "delta_us": -20.3,
+    "delta_pct": -0.08,
+    "verdict": "Wall-neutral (-0.08%, noise) with warmup; earlier rejection stands."
+  },
+  "restored": {
+    "u4_kernels_cuh_sha256": "246105b1ef531f19b88245c162aa01e8895a2f54fd6fa42d7984ca79aa237275",
+    "ggml_cuda_dll_sha256": "4e06354c737522437febf014ba3ec561e86ad549762fa7074b4bdead12ae361a"
+  }
+}

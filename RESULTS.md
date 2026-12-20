@@ -211,7 +211,12 @@ grows, mean reported):
   (-17.7%) and non-weight GPU 2.883→2.670 ms (-0.213 ms), but total GPU busy only 22.970→22.876 ms (-0.094 ms, inside clock noise);
   16 balanced sustained server runs were wall-neutral (23962.5→23946.1 µs, -0.068%, paired t~-0.52, TPS 170.55→168.81).
   Reasoning matched 3/4; final content empty in all (max_tokens=96 consumed by reasoning); top tokens equal; first-16-token logprob diff 0.0065. Rejected; source/DLL restored byte-exact. Evidence also
-  `results/norm_fusion_verify.json`.
+  `results/norm_fusion_verify.json`. Warmup-balanced norm-fusion recheck: 24273.1→24252.8 µs
+  (-0.08%, neutral; `results/norm_fusion_warmup_ab.json`).
+- L2::256B u4 cache-hint attempt (`results/l2prefetch_attempt.json`): `ld.global.cg.L2::256B` was
+  faster in a separate nsys capture (GPU busy 22.970→22.662 ms, non-swiglu u4 9.9615→9.801 ms) but
+  **+0.59% slower** in warmed 8-run sustained A/B (24195.2→24338.5 µs); rejected and `u4-kernels.cuh`
+  restored byte-exact (`246105b1…`), DLL release-exact.
 
 ## Raw evidence
 

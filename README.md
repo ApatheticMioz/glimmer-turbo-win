@@ -200,7 +200,10 @@ kernel/schedule experiments. A follow-up **small-kernel norm fusion** (fusing re
 `norm+add+norm+quantize` for the Q4U path) cut kernels/step 758→659 (-13.1%) and non-weight GPU 2.883→2.670 ms (-0.213 ms),
 but total GPU busy only 22.970→22.876 ms and 16 balanced sustained server runs were wall-neutral
 (23962.5→23946.1 µs, -0.068%, TPS 170.6→168.8) with logit differences up to 0.0065; rejected and
-source/DLL restored byte-exact (`results/norm_fusion_attempt.json`).
+source/DLL restored byte-exact (`results/norm_fusion_attempt.json`). A warmup-balanced recheck
+confirmed norm fusion neutral (-0.08%). A follow-up **L2::256B u4 weight-load cache hint** looked
+faster in one nsys capture but was **+0.59% slower** in warmed 8-run sustained A/B (24195→24339 µs);
+rejected and source/DLL restored (`results/l2prefetch_attempt.json`).
 
 Tuning pilots (single-run T=1.0, ~+/-10% variance): adaptive N=32 `grow 0.01/0.5/0.8` beat fixed
 16/24/32 and early-stop variants overall; `LLAMA_ARG_BATCH` 1536-4096 gave identical 32K prefill
