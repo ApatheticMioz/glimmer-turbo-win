@@ -1,6 +1,6 @@
 # glimmer-turbo-win
 
-Native Windows 11 build of [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) for Muse Glimmer 1.5 30B INT4 on a single 24 GB RTX 3090. v0.3.0 adds hybrid global/SWA KV cache types, single-plane Q8_blk attention, mask-free attention, a Windows mmap WorkingSet fix and a verified true 1M-token context mode.
+Native Windows 11 build of [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) for Muse Glimmer 1.5 30B INT4 on a single 24 GB RTX 3090. v0.3.0 adds hybrid global/SWA KV cache types, single-plane Q8_blk attention, mask-free attention, a Windows mmap WorkingSet fix and a verified true 1M-token context mode. v0.3.1 rebuilds `llama-common.dll` for the native no-think parser fix and pins the template date at server launch; the GPU binary is unchanged.
 
 [![CI](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml)
 [![release](https://img.shields.io/github/v/release/ApatheticMioz/glimmer-turbo-win?label=release)](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest)
@@ -8,7 +8,7 @@ Native Windows 11 build of [glimmer-turbo](https://github.com/NevermindNilas/gli
 
 Upstream glimmer-turbo is a patch against a pinned llama.cpp commit. It adds INT4 Q4U kernels, DFlash-2 draft-tree speculation and Muse Glimmer 1.5 support, and its install script targets Linux; the README lists Windows and WSL as untested. This repo builds the same patch natively with MSVC 19.44 and CUDA 13.1 for `sm_86`, packages a prebuilt zip, and writes PowerShell scripts for downloading the model files and starting the server. It also contains a small proxy for clients that send Anthropic-style fields, incremental long-context patches in `patches/`, and the sanitized raw JSON behind the numbers below.
 
-Present state: native `enable_thinking=false` / `no_think` now works directly on `/v1/chat/completions` without the compatibility proxy. `patches/glimmer-nothink-parser.patch` aligns the Muse parser's `generation_prompt` with the template's `<|start|>assistant to=user<|message|>` no-think prefix, and `config/glimmer-compat.jinja` preserves an explicit `enable_thinking=false` instead of resetting it to `true`.
+Present state: native `enable_thinking=false` / `no_think` now works directly on `/v1/chat/completions` without the compatibility proxy. `patches/glimmer-nothink-parser.patch` aligns the Muse parser's `generation_prompt` with the template's `<|start|>assistant to=user<|message|>` no-think prefix, and `config/glimmer-compat.jinja` preserves an explicit `enable_thinking=false` instead of resetting it to `true`. The v0.3.1 zip includes this patch.
 
 The default tested configuration is 524,288 tokens of context with a q8_0 K/V cache, `-np 1`, CPU-offloaded vision, `SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, and Meta's sampling settings: temperature 1.0, top_p 0.95, top_k 64, min_p 0. v0.3.0 also provides `-Mode 1m` (1,048,576 ctx, global q4_1/q4_1 KV + SWA q8_0/q8_0 KV, `SPEC_TREE_N=16`) and `-Mode 1m-q8k` (global q8_0/q4_1 KV + SWA q8_0/q8_0 KV). Mask-free attention (`GLIMMER_MASK_FREE=1`) is on by default in the binary. For single-plane `Q8_blk` attention (`GLIMMER_Q8_ATTN`), the binary defaults to `auto` (on for `q4_1` K only, 2-plane for `q8_0` K), while `scripts\start.ps1` exports `GLIMMER_Q8_ATTN=1` by default unless overridden (`auto` or `0` restores the 2-plane path on `q8_0` K).
 
@@ -92,7 +92,7 @@ The patch is open as [NevermindNilas/glimmer-turbo#3](https://github.com/Nevermi
 
 ### Prebuilt binaries
 
-Grab `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest). v0.3.0 uses a new binary set: asset SHA-256 `323278da9c768155783f860e291adf67c2f20ed29aadc9f320698260f13f1a47`, 64,003,341 B (the local build file is `glimmer-turbo-win-cu131-sm86-v0.3.0.zip`). Unzip it in the repo root; it creates `llama.cpp\build\bin\`. The nine binaries include `ggml-cuda.dll` SHA-256 `f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71` and `llama-server.exe` SHA-256 `e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a`; per-file hashes are in the zip's `README-release.txt`. No NVIDIA runtime DLLs are in the zip. Then:
+Grab `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest). v0.3.1 keeps the v0.3.0 GPU binary and rebuilds `llama-common.dll` for the native no-think parser alignment patch: asset SHA-256 `7f4f86617cc8c6dbd5b02d9d3049e3e6c132ae8c05dac1a4bb874fdc0613248c`, 64,243,228 B (the local build file is `glimmer-turbo-win-cu131-sm86-v0.3.1.zip`). Unzip it in the repo root; it creates `llama.cpp\build\bin\`. The nine binaries include `ggml-cuda.dll` SHA-256 `f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71` and `llama-common.dll` SHA-256 `de62e6634bba2e94618032fc95d3b28ac267be24695cafaaff14e51f35aad125`; per-file hashes are in the zip's `README-release.txt`. No NVIDIA runtime DLLs are in the zip. Then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -SkipBuild
@@ -173,7 +173,7 @@ I kept five captured request bodies from a local legacy client and replayed them
 - `config/glimmer-compat.jinja`, `proxy/anthropic_compat_proxy.py`: template and compatibility proxy.
 - `bench/`: the probes I used for long context, needle, concurrency, agentic loops, the quality tests and the roofline script. See [bench/README.md](bench/README.md).
 - `proofs/verify_kernel_proofs.py`: CPU-only machine-checked proofs for shift-accumulate `mma_s8`, Q4_1 asymmetric dot identity, quantizer/unpack parity, and sm_86 VRAM/roofline capacity; run `python proofs/verify_kernel_proofs.py`.
-- `results/`: sanitized JSON files and `MANIFEST.json` with every file's size and SHA-256 (97 evidence JSONs plus the manifest, plus the four patch hashes and the v0.3.0 release zip hash/bytes).
+- `results/`: sanitized JSON files and `MANIFEST.json` with every file's size and SHA-256 (97 evidence JSONs plus the manifest, plus the four patch hashes and the v0.3.1 release zip hash/bytes).
 - `RESULTS.md`: full tables, the profile comparison, negative experiments, open gaps and corrections.
 - `tests/`: proxy tests plus checks that every JSON parses, every manifest/patch/release hash matches, the v0.3.0 evidence and GPQA/paired-step arithmetic agree, and the docs stay sanitized. CI runs these Python tests on `windows-latest`; it does not build CUDA or run a GPU test.
 

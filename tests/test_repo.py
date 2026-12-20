@@ -11,11 +11,11 @@ EXPECTED = {
     "patches/glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.3.0",
+    "release": "v0.3.1",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.3.0.zip",
-    "bytes": 64003341,
-    "sha256": "323278da9c768155783f860e291adf67c2f20ed29aadc9f320698260f13f1a47",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.3.1.zip",
+    "bytes": 64243228,
+    "sha256": "7f4f86617cc8c6dbd5b02d9d3049e3e6c132ae8c05dac1a4bb874fdc0613248c",
 }
 
 
@@ -46,6 +46,8 @@ class RepoTests(unittest.TestCase):
         })
         self.assertEqual(m["binaries"]["ggml-cuda.dll"]["sha256"],
                          "f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71")
+        self.assertEqual(m["binaries"]["llama-common.dll"]["sha256"],
+                         "de62e6634bba2e94618032fc95d3b28ac267be24695cafaaff14e51f35aad125")
         self.assertEqual(m["binaries"]["llama-server.exe"]["sha256"],
                          "e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a")
         listed = set()

@@ -7,7 +7,7 @@ authors:
 repository-code: "https://github.com/ApatheticMioz/glimmer-turbo-win"
 url: "https://github.com/ApatheticMioz/glimmer-turbo-win"
 license: MIT
-version: "0.2.2"
+version: "0.3.1"
 references:
   - type: software
     title: "NevermindNilas/glimmer-turbo"

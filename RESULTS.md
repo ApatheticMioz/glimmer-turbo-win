@@ -369,9 +369,13 @@ v0.3.0 `ggml-cuda.dll` SHA-256 `f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3de
 (70,793,216 B); `llama-server.exe` SHA-256
 `e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a` (11,264 B); rollback W8 DLL
 `ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977` (70,227,456 B). Prebuilt
-v0.3.0 release asset `glimmer-turbo-win-cu131-sm86.zip` SHA-256
-`323278da9c768155783f860e291adf67c2f20ed29aadc9f320698260f13f1a47` (64,003,341 B; local build
-file `glimmer-turbo-win-cu131-sm86-v0.3.0.zip`; 9 runtime binaries + `README-release.txt`, no NVIDIA
+v0.3.0 release asset `glimmer-turbo-win-cu131-sm86.zip` was SHA-256
+`323278da9c768155783f860e291adf67c2f20ed29aadc9f320698260f13f1a47` (64,003,341 B). v0.3.1 keeps
+the same GPU binaries and rebuilds only `llama-common.dll` (SHA-256
+`de62e6634bba2e94618032fc95d3b28ac267be24695cafaaff14e51f35aad125`, 9,851,392 B) for the native
+no-think parser patch. Current v0.3.1 release asset `glimmer-turbo-win-cu131-sm86.zip` SHA-256
+`7f4f86617cc8c6dbd5b02d9d3049e3e6c132ae8c05dac1a4bb874fdc0613248c` (64,243,228 B; local build
+file `glimmer-turbo-win-cu131-sm86-v0.3.1.zip`; 9 runtime binaries + `README-release.txt`, no NVIDIA
 DLLs). Feature
 kill-switches: `GLIMMER_Q8_ATTN` defaults to `auto` in the binary (`Q8_blk` on `q4_1` K only; `start.ps1` exports `1` by default, and `0` keeps dense 2-plane Q), `GLIMMER_MASK_FREE=1`
 default (0 restores dense F16 KQ masks). Public sanitized evidence:
