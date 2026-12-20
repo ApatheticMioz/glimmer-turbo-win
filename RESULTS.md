@@ -369,7 +369,7 @@ v0.3.0 release asset `glimmer-turbo-win-cu131-sm86.zip` SHA-256
 `323278da9c768155783f860e291adf67c2f20ed29aadc9f320698260f13f1a47` (64,003,341 B; local build
 file `glimmer-turbo-win-cu131-sm86-v0.3.0.zip`; 9 runtime binaries + `README-release.txt`, no NVIDIA
 DLLs). Feature
-kill-switches: `GLIMMER_Q8_ATTN=1` default (0 keeps dense 2-plane Q), `GLIMMER_MASK_FREE=1`
+kill-switches: `GLIMMER_Q8_ATTN` defaults to `auto` in the binary (`Q8_blk` on `q4_1` K only; `start.ps1` exports `1` by default, and `0` keeps dense 2-plane Q), `GLIMMER_MASK_FREE=1`
 default (0 restores dense F16 KQ masks). Public sanitized evidence:
 `results/glimmer_v030_512k_1m.json` (includes all 52 parsed `cuobjdump` entries, source hashes,
 loads, benchmarks); machine-checked proofs: `proofs/verify_kernel_proofs.py`.
@@ -473,7 +473,7 @@ failure; it is not a Q4_U model). Short 1,396-token probe without draft: prefill
 decode 36.5 tok/s, coherent answer.
 
 **Rejected follow-ups and proofs (`results/glimmer_w16_occ2_rejected.json`).**
-- Occupancy-2/W16 128-reg attention experiment (32K/120K/256K/505K): **rejected**, baseline
+- Occupancy-2/W16 128-reg decode attention experiment (32K/120K/256K/505K): **rejected**, baseline (separate from v0.3.0's shipped `Q8_blk` W16 **prefill** kernel for `n_rows>=64, n_batches>=120`)
   restored byte-exact (`ggml-cuda.dll` `ecd92e74...1977`). `w8_occ2_parity` (128 reg, 16 B stack,
   46,592 B shared) and `w16_parity` matched 648/32K/120K/256K but were equal/slower (e.g. 256K
   `w16_parity` step 47.0-48.9 ms vs 39.49 ms `w8_orig`; 505K `w16_parity` 77.81 ms vs 58.08 ms).
