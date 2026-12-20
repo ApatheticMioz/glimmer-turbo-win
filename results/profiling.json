@@ -1,0 +1,593 @@
+{
+  "method": "Built-in LPROF instrumentation (LPROF=1 timers / 2 sync timers / 3 per-node events) + Nsight Systems 2025.5.2 --cuda-graph-trace=node on exact production config (512K q8_0, -np1, tree N32 adaptive, draft-n-max15, T=1.0/top_p=.95/top_k=64/min_p=0).",
+  "nsys_steady_steps": 95,
+  "nsys_steady_graphs": {
+    "target": [
+      65,
+      68,
+      59,
+      62,
+      56,
+      71
+    ],
+    "draft": [
+      53
+    ],
+    "inject": [
+      74
+    ]
+  },
+  "lprof_mode1_default": {
+    "srv.step": {
+      "n_per_step": 1.0,
+      "us_per_step": 23198.4,
+      "us_mean": 23198.4,
+      "us_p50": 22518.0,
+      "us_p95": 26270.0
+    },
+    "srv.2a_tgt_process": {
+      "n_per_step": 1.01,
+      "us_per_step": 368.7,
+      "us_mean": 365.0,
+      "us_p50": 161.0,
+      "us_p95": 214.0
+    },
+    "srv.3_inject": {
+      "n_per_step": 1.01,
+      "us_per_step": 20001.2,
+      "us_mean": 19797.8,
+      "us_p50": 19409.0,
+      "us_p95": 22386.0
+    },
+    "srv.4_post_decode(all)": {
+      "n_per_step": 1.01,
+      "us_per_step": 49.4,
+      "us_mean": 48.9,
+      "us_p50": 46.0,
+      "us_p95": 75.0
+    },
+    "dft.8_wait_lattice": {
+      "n_per_step": 1.01,
+      "us_per_step": 2687.4,
+      "us_mean": 2660.0,
+      "us_p50": 2570.0,
+      "us_p95": 3102.0
+    },
+    "tgt.5_submit": {
+      "n_per_step": 1.01,
+      "us_per_step": 230.3,
+      "us_mean": 228.0,
+      "us_p50": 97.0,
+      "us_p95": 133.0
+    },
+    "tgt.7_output_copy": {
+      "n_per_step": 1.01,
+      "us_per_step": 22.1,
+      "us_mean": 21.9,
+      "us_p50": 21.0,
+      "us_p95": 27.0
+    }
+  },
+  "lprof_mode2_default": {
+    "srv.step": {
+      "n_per_step": 1.0,
+      "us_per_step": 23358.0,
+      "us_mean": 23358.0,
+      "us_p50": 22598.0,
+      "us_p95": 26250.0
+    },
+    "srv.2a_tgt_process": {
+      "n_per_step": 1.01,
+      "us_per_step": 20305.1,
+      "us_mean": 20089.1,
+      "us_p50": 19505.0,
+      "us_p95": 22520.0
+    },
+    "srv.3_inject": {
+      "n_per_step": 1.01,
+      "us_per_step": 293.2,
+      "us_mean": 290.1,
+      "us_p50": 274.0,
+      "us_p95": 332.0
+    },
+    "srv.4_post_decode(all)": {
+      "n_per_step": 1.01,
+      "us_per_step": 43.1,
+      "us_mean": 42.6,
+      "us_p50": 40.0,
+      "us_p95": 71.0
+    },
+    "tgt.6_gpu_wait": {
+      "n_per_step": 1.01,
+      "us_per_step": 19849.5,
+      "us_mean": 19638.3,
+      "us_p50": 19262.0,
+      "us_p95": 21758.0
+    },
+    "dft.6_gpu_wait": {
+      "n_per_step": 1.01,
+      "us_per_step": 2696.3,
+      "us_mean": 2667.6,
+      "us_p50": 2579.0,
+      "us_p95": 3058.0
+    },
+    "inj.6_gpu_wait": {
+      "n_per_step": 1.01,
+      "us_per_step": 223.9,
+      "us_mean": 221.5,
+      "us_p50": 211.0,
+      "us_p95": 266.0
+    },
+    "tgt.1_prep_batch_kv": {
+      "n_per_step": 1.01,
+      "us_per_step": 37.7,
+      "us_mean": 37.3,
+      "us_p50": 12.0,
+      "us_p95": 16.0
+    },
+    "tgt.5_submit": {
+      "n_per_step": 1.01,
+      "us_per_step": 246.0,
+      "us_mean": 243.4,
+      "us_p50": 88.0,
+      "us_p95": 118.0
+    },
+    "tgt.7_output_copy": {
+      "n_per_step": 1.01,
+      "us_per_step": 99.5,
+      "us_mean": 98.5,
+      "us_p50": 89.0,
+      "us_p95": 111.0
+    }
+  },
+  "nsys_gpu_busy_per_step": {
+    "nominal_936_2_floor_ms": 16.59,
+    "practical_843_6_floor_ms": 18.411,
+    "measured_u4_matmul_ms": 19.742,
+    "measured_gpu_busy_ms": 22.909,
+    "target_gpu_ms": 19.983,
+    "draft_gpu_ms": 2.71,
+    "inject_gpu_ms": 0.217,
+    "non_matmul_gpu_ms": 3.167,
+    "lprof_mode2_step_ms": 23.358,
+    "lprof_mode2_draft_ms": 2.9215,
+    "lprof_mode2_target_ms": 20.3051,
+    "lprof_mode2_inject_ms": 0.2932,
+    "lprof_mode2_post_ms": 0.0431,
+    "host_overhead_vs_gpu_busy_ms": 0.449,
+    "practical_floor_plus_measured_nonmatmul_ms": 21.578,
+    "gap_to_floor_plus_nonmatmul_plus_host_ms": 1.33
+  },
+  "nsys_u4_matmul_templates": [
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 175.0,
+      "ms_per_step": 9.9615
+    },
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 57.0,
+      "ms_per_step": 9.3422
+    },
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.4384
+    }
+  ],
+  "nsys_target_u4_by_grid": [
+    {
+      "grid": [
+        1,
+        624
+      ],
+      "blockY": 2,
+      "kernels_per_step": 52.0,
+      "ms_per_step": 8.5039,
+      "us_each": 163.5
+    },
+    {
+      "grid": [
+        1,
+        208
+      ],
+      "blockY": 3,
+      "kernels_per_step": 104.0,
+      "ms_per_step": 6.0185,
+      "us_each": 57.9
+    },
+    {
+      "grid": [
+        1,
+        272
+      ],
+      "blockY": 3,
+      "kernels_per_step": 51.0,
+      "ms_per_step": 2.1275,
+      "us_each": 41.7
+    },
+    {
+      "grid": [
+        1,
+        6314
+      ],
+      "blockY": 3,
+      "kernels_per_step": 1.0,
+      "ms_per_step": 0.8385,
+      "us_each": 838.5
+    },
+    {
+      "grid": [
+        1,
+        144
+      ],
+      "blockY": 3,
+      "kernels_per_step": 1.0,
+      "ms_per_step": 0.0265,
+      "us_each": 26.5
+    },
+    {
+      "grid": [
+        1,
+        128
+      ],
+      "blockY": 3,
+      "kernels_per_step": 1.0,
+      "ms_per_step": 0.0256,
+      "us_each": 25.6
+    }
+  ],
+  "nsys_target_ops_ms": [
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 158.0,
+      "ms_per_step": 9.0367,
+      "us_each": 57.19
+    },
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 52.0,
+      "ms_per_step": 8.5039,
+      "us_each": 163.54
+    },
+    {
+      "kernel": "void smallops_attn<(int)4>(const so_query *, const char *, const char *, const __half *, long long, float *, float2 *, int, int, float)",
+      "per_step": 50.0,
+      "ms_per_step": 0.5367,
+      "us_each": 10.73
+    },
+    {
+      "kernel": "void smallops_norm_add_norm_u4<(int)3>(const float *, const float *, const float *, const float *, float *, u4_act<T1> *, float, float, int, int, int, u4_first)",
+      "per_step": 51.0,
+      "ms_per_step": 0.3632,
+      "us_each": 7.12
+    },
+    {
+      "kernel": "void u4_quantize<(int)3>(const float *, long long, const float *, u4_act<T1> *, int, int, int)",
+      "per_step": 110.0,
+      "ms_per_step": 0.3448,
+      "us_each": 3.13
+    },
+    {
+      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)1, (bool)1, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long lon",
+      "per_step": 52.0,
+      "ms_per_step": 0.2925,
+      "us_each": 5.63
+    },
+    {
+      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long lon",
+      "per_step": 55.0,
+      "ms_per_step": 0.2512,
+      "us_each": 4.57
+    },
+    {
+      "kernel": "void smallops_attn_combine_u4<(int)3>(const float4 *, const float2 *, const float4 *, const float *, u4_act<T1> *, int, int, int)",
+      "per_step": 49.0,
+      "ms_per_step": 0.2496,
+      "us_each": 5.09
+    },
+    {
+      "kernel": "smallops_qkv(const float4 *, const float4 *, const float4 *, const float4 *, const float4 *, so_query *, char *, char *, const long long *, const long long *, so_rope_params, float, int)",
+      "per_step": 50.0,
+      "ms_per_step": 0.1763,
+      "us_each": 3.53
+    },
+    {
+      "kernel": "void flash_attn_ext_f16<(int)128, (int)128, (int)8, (int)8, (bool)0, (bool)0, (bool)0, (bool)0, (ggml_type)1, (ggml_type)1>(const float2 *, const char *, const char *, const __half *, const float *, c",
+      "per_step": 2.0,
+      "ms_per_step": 0.0444,
+      "us_each": 22.21
+    },
+    {
+      "kernel": "void k_set_rows_quant<float, long long, block_q8_0, (int)32, &quantize_f32_q8_0_block>(const T1 *, const T2 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long l",
+      "per_step": 4.0,
+      "ms_per_step": 0.0408,
+      "us_each": 10.2
+    },
+    {
+      "kernel": "smallops_softcap(const float4 *, float4 *, float, float, float, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.028,
+      "us_each": 28.01
+    },
+    {
+      "kernel": "void k_set_rows<float, long long, float>(const T1 *, const T2 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long lon",
+      "per_step": 5.0,
+      "ms_per_step": 0.02,
+      "us_each": 4.0
+    },
+    {
+      "kernel": "void dequantize_block_q8_0_f16<(bool)0, (bool)0>(const void *, __half *, long long, const int *, long long)",
+      "per_step": 4.0,
+      "ms_per_step": 0.0139,
+      "us_each": 3.48
+    },
+    {
+      "kernel": "void k_get_rows_float<float, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsi",
+      "per_step": 3.0,
+      "ms_per_step": 0.0108,
+      "us_each": 3.6
+    },
+    {
+      "kernel": "smallops_tree_mask(const int *, __half *, long long, int, int)",
+      "per_step": 2.0,
+      "ms_per_step": 0.0106,
+      "us_each": 5.28
+    },
+    {
+      "kernel": "void flash_attn_stream_k_fixup_uniform<(int)128, (int)8, (int)8>(float *, const float2 *, int, int, int, int, int, int, uint3, uint3, uint3)",
+      "per_step": 2.0,
+      "ms_per_step": 0.0093,
+      "us_each": 4.65
+    },
+    {
+      "kernel": "void fwht_cuda<(int)128, float>(const T2 *, float *, long long, float)",
+      "per_step": 4.0,
+      "ms_per_step": 0.0079,
+      "us_each": 1.98
+    },
+    {
+      "kernel": "void fwht_cuda<(int)64, float>(const T2 *, float *, long long, float)",
+      "per_step": 4.0,
+      "ms_per_step": 0.0077,
+      "us_each": 1.92
+    },
+    {
+      "kernel": "void rms_norm_mul_rope<(int)64, (bool)0, float, float, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long, long long, long long, float, const float *, long long, long",
+      "per_step": 2.0,
+      "ms_per_step": 0.0077,
+      "us_each": 3.84
+    },
+    {
+      "kernel": "void unary_gated_op_kernel<&op_sigmoid, float>(const T2 *, const T2 *, T2 *, long long, long long, long long, long long)",
+      "per_step": 3.0,
+      "ms_per_step": 0.0075,
+      "us_each": 2.51
+    },
+    {
+      "kernel": "void rms_norm_f32<float, (int)32, (int)1, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long,",
+      "per_step": 2.0,
+      "ms_per_step": 0.0054,
+      "us_each": 2.69
+    },
+    {
+      "kernel": "void smallops_attn_combine<(bool)0>(const float4 *, const float2 *, const float4 *, float4 *, int, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0042,
+      "us_each": 4.18
+    },
+    {
+      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)0, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long lon",
+      "per_step": 1.0,
+      "ms_per_step": 0.004,
+      "us_each": 4.04
+    }
+  ],
+  "nsys_draft_ops_ms": [
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 5.0,
+      "ms_per_step": 0.8382,
+      "us_each": 167.64
+    },
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 15.0,
+      "ms_per_step": 0.7295,
+      "us_each": 48.63
+    },
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.4384,
+      "us_each": 438.43
+    },
+    {
+      "kernel": "void bf16_mul_mat<(int)1, (int)8>(const char *, const bf16_act *, float *, int, int, int)",
+      "per_step": 11.0,
+      "ms_per_step": 0.3456,
+      "us_each": 31.42
+    },
+    {
+      "kernel": "void d2_norm<(bool)1, (bool)1>(d2_conv, const float4 *, const float4 *, float4 *, float4 *, bf16_act *, float, int)",
+      "per_step": 10.0,
+      "ms_per_step": 0.091,
+      "us_each": 9.1
+    },
+    {
+      "kernel": "dflash2_attn(da_args)",
+      "per_step": 5.0,
+      "ms_per_step": 0.063,
+      "us_each": 12.61
+    },
+    {
+      "kernel": "dflash2_complete(const float *, const u4_max *, const float *, dflash2_rest_args, u4_max *, int, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0533,
+      "us_each": 53.31
+    },
+    {
+      "kernel": "void dflash2_attn_combine_quantize<(int)3>(const float4 *, const float2 *, float *, int, int, u4_act<T1> *, int, int, int)",
+      "per_step": 5.0,
+      "ms_per_step": 0.044,
+      "us_each": 8.8
+    },
+    {
+      "kernel": "void d2_conv_quantize<(bool)0, (int)3>(d2_conv, float *, u4_act<T2> *, int, int, int)",
+      "per_step": 10.0,
+      "ms_per_step": 0.0346,
+      "us_each": 3.46
+    },
+    {
+      "kernel": "void u4_quantize<(int)3>(const float *, long long, const float *, u4_act<T1> *, int, int, int)",
+      "per_step": 6.0,
+      "ms_per_step": 0.0215,
+      "us_each": 3.58
+    },
+    {
+      "kernel": "d2_kv(d2_kv_args, int, int)",
+      "per_step": 5.0,
+      "ms_per_step": 0.0177,
+      "us_each": 3.54
+    },
+    {
+      "kernel": "dflash2_score(const u4_max *, const float *, const __nv_bfloat16 *, const __nv_bfloat16 *, const int *, float *, int, int, int, int, float)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0085,
+      "us_each": 8.49
+    },
+    {
+      "kernel": "dflash2_merge(const u4_max *, u4_max *, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0065,
+      "us_each": 6.53
+    },
+    {
+      "kernel": "dflash2_threshold(const u4_max *, float *, int, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0049,
+      "us_each": 4.87
+    },
+    {
+      "kernel": "dflash2_project(dflash2_rest_args, float *)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0046,
+      "us_each": 4.63
+    },
+    {
+      "kernel": "void d2_norm<(bool)0, (bool)0>(d2_conv, const float4 *, const float4 *, float4 *, float4 *, bf16_act *, float, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0046,
+      "us_each": 4.61
+    },
+    {
+      "kernel": "void k_get_rows_float<float, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsi",
+      "per_step": 1.0,
+      "ms_per_step": 0.0037,
+      "us_each": 3.73
+    }
+  ],
+  "nsys_inject_ops_ms": [
+    {
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "per_step": 2.0,
+      "ms_per_step": 0.1954,
+      "us_each": 97.69
+    },
+    {
+      "kernel": "void u4_quantize<(int)3>(const float *, long long, const float *, u4_act<T1> *, int, int, int)",
+      "per_step": 2.0,
+      "ms_per_step": 0.0068,
+      "us_each": 3.39
+    },
+    {
+      "kernel": "void k_get_rows_float_vec<float>(const T1 *, const int *, T1 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigne",
+      "per_step": 1.0,
+      "ms_per_step": 0.0067,
+      "us_each": 6.75
+    },
+    {
+      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long lon",
+      "per_step": 1.0,
+      "ms_per_step": 0.0046,
+      "us_each": 4.61
+    },
+    {
+      "kernel": "d2_kv(d2_kv_args, int, int)",
+      "per_step": 1.0,
+      "ms_per_step": 0.0035,
+      "us_each": 3.52
+    }
+  ],
+  "weights_and_bandwidth": {
+    "target_q4u_total_gb": 13.772,
+    "target_q4u_swiglu_gb": 7.181,
+    "target_q4u_ffn_down_gb": 3.591,
+    "target_q4u_wo_gb": 0.737,
+    "target_q4u_qkvgate_gb": 1.535,
+    "target_q4u_output_gb": 0.699,
+    "target_packed_total_gb": 14.489,
+    "draft_packed_total_gb": 1.74,
+    "total_packed_gb": 16.229,
+    "swiglu_bw_gbs": 844.4,
+    "output_bw_gbs": 833.1,
+    "ffn_down_wo_combined_bw_gbs": 719.2,
+    "qkvgate_bw_gbs": 721.3,
+    "all_u4_effective_bw_gbs": 786.7,
+    "all_u4_effective_bw_pct_nominal": 84.0,
+    "all_u4_effective_bw_pct_practical_843_6": 93.3,
+    "note": "Weights actually read per decode step: target layer Q4U (13.073 GB) + output head Q4U (0.698 GB) + draft Q4U (1.328 GB) + draft BF16/selector tensors (0.432 GB max) = ~15.531 GB. token_embd (0.756 GB Q4_K) is accessed only by GET_ROWS for drafted rows, not fully read; draft selector partial kernel may read less than the 0.432 GB BF16 maximum.",
+    "target_layers_q4u_packed_gb": 13.073,
+    "target_output_q4u_packed_gb": 0.699,
+    "draft_q4u_packed_gb": 1.328,
+    "draft_bf16_max_gb": 0.432,
+    "total_packed_read_gb_max": 15.532,
+    "target_plus_draft_model_packed_total_gb_incl_unused_token_embd": 16.229
+  },
+  "negative_experiments": {
+    "u4_prefetch_kib": {
+      "note": "LPROF=1 4 reqs/config; run-order/clock drift ~+1.5% across sequence; no config beat default in interleaved A/B (default means 23.78/23.97ms vs pf0 23.83/24.10ms)",
+      "single_sequence_means_ms": {
+        "0": 23.431,
+        "512": 23.523,
+        "1024": 23.737,
+        "2048": 23.839,
+        "4096": 23.952,
+        "8192": 24.072
+      }
+    },
+    "cuda_graph_chunk_size": {
+      "note": "interleaved A/B default vs chunk0: chunk0 means 23.87/24.15 vs default 23.78/23.97ms -> no improvement",
+      "single_sequence_means_ms": {
+        "0": 23.607,
+        "256": 23.663,
+        "1024": 23.795,
+        "2048": 23.951,
+        "4096": 24.056
+      }
+    },
+    "u4_nonswiglu_kernel_configs": {
+      "note": "alternate nt/nw/clamp for ncol<=16 non-swiglu Q4U matmul, 4 reqs each; default nt=2,nw=3 is fastest",
+      "step_mean_ms": {
+        "default_nt2_nw3_clamp0": 23.441,
+        "nt1_nw3": 24.002,
+        "nt1_nw4_clamp1": 24.341,
+        "nt2_nw4_clamp1": 23.711,
+        "nt1_nw2": 24.864,
+        "nt1_nw6_clamp1": 25.553,
+        "nt1_nw8_clamp1": 26.379,
+        "nt2_nw3_clamp1": 23.67,
+        "nt2_nw2": 24.169
+      }
+    },
+    "ubatch_size": {
+      "note": "prefill bench 1K/32K prompts, batch1536; default ub512 best",
+      "prefill_tps_32k": {
+        "1536:512": 1479.7,
+        "1536:1024": 1458.3,
+        "1536:1536": 1407.8,
+        "2048:2048": 1399.6
+      }
+    }
+  }
+}

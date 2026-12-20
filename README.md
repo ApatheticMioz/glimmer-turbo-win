@@ -166,11 +166,21 @@ At 262.5 W, dense EXL3 plain-decode HBM floor is **18.99 ms/token** (`17.78 GB /
 52.65 tok/s theoretical no-speculation bound). A stock speculating ExLlama baseline measured **53-62
 wall tok/s (56-64 server)**; the full sm86/Tree-16 build measured **66-128 wall tok/s** on 400-token
 effort prompts (79-82 wall on the 512-token explain bench). glimmer-turbo packs Meta INT4 Q4_K's
-repeated per-256-block scales into 133 bytes (from 144) and uses INT4 tensor-core kernels: packed
-target+draft = **16.23 GB** (`14.49 + 1.74 GB`), HBM floor **17.34 ms/step**; measured warm step
-**23.75 ms** with mean **4.09 emitted tokens/step**, effective **~683 GB/s (73% of 936 GB/s nominal)**;
-predicted 172.0 vs 171.6 measured tok/s, and same-acceptance ceiling **~236 tok/s (+38% theoretical
-headroom, needs kernel work, not config tuning)**. `bench/roofline.py` reproduces the math.
+repeated per-256-block scales into 133 bytes (from 144) and uses INT4 tensor-core kernels. Exact GGUF
+packed weights: target **14.534 GB** + draft **1.761 GB** = 16.295 GB stored; token_embd 0.756 GB is
+`GET_ROWS`-only, so **15.539 GB max is read per step** (nominal floor 16.60 ms; practical 843.6 GB/s
+floor 18.42 ms). Built-in LPROF + Nsight Systems profiling (`results/profiling.json`) measured
+**23.36 ms/step** = 22.91 ms GPU busy + 0.45 ms host: u4 matmuls 19.742 ms (**787 GB/s = 93.3% of
+practical 843.6 GB/s / 84% nominal**; fused ffn gate+up 844 GB/s and output head 833 GB/s at practical
+peak; small-grid ffn_down+wo 719 and QKV+gate 721 leave ~1.2 ms), non-matmul GPU kernels 3.167 ms
+(attention/QKV/combine 1.007, norms 0.544, quantize 0.345, fused norm+add+quantize 0.363, draft
+conv/norm/selector ~0.70), host 0.449 ms. Realistic floor practical+nonmatmul+host = **22.04 ms**
+(~185 tok/s at the measured 4.09 emitted tokens/step); measured is +1.33 ms (+5.7%). Safe levers all
+matched or lost to default: U4_PREFETCH 0-8192 KiB, CUDA_GRAPH_CHUNK_SIZE 0-4096, nine non-swiglu Q4U
+block/warp/clamp configs (default nt=2,nw=3,clamp=0 fastest), `LLAMA_ARG_UBATCH` 512-2048 (512 best
+32K prefill 1479.7 vs 1399.6 tok/s), U4_BITS=16 (~3% slower), DRAFTOPT/SMALLOPS fusions default-on.
+Closing the last ~5.7% needs new small-grid kernel scheduling or small-op fusion, not config.
+`bench/roofline.py` reproduces the math; `results/profiling.json` holds the full breakdown.
 
 Tuning pilots (single-run T=1.0, ~+/-10% variance): adaptive N=32 `grow 0.01/0.5/0.8` beat fixed
 16/24/32 and early-stop variants overall; `LLAMA_ARG_BATCH` 1536-4096 gave identical 32K prefill

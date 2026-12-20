@@ -39,19 +39,29 @@ def main():
     exl3_m16_mem_ceiling = 16.0 / (exl3_floor_ms / 1000.0)
     exl3_measured_ceiling_at_step = 16.0 / (MEASURED_EXL3_STEP_MS / 1000.0)
 
-    # 3) glimmer-turbo INT4 Q4U (133/144 B per Q4_K block)
-    target_file_gb = 15.686273440
-    target_q4k_gb = 15.668
-    target_f32_gb = target_file_gb - target_q4k_gb
-    packed_target_gb = target_q4k_gb * 133.0 / 144.0 + target_f32_gb
-    packed_draft_gb = 1.883980192 * 133.0 / 144.0
-    gt_packed_gb = packed_target_gb + packed_draft_gb
-    gt_floor_ms = gt_packed_gb / GPU_BW_GBS * 1000.0
+    # 3) glimmer-turbo INT4 Q4U (133/144 B per Q4_K block) - exact GGUF tensor byte sums
+    # Source: gguf reader over both official Meta files: Q4_K matrices x133/144, BF16/F32 unchanged.
+    target_token_embd_gb = 756467712 / 1e9       # stays Q4_K; only drafted rows read per step (GET_ROWS)
+    packed_target_gb = 14.5341                  # target packed total incl token_embd
+    packed_draft_gb = 1.7611                    # draft Q4U 1.328 + BF16 0.432 + F32
+    gt_packed_gb = packed_target_gb + packed_draft_gb  # model packed total incl unused token_embd
+    gt_read_gb = packed_target_gb - target_token_embd_gb + packed_draft_gb  # max weights read per step
+    gt_floor_nominal_ms = gt_read_gb / GPU_BW_GBS * 1000.0
+    gt_floor_practical_ms = gt_read_gb / 843.6 * 1000.0  # 843.6 GB/s practical from upstream llama.cpp testing
     gt_emitted_per_step = MEASURED_GT_TOKENS / (MEASURED_GT_TOKENS - MEASURED_GT_ACCEPTED)
     gt_pred_tps = gt_emitted_per_step / (MEASURED_GT_STEP_MS / 1000.0)
-    gt_effective_bw = gt_packed_gb / (MEASURED_GT_STEP_MS / 1000.0)
-    gt_ceiling_same_accept = gt_emitted_per_step / (gt_floor_ms / 1000.0)
+    gt_effective_bw = gt_read_gb / (MEASURED_GT_STEP_MS / 1000.0)
+    gt_ceiling_same_accept = gt_emitted_per_step / (gt_floor_nominal_ms / 1000.0)
     gt_ceiling_perfect_path = 16.0 / (MEASURED_GT_STEP_MS / 1000.0)
+    # measured nsys/LPROF warm-step decomposition (see glimmer_turbo_profiling.json)
+    meas_u4_ms = 19.742
+    meas_gpu_ms = 22.909
+    meas_nonmm_ms = meas_gpu_ms - meas_u4_ms
+    meas_step_lprof_ms = 23.358
+    meas_host_ms = meas_step_lprof_ms - meas_gpu_ms
+    practical_total_ms = gt_floor_practical_ms + meas_nonmm_ms + meas_host_ms
+    practical_tps = gt_emitted_per_step / (practical_total_ms / 1000.0)
+    meas_matmul_bw = gt_read_gb / (meas_u4_ms / 1000.0)
 
     # 4) KV sizes
     kv = {
@@ -66,7 +76,8 @@ def main():
     }
     assert 0 < gt_effective_bw < GPU_BW_GBS
     assert gt_pred_tps < gt_ceiling_perfect_path
-    assert gt_floor_ms < MEASURED_GT_STEP_MS
+    assert gt_floor_nominal_ms < gt_floor_practical_ms < MEASURED_GT_STEP_MS
+    assert meas_matmul_bw < 843.6 < GPU_BW_GBS
 
     out = {
         "hardware": {"nominal_bw_gbs": GPU_BW_GBS, "fp16_tflops": GPU_FP16_TFLOPS,
@@ -89,11 +100,22 @@ def main():
                         "measured_step_ms_local": MEASURED_EXL3_STEP_MS,
                         "ceiling_if_all16_at_measured_step": round(exl3_measured_ceiling_at_step, 1),
                         "note": "power scaling 0.625 is empirical for compute-bound EXL3 only"},
-        "glimmer_turbo_int4": {"target_file_gb": target_file_gb,
+        "glimmer_turbo_int4": {"target_file_gb": 15.686273440,
                                "packed_target_gb": round(packed_target_gb, 3),
                                "packed_draft_gb": round(packed_draft_gb, 3),
                                "packed_total_gb": round(gt_packed_gb, 3),
-                               "hbm_floor_ms": round(gt_floor_ms, 2),
+                               "per_step_weights_read_gb": round(gt_read_gb, 3),
+                               "hbm_floor_nominal_ms": round(gt_floor_nominal_ms, 2),
+                               "hbm_floor_practical_843_6_ms": round(gt_floor_practical_ms, 2),
+                               "measured_u4_matmul_ms": meas_u4_ms,
+                               "measured_u4_effective_bw_gbs": round(meas_matmul_bw, 1),
+                               "measured_u4_effective_bw_pct_practical": round(100.0 * meas_matmul_bw / 843.6, 1),
+                               "measured_gpu_busy_ms": meas_gpu_ms,
+                               "measured_non_matmul_gpu_ms": round(meas_nonmm_ms, 3),
+                               "measured_host_ms": round(meas_host_ms, 3),
+                               "measured_step_lprof_ms": meas_step_lprof_ms,
+                               "realistic_floor_practical_plus_nonmm_plus_host_ms": round(practical_total_ms, 3),
+                               "realistic_ceiling_same_accept_tps": round(practical_tps, 1),
                                "measured_step_ms": MEASURED_GT_STEP_MS,
                                "emitted_tokens_per_step": round(gt_emitted_per_step, 2),
                                "accepted_drafts_per_step": round(gt_emitted_per_step - 1.0, 2),
@@ -101,8 +123,9 @@ def main():
                                "measured_tps": MEASURED_GT_TPS,
                                "effective_bw_gbs": round(gt_effective_bw, 1),
                                "effective_bw_pct": round(100.0 * gt_effective_bw / GPU_BW_GBS, 1),
-                               "ceiling_same_accept_at_floor_tps": round(gt_ceiling_same_accept, 1),
-                               "ceiling_perfect_accept_at_measured_step_tps": round(gt_ceiling_perfect_path, 1)},
+                               "ceiling_same_accept_at_nominal_floor_tps": round(gt_ceiling_same_accept, 1),
+                               "ceiling_perfect_accept_at_measured_step_tps": round(gt_ceiling_perfect_path, 1),
+                               "note": "token_embd is not fully read per step; earlier 16.229GB/17.34ms floor included it and ignored non-matmul kernels. Profiling: u4 matmuls 19.742ms (~787GB/s = 93% of practical 843.6, 84% of nominal), non-matmul GPU 3.167ms, host 0.449ms; safe tuning sweeps (prefetch/chunk/9 kernel configs/ubatch) all matched or lost to default."},
         "prefill_measured_tps": {
             "glimmer_turbo": {"1K": 1102.9, "32K": 1240.3, "126K": 962.4, "513K": 587.5},
             "exl3_tree16": {"1K": 1373.3, "32K": 1578.0, "126K": 1305.7, "523K": 646.5},
