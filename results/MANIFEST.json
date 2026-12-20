@@ -1,6 +1,6 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.2.1",
+  "release": "v0.2.2",
   "binaries_release_asset": "glimmer-turbo-win-cu131-sm86.zip",
   "binary_asset_sha256": "7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b",
   "patches": {
@@ -147,6 +147,16 @@
       "file": "exl3_sm86_tree16_512k_humaneval40_low.json",
       "bytes": 117182,
       "sha256": "a26341044ac3dcc1e72234615de829fb5a6363af000113dc0b203016c4da5de3"
+    },
+    {
+      "file": "glimmer_gpqa_extra80_release.json",
+      "bytes": 245739,
+      "sha256": "9fd918e1a6d6b25baa4dfe6555a10f752b29e49b0c9f44268937494ec9a4b318"
+    },
+    {
+      "file": "glimmer_gpqa_resolve12_65k.json",
+      "bytes": 26378,
+      "sha256": "da8f1dc62eaa335f51ae0e130e948b563a70fe937e4b7bc4880ea4c3cb5348c3"
     },
     {
       "file": "glimmer_norm_fusion_dll_ab3.json",
@@ -494,5 +504,5 @@
       "sha256": "b78abd8e0bda7aaaebae14612a12adf52580f324f7b3f95fe12d355a5f0449ff"
     }
   ],
-  "notes": "All result JSONs are derived/sanitized evidence; raw Nsight sqlite/rep artifacts were deleted to avoid embedded process environment tokens. Parity full-message payloads are retained in w8_parity_full.json and w8_512k_parity.json. Scripts are under bench/ and proxy/; patch hashes and JSON validity are checked by tests/test_repo.py."
+  "notes": "All result JSONs are derived/sanitized evidence. Raw Nsight sqlite/rep artifacts were deleted to avoid embedded process environment tokens. Parity full-message payloads are retained in w8_parity_full.json and w8_512k_parity.json. N=100 GPQA evidence is quality_gpqa20_*.json (first 20) plus glimmer_gpqa_extra80_release.json (extra 80); glimmer_gpqa_resolve12_65k.json is a partial larger-budget probe (5 of 12 still-length cases, stopped early). Scripts are under bench/ and proxy/; patch hashes and JSON validity are checked by tests/test_repo.py."
 }

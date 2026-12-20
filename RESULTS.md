@@ -13,15 +13,30 @@ are **wall-derived** (`completion_tokens / wall_s`); long-context 32K/126K/513K 
 numbers are llama.cpp **server timings** (`prompt_per_second` / `predicted_per_second`). Both are
 labelled explicitly below.
 
+> **Revision note (2026-12-20):** This file corrects several claims from earlier revisions:
+> 1. **GPQA-Diamond:** the first-20 result (18/20 = 90.0%) was a preliminary subset. The extended
+>    N=100 result is **83/100 = 83.0% strict** and **83/88 = 94.32% of completed answers**; there is
+>    no official Meta GPQA-Diamond score for Muse Glimmer 1.5 and an earlier "vendor 90.91%" reference
+>    was a misattribution to another model. See "Quality" below.
+> 2. **512K per-step arithmetic:** the paired 505,540-token parity run has 8 decode steps
+>    (64 predicted / 56 accepted), so step time is **56.92 ms new vs 60.79 ms old (-6.37%)**, not
+>    "~56.0 vs ~56.5 ms". The unpaired 520,463-token W8 run is 10 steps = 51.20 ms/step. See the
+>    W8 section below.
+> 3. **Live GPU profile:** docs no longer assert which Afterburner profile is currently loaded;
+>    each run's profile is stated where known.
+> 4. **External figures:** vendor/external numbers are marked as such and the DeepSWE/Terminal-Bench
+>    values were corrected (74.1 vs 61.8; 34.8% vs 21.2% per Meta's launch table).
+> 5. **New evidence:** `results/glimmer_gpqa_extra80_release.json` and the partial 65K retry probe
+>    `results/glimmer_gpqa_resolve12_65k.json` are now included and manifest-hashed.
+
 **Build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp
 `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`) plus the
-accepted bit-identical long-context patch `patches/glimmer-w8-attn.patch` (SHA-256
+bit-identical long-context patch `patches/glimmer-w8-attn.patch` (SHA-256
 `01fa09db...9ead`, v0.2.0; v0.1.0 baseline throughput/quality/comparison results were measured before
 it on the v0.1.0 DLL, while W8 parity/timing, real-agentic tree/profile and 768K results were measured
 on the shipped W8 DLL `ecd92e74...1977`; W8 is bit-identical at four retained parity prompts, not
-retested for every pre-W8 table); compiled natively with MSVC 19.44 + CUDA 13.1 (375 targets, sm_86).
-Models: official Meta
+retested for every pre-W8 table); compiled natively with MSVC 19.44 + CUDA 13.1 (`sm_86`). Models: official Meta
 `meta-models/Muse-Glimmer-1.5-30B-GGUF` revision `916bf4e6737f6e99751310a7d4c569f21da516aa` - INT4
 Q4_K target 15,686,273,440 B (`ded20b3b...deb91`), DFlash-2 drafter 1,883,980,192 B
 (`f60ab6de...61d2`), INT4 vision mmproj 1,664,293,760 B (`7b7ccaf0...2827`), all SHA-256 verified.
@@ -93,19 +108,51 @@ WARNING: `bench/eval_suite.py` executes model-generated Python for HumanEval uns
 an isolated environment. An early harness bug trimmed code inside docstrings / dropped prompt helpers;
 it was fixed and stored outputs were regraded with robust prompt+completion candidate assembly.
 
-| Benchmark | glimmer-turbo result | Notes / vendor reference |
-|---|---:|---|
-| GPQA-Diamond first 20 (`fingertap/GPQA-Diamond`) | **18/20 = 90.0% strict** | xhigh; base at max_tokens 8192: 15/20 strict, 5 truncated [4,9,10,12,18]. All 5 truncated cases retried uniformly at 16384: 4, 9, 12 resolved correctly; 10 and 18 still length and counted fail. All 18 completed answers correct. Vendor reference 90.91% on 198 (`results/quality_gpqa20_resolved.json`) |
-| GSM8K test first 40 (`openai/gsm8k`) | **39/40 = 97.5%** | low effort, strict visible content, 0 truncations; vendor claim 98-100% |
-| HumanEval test first 40 (`openai/openai_humaneval`) | **40/40 = 100%** | low effort, live unit-test execution with fixed harness; vendor greedy/low claim 97.5% |
+**Protocol:** sampling T=1.0 / top_p=0.95 / top_k=64 / min_p=0; template default
+`reasoning_effort=xhigh` (rendered as "Reasoning strength: 512") because the QA harness does not pass
+an effort override. Base `max_tokens=8192`; every `finish=length` case is retried uniformly at
+`16384` (fresh sample), and still-length cases count as fail. Grading uses only explicit answers in
+visible assistant `content` (reasoning ignored).
+
+| Benchmark | Strict result | Completed (`finish=stop`) | Breakdown |
+|---|---:|---:|---|
+| **GPQA-Diamond, N=100** (`fingertap/GPQA-Diamond`) | **83/100 = 83.0%** (Wilson 95% CI 74.45-89.11%) | **83/88 = 94.32%** (87.38-97.55%) | base strict 67/100; 30/100 base length -> 18/30 retries became `stop` (16 correct, 2 wrong); 12/100 still length at 16,384; 5/88 completed answers wrong, all with explicit `Answer: X` matching the stored prediction (zero grader errors; 2-3 of the 5 golds are arguable/debatable). |
+| — first 20 subset (`results/quality_gpqa20_resolved.json`, `results/quality_gpqa20_base.json`, `results/quality_gpqa20_retries16k.json`) | 18/20 = 90.0% | 18/18 | pre-W8 DLL, custom 262.5 W profile; base 15/20, retries 3/5 pass, still-length [10, 18]. Preliminary sample, superseded by N=100. |
+| — extra 80 subset (`results/glimmer_gpqa_extra80_release.json`) | 65/80 = 81.25% | 65/70 = 92.86% | release W8 DLL `ecd92e74...`, stock 350 W profile; base 52/80; 10 still length [28,30,41,46,69,71,76,87,88,97]; 5 wrong [31,42,43,70,72]. |
+| **GSM8K test first 40** (`openai/gsm8k`) | **39/40 = 97.5%** | — | low effort, strict visible content, 0 truncations (`results/quality_gsm8k40_low.json`). |
+| **HumanEval test first 40** (`openai/openai_humaneval`) | **40/40 = 100%** | — | low effort, live unit-test execution with fixed harness (`results/quality_humaneval40_low.json`, regraded file). |
+
+**GPQA notes and open gaps:**
+- There is **no official Meta GPQA-Diamond score for Muse Glimmer 1.5** in the model card or
+  evaluation methodology; GPQA is not in Meta's 1.5 evaluation suite. The 90.91% figure sometimes
+  attributed to it belongs to a different model; do not use it as a reference. The verified
+  GPQA-Diamond number in the Glimmer family is 83.5 (Muse Glimmer 1.0, Artificial Analysis High).
+- N=100 is **not a homogeneous single-run sample**: first 20 were collected pre-W8 on the then-live
+  canonical stack under the custom 262.5 W profile and lack `dll_sha256`/`gpu_profile` in their JSON;
+  extra 80 were collected on release DLL `ecd92e74...` under stock 350 W (config metadata records
+  this). W8 is inactive on short GPQA prompts (threshold `n_batches >= 120`), so outputs should not
+  depend on it for identical kernels, but a clean 0-99 rerun on one binary/profile is still an open
+  validation gap.
+- Truncation cause: the template defaults `reasoning_effort=xhigh` (strength 512) and the harness
+  never overrides it, producing very long chains (30/100 base truncations, 12/100 final truncations).
+  Archived cases keep only the first 1000 reasoning characters; late-trace looping vs productive
+  reasoning cannot be proven from disk for the 12 still-length cases.
+- Partial larger-budget probe (`results/glimmer_gpqa_resolve12_65k.json`, stopped after 5 of 12
+  still-length cases): at `xhigh` with `max_tokens=65536`, indices 30 and 41 were correct; 10 and 18
+  stopped but answered wrong; 28 still hit `finish=length` at 65,536 explicitly non-looping tokens.
+  This is not a full resolution and does not change the declared 83/100 strict result.
+- Other local models' GPQA results in the comparison table (Qwen4 18/20, ExLlamaV3 19/20,
+  Cascade-3 12/20) are **first-20 only**; CIs are wide and protocols/efforts differ, so they are not
+  a ranking.
 
 Tool call + tool-result roundtrip passed (`get_weather` Paris -> correct 17 C sunny answer, 1.13 s
 stage 1, 0.28 s cached stage 2). Five captured legacy mixed-client fixtures replayed 5/5 HTTP 200
 through the compatibility proxy: `raw_001` returned visible content `"AD"` with 20 top-logprobs
-(`AD -0.008`, `OVER -6.543` in the pre-W8 capture; post-W8 replays returned `OVER -6.543` to `-6.574` depending prompt-cache/full-prefill state, with content `AD` and top-20 logprobs
-present in all runs; this logprob drift is not claimed bit-identical); streaming and tool calls
-passed, `include_usage` emitted. Private fixture payloads are not redistributed; sanitized outcomes
-in `results/legacy_fixture_replay.json`, full raw `raw_001` response retained in the local archive.
+(`AD -0.008`, `OVER -6.543` in the pre-W8 capture; post-W8 replays returned `OVER -6.543` to `-6.574`
+depending prompt-cache/full-prefill state, with content `AD` and top-20 logprobs present in all
+runs; this logprob drift is not claimed bit-identical); streaming and tool calls passed,
+`include_usage` emitted. Private fixture payloads are not redistributed; sanitized outcomes in
+`results/legacy_fixture_replay.json`.
 
 ## Comparison to other local stacks on the same rig (262.5 W custom baseline; pre-W8 tables unless noted)
 
@@ -113,15 +160,19 @@ All quality numbers below use the same strict visible-content grading and fixed 
 GPQA truncation policy is uniform: base max_tokens 8192, retry every `finish=length` at 16384,
 still-length = fail (GSM8K base 4096, retries at 8192 for Cascade truncations).
 
-| Stack | Short decode (wall unless marked) | 32K / 126K decode (server) | 523K decode / prefill (server) | Prefill ~128K (server) | GPQA / GSM / HE (%) |
+| Stack | Short decode (wall unless marked) | 32K / 126K decode (server) | 523K decode / prefill (server) | Prefill ~128K (server) | GPQA / GSM / HE |
 |---|---:|---:|---:|---:|---|
-| **glimmer-turbo** (INT4 Q4_K + Q4U packing + adaptive 32-tree, 512K q8_0 KV) | **145-175** (explain final wall; 156-178 server) | **386 / 260** | **73.2 / 587.5** | 962 | **90 / 97.5 / 100** |
-| Qwen4-35B-A3B (Seppia v0.7.0 profile 500,224 ctx, DFlash2+vision, top_k 20) | 282-364 (effort high) | 279.5 / 226.0 | - | 6,839 | 90 / 97.5 / 100 |
+| **glimmer-turbo** (INT4 Q4_K + Q4U packing + adaptive 32-tree, 512K q8_0 KV) | **145-175** (explain final wall; 156-178 server) | **386 / 260** | **73.2 / 587.5** | 962 | **83/100 / 39/40 / 40/40** |
+| Qwen4-35B-A3B (Seppia v0.7.0 profile 500,224 ctx, DFlash2+vision, top_k 20) | 282-364 (effort high) | 279.5 / 226.0 | - | 6,839 | 18/20 / 39/40 / 40/40 |
 | Qwen4-35B-A3B Seppia v0.8.1 (external vendor claims, not locally reproduced; BUSL-1.1) | not measured | 329 @224K depth seal2; 347 agent (decode) | 512K seal2 profile | 7,362-9,395 | not measured |
-| ExLlamaV3 1.7.4 + TabbyAPI + sm86 Tree-16 (512K q4 KV) | 66-128 (effort; 79-82 explain) | 75.0 / 50.5 | 34.7 / 646.5 | 1,306 | 95 / 97.5 / 100 |
-| Nemotron Cascade-3 Q4_NL (512K f16, no drafter, text-only) | 169-176 (explain; 175-178 server) | - | - | - | 60 / 100 / 92.5 |
+| ExLlamaV3 1.7.4 + TabbyAPI + sm86 Tree-16 (512K q4 KV) | 66-128 (effort; 79-82 explain) | 75.0 / 50.5 | 34.7 / 646.5 | 1,306 | 19/20 / 39/40 / 40/40 |
+| Nemotron Cascade-3 Q4_NL (512K f16, no drafter, text-only) | 169-176 (explain; 175-178 server) | - | - | - | 12/20 / 40/40 / 37/40 |
 | llama.cpp master + PR #35154 Glimmer baseline (256K f16) | 66-82 (explain wall; 66-86 server) | - | - | - | - |
 | TQLLM 3.5.0 TQ_L (512K q8) | ~33 (T=1, no draft; single local probe) | - | - | - | - |
+
+**GPQA sample sizes differ:** glimmer-turbo's 83/100 combines the first-20 subset (18/20) and extra-80
+subset (65/80) described above; Qwen4 (18/20), ExLlama (19/20) and Cascade (12/20) are first-20 only.
+GSM8K/HumanEval are N=40 each. Do not rank models on the N=20 GPQA numbers.
 
 Cascade resolved fractions: GPQA 12/20 (base 6/20), GSM8K 40/40 (base 38/40), HumanEval 37/40.
 ExLlama GPQA 19/20 (base 17/20 + retries 9,18 pass, 10 still length).
@@ -136,19 +187,18 @@ Comparison notes:
   **7.11x faster at ~126-130K** cold prefill (server), while glimmer-turbo is 1.38x faster at ~32K
   depth decode and 1.15x at ~126K depth decode (server). Qwen4's local Seppia profile caps
   hand-written ctx at 500,224 (the Qwen4 model natively supports 1,048,576).
-- Glimmer's external advantages: [Artificial Analysis v5.1](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5)
-  index **31 vs Qwen4 24**, ~68% fewer output tokens per task on the
-  [Meta/AA v5.0.2 table](https://research.meta.ai/blog/muse-glimmer-1-5) (66.2K vs 205.1K), higher
-  512K local context profile, and stronger vendor-reported agentic coding scores (DeepSWE v1.1 74.1
-  vs 63.0; Terminal-Bench 4.1 34.9 vs 21.2 per Meta's launch table). These external/vendor numbers
-  are not locally reproduced.
+- Glimmer's external advantages (not locally reproduced):
+  [Artificial Analysis v5.1](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5) index
+  **31 vs Qwen4 24**; Meta's launch comparison lists output tokens per task **66.2K vs 205.1K**;
+  vendor-reported Meta launch numbers are DeepSWE **74.1 vs 61.8** and Terminal-Bench 4.1 **34.8% vs
+  21.2%**. These external/vendor numbers are not reproduced here.
 - Nemotron Cascade-3 Q4_NL is text-only with no drafter; lower quality on our suite; not chosen.
   ExLlamaV3 sm86/Tree-16 is the ExLlama fallback: idle 21,971 MiB / 2,352 MiB free at 1M, 904,849
   prompt tokens completed at 424.7 prefill / 11.0 decode (server) with `recalled=false` (only a
   needle prefix in the truncated reasoning trace); 1M is tight/headless-only, not recommended.
-- glimmer-turbo is a 1-day community patch (upstream tested ~46K ctx, single maintainer); we audited
-  the patch, verified hashes, and tested 512K/tools/vision/concurrency, but long-term stability remains
-  unproven. Keep fallback launchers available.
+- glimmer-turbo is a young community patch (upstream created 2026-12-19, single maintainer, Linux
+  focused); we audited the patch, verified hashes, and tested 512K/tools/vision/concurrency, but
+  long-term stability remains unproven. Keep fallback launchers available.
 
 ## Tuning sweeps (pilot, defaults kept)
 
@@ -260,14 +310,18 @@ regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a lar
   prompt, seed 2026, 64 output tokens, old v0.1.0 then new v0.2.0 W8 DLL in fresh processes. Full
   `choices[0].message` SHA-256 identical (`609b04962a89...`) and draft counts identical (56/105).
   Old wall 985.5 s, prefill 522.71 tok/s, decode 129.54 tok/s (predicted 486.34 ms); new wall 873.8 s,
-  prefill 592.22 tok/s (+13.3%), decode 138.35 tok/s (+6.8%, predicted 455.37 ms). Old->new was
-  sequential, not interleaved, so timing includes order/clock effects; parity is exact.
+  prefill 592.22 tok/s (+13.3%), decode 138.35 tok/s (+6.8%, predicted 455.37 ms). Both runs have
+  64 predicted tokens and 56 accepted drafts -> **8 decode steps**: predicted time per step is
+  **60.79 ms old (486.341/8) vs 56.92 ms new (455.365/8), -6.37%**. Old->new was sequential, not
+  interleaved, so timing still includes order/clock effects; parity is exact.
 - 512K W8 rebenchmark (`results/w8_512k_needle.json`, unpaired 520,463-token prompt/64 out):
   wall 837.58 s, prefill **622.37 tok/s** vs old reference 587.33 (prompt +1.5% longer), decode
   **123.04 tok/s** at 40.0% acceptance (54/135, mean len 7.00) vs old 73.24 at 21.3% (48/225,
-  len 4.20). Estimated per-step ~56.0 ms new vs ~56.5 ms old despite +1.5% longer prompt, so the
-  decode TPS rise is mostly acceptance/tokens-per-step, not a large per-step gain; needle was not
-  surfaced in the first 64 reasoning tokens. Comparisons are not paired/same-prompt.
+  len 4.20). That run has 64 predicted / 54 accepted -> 10 decode steps, **51.20 ms/step**
+  (predicted time / 10). It uses a different, longer prompt and different acceptance than the paired
+  parity run, so do not compare 51.20 ms with 56.92 ms as a controlled delta; the decode TPS rise in
+  this unpaired run is mostly acceptance/tokens-per-step. Needle was not surfaced in the first 64
+  reasoning tokens.
 - Rejected follow-up Q4U column-split `ncg=1` nt1/nw3 grid(2,416) attempt for nu78: identical
   acceptance but step 31022.6 vs 24004.9 us (+29.2%; weights read twice, no effective L2 sharing);
   restored; `results/u4_split8_attempt.json`.
@@ -307,10 +361,14 @@ Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_pa
 ## Raw evidence
 
 All JSON files are under `results/`: Glimmer throughput/prefill/needle/concurrency/vision/tool/tree/
-batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExLlama, Cascade;
-regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys breakdown + negative sweeps);
-`comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline speed; sanitized
-`legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json`, `w8_parity_full.json`, `w8_512k_needle.json`, `knob_sweep.json`, `u4_nt1nw3nv1_attempt.json`, `u4_nt1nw3nv1_dll_ab2.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.
+batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExLlama, Cascade; the
+extended N=100 evidence `glimmer_gpqa_extra80_release.json` and partial 65K retry probe
+`glimmer_gpqa_resolve12_65k.json`; regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys
+breakdown + negative sweeps); `comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline
+speed; sanitized `legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json`,
+`w8_parity_full.json`, `w8_512k_needle.json`, `knob_sweep.json`, `u4_nt1nw3nv1_attempt.json`,
+`u4_nt1nw3nv1_dll_ab2.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 14:00. Every
+file size and SHA-256 is recorded in `results/MANIFEST.json`.
 
 
 ## Real agentic-serving workload sweeps (2026-12-20, 262.5 W custom Afterburner profile)
@@ -361,8 +419,9 @@ changed together (power limit 75->100%, V/F curve, +250 MHz memory offset, fan);
 recorded but causal attribution is not isolated. Short 3-run explain prompts had different cache
 states (custom first cold 0 cached vs stock cached 165 tokens) and stock's third run is a tail
 outlier; interleaved repeats and a 350 W+memory-offset composite were not run. Treat the table as a
-paired profile-bundle observation, not proof of memory-offset causality. Current live state at
-audit time was stock 350 W (zero offsets); custom Profile1 remains saved in Afterburner.
+paired profile-bundle observation, not proof of memory-offset causality. The Afterburner profile was
+switched by the operator between runs during testing; this document records each run's profile
+where known and does not assert which profile is currently loaded.
 Custom = 75% power limit (262.5 W), undervolt/V-F curve, +250 MHz memory offset, fan curve;
 Stock = reset default (350 W, zero offsets).
 

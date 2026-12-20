@@ -46,10 +46,14 @@ Private fixture payloads are not redistributed; `bench/legacy_compat_replay.py` 
 `.bin` JSON request bodies with the same mixed request shapes as `tests/test_compat.py`. `--fixtures`
 defaults to `bench\fixtures` if present.
 
-For GPQA at xhigh, some answers hit the `max_tokens` cap; the results here use a uniform protocol:
+For GPQA at xhigh, many answers hit the `max_tokens` cap; the results here use a uniform protocol:
 base max_tokens 8192, retry every `finish=length` case at 16384, count still-truncated as fail, and
-grade only explicit answers in visible assistant content (not reasoning traces). Short-prompt decode
-ranges are wall-derived (`completion_tokens / wall_s`); long-context prefill/decode use server timings.
+grade only explicit answers in visible assistant content (not reasoning traces). `RESULTS.md` reports
+the full N=100 result (83/100 strict; 83/88 completed; first-20 `quality_gpqa20_*` + extra-80
+`glimmer_gpqa_extra80_release.json`) and notes the partial larger-budget probe in
+`glimmer_gpqa_resolve12_65k.json`. The chat template defaults to `reasoning_effort=xhigh` if the
+request does not specify effort, which drives much of the truncation. Short-prompt decode ranges are
+wall-derived (`completion_tokens / wall_s`); long-context prefill/decode use server timings.
 
 `serve_bench.py`'s `wall_decode_tps` divides by total wall time including prefill; use the server
 timings / `server_decode_tps` field for pure decode rate.
