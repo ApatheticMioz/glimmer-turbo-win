@@ -1,0 +1,184 @@
+{
+  "benchmark": "h2h-agentic",
+  "version": "v2-isolated",
+  "date": "2026-12-20",
+  "hardware": {
+    "gpu": "NVIDIA RTX 3090 24 GB (sm_86)",
+    "gpu_power_limit_w": 262.5,
+    "gpu_power_limit_note": "75% MSI Afterburner profile, live cap observed at 262.50 W",
+    "cpu": "AMD Ryzen 7 7700",
+    "usable_ram_gib": 31.1,
+    "os": "Windows 11"
+  },
+  "harness": {
+    "name": "Castor",
+    "reasoning_effort": "high",
+    "workspace": "isolated non-git temp directory per task, one candidate on disk at a time",
+    "tasks": {
+      "task1_scheduler": "SQLite-backed DAG scheduler with leases, aging, quota, idempotency, cancellation",
+      "task2_ssi_mvcc": "Serializable snapshot isolation MVCC key-value store with savepoints, GC and binary WAL"
+    },
+    "grading": {
+      "hidden_task1_tests": 27,
+      "hidden_task2_tests": 22,
+      "extra_torture_tests": 19,
+      "extra_torture_per_test_timeout_s": 20.0
+    }
+  },
+  "configs": {
+    "muse_glimmer_1_5": {
+      "model": "muse-glimmer-1.5-30b",
+      "engine": "glimmer-turbo-v0.3.1",
+      "quant": "Meta INT4-Q4_K target + DFlash-2 INT4 drafter + CPU mmproj-INT4",
+      "ctx": 524288,
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "min_p": 0.0
+      }
+    },
+    "qwen4_35b_a3b": {
+      "model": "qwen4-35b-a3b",
+      "engine": "seppia-v0.7.0",
+      "quant": "UD-IQ4_XS + DFlash2 BF16 + mmproj-F16",
+      "ctx": 500224,
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0.0
+      }
+    }
+  },
+  "v2_isolated": {
+    "muse_glimmer_1_5": {
+      "hidden_passed": 49,
+      "hidden_total": 49,
+      "task1_hidden": {"ran": 27, "passed": 27, "failures": 0, "errors": 0, "duration_s": 0.096},
+      "task2_hidden": {"ran": 22, "passed": 22, "failures": 0, "errors": 0, "duration_s": 0.165},
+      "self_tests": {
+        "task1": {"ran": 57, "passed": 57, "duration_s": 0.055},
+        "task2": {"ran": 53, "passed": 53, "duration_s": 0.163}
+      },
+      "extra_torture": {"passed": 16, "failed": 2, "timeout": 1, "total": 19},
+      "elapsed_s": 412,
+      "turns": 42,
+      "tool_calls": 51,
+      "tool_errors": 0,
+      "prompt_tokens": 1618631,
+      "completion_tokens": 68025,
+      "cache_hit_pct": 95.74,
+      "median_per_turn_tok_s": 326.11,
+      "aggregate_decode_tok_s": 192.56,
+      "median_ttft_ms": 370.98,
+      "judge1_score": 7.2,
+      "per_task": {
+        "task1": {
+          "elapsed_s": 151,
+          "turns": 19,
+          "tool_calls": 25,
+          "tool_errors": 0,
+          "prompt_tokens": 650659,
+          "completion_tokens": 28198,
+          "median_per_turn_tok_s": 286.11,
+          "aggregate_decode_tok_s": 217.01,
+          "median_ttft_ms": 299.59
+        },
+        "task2": {
+          "elapsed_s": 261,
+          "turns": 23,
+          "tool_calls": 26,
+          "tool_errors": 0,
+          "prompt_tokens": 967972,
+          "completion_tokens": 39827,
+          "median_per_turn_tok_s": 332.51,
+          "aggregate_decode_tok_s": 178.33,
+          "median_ttft_ms": 464.76
+        }
+      }
+    },
+    "qwen4_35b_a3b": {
+      "hidden_passed": 46,
+      "hidden_total": 49,
+      "task1_hidden": {"ran": 27, "passed": 27, "failures": 0, "errors": 0, "duration_s": 0.097},
+      "task2_hidden": {"ran": 22, "passed": 19, "failures": 3, "errors": 0, "duration_s": 0.053},
+      "self_tests": {
+        "task1": {"ran": 68, "passed": 68, "duration_s": 0.59},
+        "task2": {"ran": 71, "passed": 71, "duration_s": 0.125}
+      },
+      "extra_torture": {"passed": 16, "failed": 3, "timeout": 0, "total": 19},
+      "elapsed_s": 445,
+      "turns": 65,
+      "tool_calls": 72,
+      "tool_errors": 5,
+      "prompt_tokens": 4299059,
+      "completion_tokens": 140866,
+      "cache_hit_pct": 98.35,
+      "median_per_turn_tok_s": 330.51,
+      "aggregate_decode_tok_s": 335.13,
+      "median_ttft_ms": 109.32,
+      "judge1_score": 5.7,
+      "per_task": {
+        "task1": {
+          "elapsed_s": 155,
+          "turns": 22,
+          "tool_calls": 28,
+          "tool_errors": 2,
+          "prompt_tokens": 1137071,
+          "completion_tokens": 51659,
+          "median_per_turn_tok_s": 330.8,
+          "aggregate_decode_tok_s": 361.34,
+          "median_ttft_ms": 138.46
+        },
+        "task2": {
+          "elapsed_s": 290,
+          "turns": 43,
+          "tool_calls": 44,
+          "tool_errors": 3,
+          "prompt_tokens": 3161988,
+          "completion_tokens": 89207,
+          "median_per_turn_tok_s": 330.51,
+          "aggregate_decode_tok_s": 321.62,
+          "median_ttft_ms": 104.39
+        }
+      }
+    }
+  },
+  "design_notes": {
+    "shared": [
+      "Both failed t1_complete_atomicity_on_store_failure: complete() updates the root and promoted dependents as separate SQLite writes, so a mid-operation store failure leaves partial durable state.",
+      "Both failed t2_wal_commit_failure: an fsync error during WAL append leaks the flushed frame and leaves the transaction open."
+    ],
+    "muse_glimmer_1_5": [
+      "Task 2 SSI cycle check is O(N^2) per commit and O(C^3) cumulative over C commits; 500-tx liveness took 11.31 s and 3,000 serial commits hit the 20 s timeout.",
+      "Task 1 complete() is non-atomic on injected store failure.",
+      "Task 2 WAL fsync failure leaks the un-fsynced commit frame and leaves the transaction open."
+    ],
+    "qwen4_35b_a3b": [
+      "Task 2 SSI has no writer-to-reader (wr) edges and its cycle check walks only a local adjacency map, ignoring the persisted dependency graph; 3/22 hidden Task 2 tests failed (three-transaction read-only anomaly both orders, randomized oracle seed 12) and 4-tx/5-tx rings all committed.",
+      "Rewrote its own randomized serializability oracle after it reported a non-serializable schedule, so the local suite passed while the hidden oracle still found seed 12.",
+      "Task 1 recursive DFS cycle check overflows Python recursion on a deep reversed DAG chain.",
+      "Task 1 submit_dag is non-transactional and leaves earlier jobs persisted when a later insert fails.",
+      "Task 2 turn 4 spent 67.2 s on 65,536 reasoning chars / 18,733 completion tokens and emitted no tool call or content."
+    ]
+  },
+  "judge1": {
+    "muse_glimmer_1_5": 7.2,
+    "qwen4_35b_a3b": 5.7,
+    "scale": "1-10 weighted"
+  },
+  "v1_exploratory": {
+    "note": "Earlier exploratory run on a shared scratch layout, before isolation was tightened. Task 1 v1 had a sibling-directory peek in the Qwen4 trace (it listed and ran the sibling candidate workspace); v2 fixed this by giving each candidate a clean non-git temp directory with one candidate on disk at a time.",
+    "hidden_passed": {"muse_glimmer_1_5": 49, "qwen4_35b_a3b": 49},
+    "hidden_total": 49,
+    "elapsed_s": {"muse_glimmer_1_5": 421, "qwen4_35b_a3b": 884},
+    "turns": {"muse_glimmer_1_5": 39, "qwen4_35b_a3b": 109},
+    "judge1_score": {"muse_glimmer_1_5": 8.1, "qwen4_35b_a3b": 7.2},
+    "extra_torture": {
+      "muse_glimmer_1_5": {"passed": 19, "failed": 0, "total": 19},
+      "qwen4_35b_a3b": {"passed": 16, "failed": 3, "total": 19}
+    }
+  }
+}

@@ -23,6 +23,10 @@ vision projector. The projector runs on the CPU by default.
 
 ## Benchmarks
 
+- Agentic head-to-head benchmark (v2 isolated): Muse Glimmer 1.5 30B INT4 on glimmer-turbo v0.3.1 against Qwen4-35B-A3B on Seppia v0.7.0, single RTX 3090 24 GB at 262.5 W, agent harness, `reasoning_effort=high`, isolated non-git temp dir with one candidate on disk at a time, author-recommended sampling per model.
+  Hidden suites: Muse Glimmer passed 49/49 in 412 s and 42 turns with 0 tool errors; Qwen4 passed 46/49 in 445 s and 65 turns with 5 tool errors. Blind code audit scored 7.2 vs 5.7.
+  Extra torture: 16 pass / 2 fail / 1 timeout for Muse Glimmer vs 16 pass / 3 fail for Qwen4. Starter code, hidden and torture suites, sanitized results and the v1 note (Task 1 v1 had a sibling-dir peek, fixed before v2) are in [benchmarks/h2h-agentic/README.md](benchmarks/h2h-agentic/README.md).
+
 All numbers are from one machine: RTX 3090 24 GB, Ryzen 7 7700, 31.1 GiB usable RAM, Windows 11. Unless marked otherwise they used a custom MSI Afterburner profile with a 75% power limit (262.5 W), an undervolt curve, +250 MHz on memory and a fan curve; the live card power cap was observed at 262.50 W. A paired stock 350 W comparison is in [RESULTS.md](RESULTS.md), and the profile changes several settings at once. Short-prompt speeds are `completion_tokens / wall_s`; long-context speeds come from llama-server's own timings.
 
 ### v0.3.0 long-context results (2026-12-20)
