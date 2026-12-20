@@ -77,7 +77,8 @@
         "mean_step_ms": 39.26,
         "valid_tools": 29,
         "total_turns": 30
-      }
+      },
+      "note": "Both configs use --spec-draft-n-max 15; only SPEC_TREE_N/grow differ; n-max15 was not multi-seed compared here. Per-run aggregate decode TPS has high trajectory variance."
     },
     {
       "tag": "n8",
@@ -170,5 +171,34 @@
     "prompt_per_second": 923.344762740361,
     "slot_bytes": 1551217656
   },
-  "note": "Runs store aggregate per-run metrics (turn-level payload list was not serialized; valid_tools counts 6 turns/run)."
+  "note": "Runs store aggregate per-run metrics (turn-level payload list was not serialized; valid_tools counts 6 turns/run).",
+  "paired_statistics": {
+    "note": "Descriptive paired stats over 5 seeds; trajectories diverge under T=1.0 (same seed can follow different sampling paths between tree configs), so t is descriptive, not a controlled causal test.",
+    "default_tps": [
+      122.97,
+      136.06,
+      130.2,
+      122.32,
+      106.12
+    ],
+    "n8_tps": [
+      143.42,
+      118.38,
+      101.33,
+      106.05,
+      113.07
+    ],
+    "default_minus_n8": [
+      -20.45,
+      17.68,
+      28.87,
+      16.27,
+      -6.95
+    ],
+    "mean_diff": 7.08,
+    "sd_diff": 20.16,
+    "paired_t": 0.79,
+    "wins_default": 3,
+    "seeds": 5
+  }
 }

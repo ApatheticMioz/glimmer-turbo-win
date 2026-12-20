@@ -1,4 +1,4 @@
-# Measured results - RTX 3090 24 GB, Windows 11 native, 262.5 W cap
+# Measured results - RTX 3090 24 GB, Windows 11 native (262.5 W baseline + paired 350 W comparison)
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
 MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. Baseline runs used a custom
@@ -17,14 +17,17 @@ labelled explicitly below.
 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp
 `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`) plus the
 accepted bit-identical long-context patch `patches/glimmer-w8-attn.patch` (SHA-256
-`01fa09db...9ead`, v0.2.0; v0.1.0 results were measured before it); compiled natively
-with MSVC 19.44 + CUDA 13.1 (375 targets, sm_86). Models: official Meta
+`01fa09db...9ead`, v0.2.0; v0.1.0 baseline throughput/quality/comparison results were measured before
+it on the v0.1.0 DLL, while W8 parity/timing, real-agentic tree/profile and 768K results were measured
+on the shipped W8 DLL `ecd92e74...1977`; W8 is bit-identical at four retained parity prompts, not
+retested for every pre-W8 table); compiled natively with MSVC 19.44 + CUDA 13.1 (375 targets, sm_86).
+Models: official Meta
 `meta-models/Muse-Glimmer-1.5-30B-GGUF` revision `916bf4e6737f6e99751310a7d4c569f21da516aa` - INT4
 Q4_K target 15,686,273,440 B (`ded20b3b...deb91`), DFlash-2 drafter 1,883,980,192 B
 (`f60ab6de...61d2`), INT4 vision mmproj 1,664,293,760 B (`7b7ccaf0...2827`), all SHA-256 verified.
 Config: `-c 524288 -ctk q8_0 -ctv q8_0 -fa on -np 1`, `SPEC_TREE_N=32`,
 `SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, CPU-offloaded vision.
-Load 14-22 s; GPU memory 20,836-21,096 MiB used (~20.4-20.6 GiB) with ~3.4 GiB free including desktop.
+Load 14-22 s; GPU memory 20,836-21,134 MiB used (~20.4-20.6 GiB, desktop/profile-dependent) with ~3.1-3.4 GiB free.
 
 ## Throughput
 
@@ -99,11 +102,12 @@ it was fixed and stored outputs were regraded with robust prompt+completion cand
 Tool call + tool-result roundtrip passed (`get_weather` Paris -> correct 17 C sunny answer, 1.13 s
 stage 1, 0.28 s cached stage 2). Five captured legacy mixed-client fixtures replayed 5/5 HTTP 200
 through the compatibility proxy: `raw_001` returned visible content `"AD"` with 20 top-logprobs
-(`AD -0.008`, `OVER -6.543`); streaming and tool calls passed, `include_usage` emitted. Private
-fixture payloads are not redistributed; sanitized outcomes in `results/legacy_fixture_replay.json`,
-full raw `raw_001` response retained in the local benchmark archive.
+(`AD -0.008`, `OVER -6.543` in the pre-W8 capture; post-W8 replays returned `OVER -6.543` to `-6.574` depending prompt-cache/full-prefill state, with content `AD` and top-20 logprobs
+present in all runs; this logprob drift is not claimed bit-identical); streaming and tool calls
+passed, `include_usage` emitted. Private fixture payloads are not redistributed; sanitized outcomes
+in `results/legacy_fixture_replay.json`, full raw `raw_001` response retained in the local archive.
 
-## Comparison to other local stacks on the same rig (262.5 W)
+## Comparison to other local stacks on the same rig (262.5 W custom baseline; pre-W8 tables unless noted)
 
 All quality numbers below use the same strict visible-content grading and fixed HumanEval harness.
 GPQA truncation policy is uniform: base max_tokens 8192, retry every `finish=length` at 16384,
@@ -113,6 +117,7 @@ still-length = fail (GSM8K base 4096, retries at 8192 for Cascade truncations).
 |---|---:|---:|---:|---:|---|
 | **glimmer-turbo** (INT4 Q4_K + Q4U packing + adaptive 32-tree, 512K q8_0 KV) | **145-175** (explain final wall; 156-178 server) | **386 / 260** | **73.2 / 587.5** | 962 | **90 / 97.5 / 100** |
 | Qwen4-35B-A3B (Seppia v0.7.0 profile 500,224 ctx, DFlash2+vision, top_k 20) | 282-364 (effort high) | 279.5 / 226.0 | - | 6,839 | 90 / 97.5 / 100 |
+| Qwen4-35B-A3B Seppia v0.8.1 (external vendor claims, not locally reproduced; BUSL-1.1) | not measured | 329 @224K depth seal2; 347 agent (decode) | 512K seal2 profile | 7,362-9,395 | not measured |
 | ExLlamaV3 1.7.4 + TabbyAPI + sm86 Tree-16 (512K q4 KV) | 66-128 (effort; 79-82 explain) | 75.0 / 50.5 | 34.7 / 646.5 | 1,306 | 95 / 97.5 / 100 |
 | Nemotron Cascade-3 Q4_NL (512K f16, no drafter, text-only) | 169-176 (explain; 175-178 server) | - | - | - | 60 / 100 / 92.5 |
 | llama.cpp master + PR #35154 Glimmer baseline (256K f16) | 66-82 (explain wall; 66-86 server) | - | - | - | - |
@@ -199,9 +204,11 @@ grows, mean reported):
   reverted and DLL restored; default first 23.441 ms, closest alternatives +0.98-1.15% within drift,
   others slower to 26.38 ms); `LLAMA_ARG_UBATCH` 512/1024/1536/2048 (32K prefill 1479.7/1458.3/
   1407.8/1399.6 tok/s, 1K 1441.8/1281.9/1198.7/1060.1; single ordered run, default best both);
-  U4_BITS=16 ~3% slower. Remaining untested knobs: SPEC_TREE_MODEL, SMALLOPS_TOPK, fusion bit
-  subsets, LLAMA_Q4U=0, U4_FUSION=0 (SPEC_TREE_FIT/SFX tested below). Closing ~6.4% needs new
-  small-grid Q4U scheduling/fusions, not tested configuration.
+  U4_BITS=16 ~3% slower. Follow-up `results/knob_sweep.json` then tested `SMALLOPS_TOPK=0` (+0.22%
+  noise), `U4_FUSION=0` (+10.15%), `DRAFTOPT=0` (+5.20%), `SMALLOPS=0` (+5.07%), `LOOPOPT=0` (+0.84%)
+  and `LLAMA_Q4U=0` (+54.39%): all slower/neutral, defaults kept. Remaining untested: only
+  `SPEC_TREE_MODEL` (no alternate artifact exists) and bit subsets of fusion flags (defaults all-on).
+  Closing ~6.4% needs new small-grid Q4U scheduling/fusions, not tested configuration.
 - Shape-specific Q4U schedule attempt (`results/u4_sched_attempt.json`): `nt=1,nw=3,nv=2` for
   non-swiglu `nu=16`/`nu=78` was **0.18-0.24 ms (2.6-3.7%)** faster on the isolated wo+ffn kernel
   group in archived nsys sweeps but **+0.72% slower sustained end-to-end** across 8 alternating server
@@ -283,6 +290,20 @@ regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a lar
 Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`,
 `results/w8_512k_needle.json`, `results/knob_sweep.json`, `results/u4_nt1nw3nv1_attempt.json`, `results/u4_unitprefetch_attempt.json`, `results/u4_cs_attempt.json`, `results/u4_pipe_attempt.json`, `results/u4_split8_attempt.json`.
 
+## Resource tracking (RAM / SSD / VRAM)
+
+- VRAM: 512K canonical ~20.8-21.1 GiB used / ~3.1-3.4 GiB free depending desktop/profile;
+  concurrency `-Np 2 -Kvu` 21,182 MiB used / 3,141 MiB free; 768K probe 23,206 MiB idle /
+  23,324 MiB during short response.
+- System RAM: 31.1 GiB visible; live concurrency snapshots recorded only **1.87 GiB free**
+  (`results/snapshot_concurrency.json`) and **1.56 GiB free** with proxy/server loaded
+  (`results/snapshot_proxy_live.json`), llama-server WS 19,321-19,759 MiB. Not instrumented on every
+  benchmark; budget headroom on this 32 GB box.
+- SSD: weights ~19.2 GB + build ~2 GB; D: free 355.39 GiB at both snapshots and ~353.8 GiB after all
+  2026-12-20 tests. Transient slot file for 170,344 tokens = 1,551,217,656 B (~1.44 GiB), deleted
+  after use; other slot files 0.6-0.99 GB also deleted. No persistent large artifacts/pagefile deltas
+  retained. Exact RAM/SSD values are snapshot-based, not continuous telemetry.
+
 ## Raw evidence
 
 All JSON files are under `results/`: Glimmer throughput/prefill/needle/concurrency/vision/tool/tree/
@@ -306,16 +327,24 @@ agentic turns: `--spec-draft-n-max` 15 = 151.8 aggregate decode tok/s (889 token
 sampling, so this single draw favored the upstream default and high-acceptance trajectories; it is
 not a precise per-config comparison (`results/agentic_multiturn_draft_sweep.json`).
 
-**Multi-seed tree comparison (decisive gain check):** slot-save/restore of the 170,344-token prompt
-(1,551,217,656 B; save ~2.1 s, restore ~2 s), then 5 independent seeds x 6 cached turns per config
-(30 turns each), same server build/profile. Adaptive default tree (`SPEC_TREE_N=32`,
-`SPEC_TREE_GROW=0.01,0.5,0.8`, effectively 16 rows most steps) gave **123.53 tok/s** mean decode
-(pooled 121.03), **4.848 tokens/step**, 39.26 ms/step, 29/30 valid tool outputs. Forced 8-node tree
-(`SPEC_TREE_N=8`) cut step time to **32.29 ms (-17.8%)** but lowered accepted output to 3.762
-tokens/step and scored **116.45 tok/s** mean (pooled 113.11), 26/30 valid tool-JSON turns (false cases include max-token length stops, not only parse failures) - step savings did
-not repay the loss of speculative acceptance on tool-call-heavy multi-turn data. `n-max 7` was
-worse than `n-max 15` (not adopted). Defaults retained (`results/agentic_multiturn_seeds_tree.json`,
-`agentic_multiturn_tree_n8.json`, `agentic_agent_tree_sweep.json`).
+**Multi-seed tree comparison (directional, n=5; not statistically significant):** slot-save/restore
+of the 170,344-token prompt (1,551,217,656 B; save ~2.1 s, restore ~2 s), then 5 independent seeds x
+6 cached turns per config (30 turns each), same server build/profile. Both configs held
+`--spec-draft-n-max 15` fixed; only `SPEC_TREE_N`/growth differed. Adaptive default tree
+(`SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`, effectively 16 rows most steps) gave **123.53
+tok/s** mean decode (pooled 121.03), **4.848 tokens/step**, 39.26 ms/step, 29/30 valid tool-JSON
+turns. Forced 8-node tree (`SPEC_TREE_N=8`) cut step time to **32.29 ms (-17.8%)** but lowered
+accepted output to 3.762 tokens/step and scored **116.45 tok/s** mean (pooled 113.11), 26/30 valid
+tool-JSON turns (false cases include max-token length stops, not only parse failures).
+Per-seed default−N8 TPS differences were `[-20.45, +17.68, +28.87, +16.27, -6.95]` (wins 3/5; mean
++7.08, SD 20.16, paired t≈0.79; understand T=1 trajectories diverge across tree shapes, so this is
+descriptive, not a controlled causal test). Step-time savings did not show a statistically reliable
+aggregate win, so the upstream default was retained by risk aversion/parity, not proven optimal.
+`n-max 7` was worse than `n-max 15` in a single run (not adopted). `--spec-draft-n-max 15` itself
+was **not multi-seed compared** in this experiment; multi-seed n-max 8/10/12/15 and intermediate
+tree sizes (N=16/24) remain open validation gaps. Evidence:
+`results/agentic_multiturn_seeds_tree.json` (includes paired stats), `agentic_multiturn_tree_n8.json`,
+`agentic_agent_tree_sweep.json`.
 
 **Context-length pilot:** four real prompts (35,757 / 39,603 / 91,420 / 170,344 tokens), 5 seeds x
 300 tokens, forced N8 vs default: aggregate decode 156.5 vs 169.1 (35.8K), 136.8 vs 133.1 (39.6K),
@@ -324,11 +353,18 @@ worse than `n-max 15` (not adopted). Defaults retained (`results/agentic_multitu
 3.82-5.22 across contexts), so a context-only N8 switch was rejected; default retained
 (`results/agentic_tree_context_sweep.json`).
 
-## Hardware profile comparison (paired live benchmark, 2026-12-20)
+## Hardware profile comparison (single sequential paired observation, 2026-12-20)
 
-Same live server/binary, same prompts/seeds and identical tokens/step + accepted counts (398/310
-cold; 86/73 cached follow) under both profiles. Custom = MSI Afterburner 75% power limit (262.5 W),
-undervolt/V-F curve, +250 MHz memory offset, fan curve; Stock = reset default (350 W, zero offsets).
+**Caveat:** one custom-then-stock pair on the same live server/binary, same prompts/seeds and
+identical tokens/step + accepted counts (398/310 cold; 86/73 cached follow). Four profile factors
+changed together (power limit 75->100%, V/F curve, +250 MHz memory offset, fan); clocks/power are
+recorded but causal attribution is not isolated. Short 3-run explain prompts had different cache
+states (custom first cold 0 cached vs stock cached 165 tokens) and stock's third run is a tail
+outlier; interleaved repeats and a 350 W+memory-offset composite were not run. Treat the table as a
+paired profile-bundle observation, not proof of memory-offset causality. Current live state at
+audit time was stock 350 W (zero offsets); custom Profile1 remains saved in Afterburner.
+Custom = 75% power limit (262.5 W), undervolt/V-F curve, +250 MHz memory offset, fan curve;
+Stock = reset default (350 W, zero offsets).
 
 | Metric | 262.5 W custom | 350 W stock | Stock delta |
 |---|---:|---:|---:|
@@ -339,16 +375,18 @@ undervolt/V-F curve, +250 MHz memory offset, fan curve; Stock = reset default (3
 | Cached follow-up decode (tok/s; 6.615 tok/step) | **233.6** (27.99 ms/step) | 224.7 (29.10 ms/step) | -3.8% (+4.0% ms) |
 | GPU under load (power, SM, mem, temp, fan) | 247 W, 1575 MHz, **9751 MHz**, 55 C, 62% | 326 W, **1800 MHz**, 9501 MHz, 62 C, 88% |
 
-The stock profile's higher SM clock helps compute-bound cold prefill; the custom +250 MHz memory
-offset helps bandwidth-bound decode (weight-heavy steps) and cuts power/temperature sharply. For
-cache-heavy turns (97-99% prompt hits) the custom 262.5 W profile is fastest per turn; for frequent
-cold long prefills the 350 W profile saves ~8%. Evidence: `results/profile_quick_262w.json`,
-`results/profile_quick_stock350w.json`.
+The observed pattern is consistent with the stock bundle's higher SM clock (1800 vs 1575 MHz)
+helping compute-bound cold prefill and the custom bundle's higher memory clock (9751 vs 9501 MHz,
++2.6%) helping weight-bandwidth-bound decode, while lowering power (247 vs 326 W) and temperature;
+this is confounded and not proven causal. For cache-heavy turns (97-99% prompt hits) the custom
+262.5 W profile was faster/cooler in this pair; for frequent cold long prefills stock saved ~8%.
+Evidence: `results/profile_quick_262w.json`, `results/profile_quick_stock350w.json`.
 
 ## Max-context fit probe (2026-12-20)
 
 `-c 786432` (768K) loaded in 17.69 s with the official INT4 target/draft and CPU-offloaded vision:
-23,206 MiB GPU used / 1,370 MiB free at idle, a 16-token response completed at 23,324 MiB / 999 MiB
-free (24,576 MiB total). It fits, but leaves <1.5 GiB headroom versus ~3.4 GiB at the validated
-524,288-token default; >512K full-prompt parity/needle validation is not yet archived, so canonical
-remains 524,288. Not a quality/speed regression claim for <=512K.
+23,206 MiB GPU used / 1,370 MiB free at idle, a 16-token response (156-token prompt) completed at
+23,324 MiB / 999 MiB free (24,576 MiB total); prompt 521 tok/s / decode 90.4 tok/s / draft 11/45.
+Archived in `results/ctx_probe_768k.json`. It fits, but leaves <1.5 GiB headroom versus ~3.4 GiB at
+the validated 524,288-token default; >512K full-prompt parity/needle validation is not yet archived,
+so canonical remains 524,288. Not a quality/speed regression claim for <=512K.

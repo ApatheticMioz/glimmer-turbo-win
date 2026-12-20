@@ -572,7 +572,7 @@
     }
   },
   "negative_experiments": {
-    "interpretation": "All tested alternatives matched or lost to defaults. Not a proof of global optimality: prefetch/chunk sequences have run-order thermal drift; u4 block-configs were non-interleaved (default first) and the temporary env dispatch was reverted; ubatch was single-order; tree/draft sweeps are noisy. Untested knobs remain: SPEC_TREE_MODEL, SMALLOPS_TOPK, bit subsets of DRAFTOPT/LOOPOPT/SMALLOPS, LLAMA_Q4U=0, GGML_CUDA_U4_FUSION=0 (most default on; disabling expected to hurt). SPEC_TREE_FIT/SFX later tested (20.8% acceptance -> 18.6%/19.5%, TPS means lower but n=6 noisy); --spec-draft-p-min/n-min unused by draft_tree.",
+    "interpretation": "All tested alternatives matched or lost to defaults. Not a proof of global optimality: prefetch/chunk sequences have run-order thermal drift; u4 block-configs were non-interleaved (default first) and the temporary env dispatch was reverted; ubatch was single-order; tree/draft sweeps are noisy. Follow-up knob_sweep.json later tested SMALLOPS_TOPK=0 (+0.22% noise), GGML_CUDA_U4_FUSION=0 (+10.15%), DRAFTOPT=0 (+5.20%), SMALLOPS=0 (+5.07%), LOOPOPT=0 (+0.84%), LLAMA_Q4U=0 (+54.39%): all slower/neutral, defaults kept. Remaining untested: SPEC_TREE_MODEL (no alternate model artifact) and bit subsets of default-on fusion flags. SPEC_TREE_FIT/SFX later tested (20.8% acceptance -> 18.6%/19.5%, TPS means lower but n=6 noisy); --spec-draft-p-min/n-min unused by draft_tree.",
     "u4_prefetch_kib": {
       "single_sequence_means_ms": {
         "0": 23.431,

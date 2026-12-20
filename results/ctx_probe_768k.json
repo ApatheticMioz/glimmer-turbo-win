@@ -1,0 +1,52 @@
+{
+  "subject": "Muse Glimmer 1.5 30B INT4 + DFlash-2 draft, -c 786432 fit probe",
+  "date": "2026-12-20",
+  "config": {
+    "ctx": 786432,
+    "ctk": "q8_0",
+    "ctv": "q8_0",
+    "flash_attn": "on",
+    "n_parallel": 1,
+    "target_layers": 999,
+    "draft_layers": 999,
+    "vision": "CPU offload (--no-mmproj-offload)",
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 64,
+      "min_p": 0.0
+    },
+    "gpu_profile": "custom MSI Afterburner 262.5 W (+250 MHz memory offset), idle mem clock 9751 MHz"
+  },
+  "load": {
+    "wall_s": 17.69,
+    "idle_gpu": {
+      "used_mib": 23206,
+      "total_mib": 24576,
+      "free_mib": 1370,
+      "power_draw_w": 63.83,
+      "sm_clock_mhz": 1665,
+      "mem_clock_mhz": 9751
+    }
+  },
+  "request": {
+    "prompt_tokens": 156,
+    "completion_tokens": 16,
+    "finish": "length",
+    "prompt_eval_ms": 299.28,
+    "prompt_tps": 521.25,
+    "decode_ms": 165.92,
+    "decode_tps": 90.4,
+    "draft_generated": 45,
+    "draft_accepted": 11,
+    "mean_len": 4.67
+  },
+  "after_response_gpu": {
+    "used_mib": 23324,
+    "free_mib": 999,
+    "power_draw_w": 88.89,
+    "sm_clock_mhz": 1665,
+    "mem_clock_mhz": 9751
+  },
+  "conclusion": "768K loads and serves a short request with 1,370 MiB free idle / 999 MiB free after response; canonical remains 524,288 because >512K full-prompt parity/needle validation and larger Windows-desktop headroom are lacking. 1M q8_0 KV does not fit 24 GB."
+}

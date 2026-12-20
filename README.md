@@ -111,9 +111,12 @@ streams). One RTX 3090 / 24 GB card is the tested target hardware. Vision on CPU
 
 **Prebuilt binary (optional):** download `glimmer-turbo-win-cu131-sm86.zip` from the
 [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (v0.2.1, SHA-256
-`7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`; contains the exact binaries
-measured for `RESULTS.md` with the accepted long-context W=8 attention patch applied, per-file hashes
-in `README-release.txt`), extract it into this repo's root
+`7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`; contains the exact v0.2.x W8
+binaries used for the W8 parity/timing, real-agentic, profile and 768K measurements below and in
+`RESULTS.md`, with the accepted long-context W=8 attention patch applied; per-file hashes in
+`README-release.txt`. Earlier v0.1.0 baseline throughput/quality/comparison tables in `RESULTS.md`
+were recorded on the pre-W8 v0.1.0 DLL; later post-release evidence/documentation commits are on
+`main` and do not change the binary asset), extract it into this repo's root
 (creates `llama.cpp\build\bin\`), then skip `build.ps1` (`scripts/setup.ps1 -SkipBuild`). You still
 need the CUDA Toolkit installed; `start.ps1` copies its runtime DLLs beside the binary.
 
@@ -194,18 +197,25 @@ single-request; `-Np 2` uses standard DFlash-2 drafting (~113-125 tok/s single s
 dispatch rows) shows median prompts ~33K-153K tokens, 97-99% prompt-cache hits, short tool-driven
 completions (median ~76-489 tokens; `bash` ~86% of tool calls, then `read_file`/`edit_file`/
 `write_file`), and ~12% edit/write turns. On a 170,344-token real session-transcript prompt plus a
-10-tool schema, default `--spec-draft-n-max 15` and the adaptive tree (`SPEC_TREE_N=32`,
-`SPEC_TREE_GROW=0.01,0.5,0.8`) remained fastest across 5 seeds x 6 cached agentic turns: mean
-decode **123.5 tok/s** (4.85 tokens/step) vs **116.5 tok/s** (3.76 tokens/step) for a forced
-8-node tree. The earlier single-run n-max sweep (default 15: 151.8 tok/s) was trajectory-sensitive;
-defaults were retained. Evidence: `results/agentic_multiturn_seeds_tree.json`,
+10-tool schema, an adaptive default tree (`SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`, mostly
+16 verified rows) faced a forced 8-node tree with `--spec-draft-n-max 15` held fixed for both, over
+5 seeds x 6 cached agentic turns: mean decode **123.5 tok/s** (4.85 tokens/step, 39.26 ms/step) vs
+**116.5 tok/s** (3.76 tokens/step, 32.29 ms/step). This is **directional, not statistically
+significant**: default wins 3/5 seeds, mean paired diff +7.1 tok/s, SD 20.2, paired t≈0.79, because
+T=1.0 trajectories diverge across tree shapes. `--spec-draft-n-max 15` was retained from the
+upstream launcher plus single-run pilots (the single-run 170K sweep gave 151.8 tok/s for 15 vs
+120-133 for 6-10, but is trajectory-sensitive); multi-seed n-max/intermediate-tree validation is
+still listed as an open gap. Evidence: `results/agentic_multiturn_seeds_tree.json`,
 `results/agentic_tree_context_sweep.json`, `results/agentic_multiturn_draft_sweep.json`.
 Baseline measurements used a custom MSI Afterburner profile (75% power limit = **262.5 W**, custom
 undervolt/V-F curve, **+250 MHz memory offset** = 9751 vs stock 9501 MHz under load, fan curve). A
-paired stock-profile run (350 W, zero offsets) is in `RESULTS.md`: stock gave +8.4% on cold 35.7K
-prefill (1393 vs 1285 tok/s) but -3.4%/-3.8% on cold/cached decode (143.5 vs 148.6; 224.7 vs
-233.6 tok/s) at 326 W vs 247 W. For cache-heavy agentic turns the 262.5 W profile is faster and
-cooler; for cold-session prefill the stock 350 W profile is faster.
+single sequential paired stock-profile run (350 W, zero offsets; same trajectory) is in
+`RESULTS.md`: stock gave +8.4% on cold 35.7K prefill (1393 vs 1285 tok/s) but -3.4%/-3.8% on
+cold/cached decode (143.5 vs 148.6; 224.7 vs 233.6 tok/s) at 326 W vs 247 W. Four factors changed
+together (power limit, V/F curve, memory offset, fan), so this is a profile-bundle observation, not
+proof that the memory offset alone caused the decode delta; interleaved repeats and a 350 W+memory-
+offset composite are untested. For cache-heavy turns the custom bundle is faster/cooler in this
+pair; for cold-session prefill stock wins.
 
 ## Scope, parity and known limitations (updated 2026-12-20)
 
@@ -214,10 +224,11 @@ cooler; for cold-session prefill the stock 350 W profile is faster.
   stock 350 W run and a custom 262.5 W power-limited/undervolted/+250 MHz memory-offset profile
   (`RESULTS.md`); GPU profile changes absolute speeds.
 - **Context ceiling:** 524,288 tokens is the validated default with q8_0 KV (~3.45 GiB) +
-  CPU-offloaded vision (~20.4-20.6 GiB used, ~3.4 GiB free). A `-c 786432` (768K) fit probe loaded in
-  17.7 s with 23,206 MiB used / 1,370 MiB free at idle and completed a 16-token response at
-  23,324 MiB / 999 MiB free; it is not the default because >512K full-prompt validation and safe
-  headroom with the Windows desktop/vision use are lacking. 1M q8_0 KV does not fit 24 GB. Separate
+  CPU-offloaded vision (~20.8-21.1 GiB used depending on desktop/profile, ~3.1-3.4 GiB free).
+  A `-c 786432` (768K) fit probe (`results/ctx_probe_768k.json`) loaded in 17.7 s with 23,206 MiB
+  used / 1,370 MiB free at idle and completed a 16-token response at 23,324 MiB / 999 MiB free; it
+  is not the default because >512K full-prompt validation and safe headroom with the Windows
+  desktop/vision use are lacking. 1M q8_0 KV does not fit 24 GB. Separate
   SWA/global KV types or q4_1 global KV could reduce VRAM/traffic but change numerics and require a
   new accuracy audit (llama.cpp PR #35154).
 - **W8 attention:** the accepted `patches/glimmer-w8-attn.patch` changes only query-row grouping in
@@ -238,7 +249,9 @@ cooler; for cold-session prefill the stock 350 W profile is faster.
   `bgeneto/muse-glimmer-3090` (Linux/WSL2 Docker concurrency), `lifeidle/muse-glimmer-1.5-30b-benchmarks`
   (cross-hardware matrix; secondary, some 2-GPU rows mislabelled), `lulakien/muse-glimmer-1.5-30b-rtx3090`
   (vLLM/Linux, 196K max on one 3090, 1M only on two GPUs), Qwen4-35B-A3B Seppia v0.8.1 Windows builds
-  (BUSL-1.1; vendor self-reported speeds/context), and llama.cpp PRs #35154/#35113 (separate SWA/global
+  (BUSL-1.1; vendor self-reported v0.8.1 claims include 512K seal2 decode ~329 tok/s at 224K depth,
+  prefill ~7,362 tok/s, and 262K int8 decode ~386 tok/s; not locally reproduced), and llama.cpp PRs
+  #35154/#35113 (separate SWA/global
   KV types), #31802 (draft fused-q8 KV FA, not the smallops path), #35191/#35283 (Glimmer parser/tool
   fixes), issue #35260 (stock WSL2 DFlash-2 long-context acceptance cliff), issue #35250 (Muse Glimmer
   broken tool-call parse with upstream parser; our pinned template/proxy passed local tool loops). Quantization, platform,
@@ -247,6 +260,23 @@ cooler; for cold-session prefill the stock 350 W profile is faster.
   claims are native Windows build/release, verified hashes, bit-identical W8 patch with retained
   parity, strict visible-content quality suite, mixed-protocol compatibility proxy, and honest
   negative evidence.
+
+## Resource tracking (RAM / SSD / VRAM)
+
+- **GPU VRAM:** 512K canonical idle/load ~20,836-21,134 MiB used of 24,576 MiB (desktop variation
+  and profile-dependent clocks), ~3.1-3.4 GiB free; concurrency `-Np 2 -Kvu` snapshot 21,182 MiB
+  used / 3,141 MiB free (`results/snapshot_concurrency.json`); 768K fit probe 23,206 MiB idle /
+  23,324 MiB after short response (`results/ctx_probe_768k.json`).
+- **System RAM:** 31.1 GiB visible; live concurrency snapshots showed only **1.87 GiB free**
+  (`results/snapshot_concurrency.json`) and **1.56 GiB free** with the proxy/serve loaded
+  (`results/snapshot_proxy_live.json`). `llama-server` working set was 19,321-19,759 MiB plus
+  Python proxy ~60 MiB. Full RAM tracking was not instrumented for every benchmark.
+- **SSD:** model weights ~19.2 GB + build artifacts ~2 GB; D: free was 355.39 GiB at both snapshots
+  and ~353.8 GiB after all 2026-12-20 sweeps/testing. Transient slot-cache file for the 170,344-token
+  slot was 1,551,217,656 B (~1.44 GiB) and was deleted after tests; other per-context slot files
+  (0.6-0.99 GB each) were also deleted. No persistent large benchmark artifacts or pagefile-delta
+  measurements were retained. Do not increase context/vision GPU offload without accounting for the
+  ~3.1-3.4 GiB free VRAM and ~1.6-1.9 GiB free RAM observed under concurrency.
 
 ## Security / provenance
 
@@ -258,8 +288,12 @@ cooler; for cold-session prefill the stock 350 W profile is faster.
 
 ## Hardware / roofline notes
 
-At 262.5 W, dense EXL3 plain-decode HBM floor is **18.99 ms/token** (`17.78 GB / 936.2 GB/s` ->
-52.65 tok/s theoretical no-speculation bound). A stock speculating ExLlama baseline measured **53-62
+At 262.5 W with the custom +250 MHz memory offset (9751 MHz), dense EXL3 plain-decode HBM floor is
+**18.99 ms/token** (`17.78 GB / 936.2 GB/s` ->
+52.65 tok/s theoretical no-speculation bound; the 936.2 GB/s figure uses the custom profile's
+9751 MHz memory clock; stock 350 W measured 9501 MHz -> nominal 912.1 GB/s and 52.65 becomes 51.2;
+the 843.6 GB/s "practical" input is borrowed from upstream llama.cpp testing, not locally measured).
+A stock speculating ExLlama baseline measured **53-62
 wall tok/s (56-64 server)**; the full sm86/Tree-16 build measured **66-128 wall tok/s** on 400-token
 effort prompts (79-82 wall on the 512-token explain bench). glimmer-turbo packs Meta INT4 Q4_K's
 repeated per-256-block scales into 133 bytes (from 144) and uses INT4 tensor-core kernels. Exact GGUF
@@ -281,9 +315,11 @@ tokens/step), so measured is **+1.50 ms (+6.4%)**. Tested safe levers all matche
 (not proof of global optimality): U4_PREFETCH 0-8192 KiB, CUDA_GRAPH_CHUNK_SIZE 0-4096, 8 alternative
 non-swiglu Q4U block/warp/clamp configs (exploratory, non-interleaved, temporary dispatch reverted),
 `LLAMA_ARG_UBATCH` 512-2048 (512 best 32K prefill 1479.7 vs 1399.6 tok/s), U4_BITS=16 (~3% slower).
-Untested knobs remain (SPEC_TREE_MODEL, SMALLOPS_TOPK, fusion bit subsets,
-LLAMA_Q4U=0, U4_FUSION=0). Closing the ~6.4% residual needs new small-grid Q4U scheduling or small-op
-fusion, not tested configuration. A follow-up **shape-specific Q4U schedule** (`nt=1,nw=3,nv=2` for
+Later knob sweep (`results/knob_sweep.json`) also tested `SMALLOPS_TOPK=0` (+0.22% noise),
+`U4_FUSION=0` (+10.15%), `DRAFTOPT=0` (+5.20%), `SMALLOPS=0` (+5.07%), `LOOPOPT=0` (+0.84%), and
+`LLAMA_Q4U=0` (+54.39%) - all slower or neutral; defaults retained. `SPEC_TREE_MODEL` has no
+alternate tree-model artifact, and bit subsets of fusion flags remain untested. Closing the ~6.4%
+residual needs new small-grid Q4U scheduling or small-op fusion, not tested configuration. A follow-up **shape-specific Q4U schedule** (`nt=1,nw=3,nv=2` for
 non-swiglu `nu=16` wo and `nu=78` ffn_down) cut the isolated wo+ffn kernel group by **0.18-0.24 ms
 (2.6-3.7%)** in archived nsys sweeps but was **+0.72% slower end-to-end** over 8
 alternating sustained server runs (24106→24279 us/step; 2048-token probe +0.75%, n=2 clock sampling,
@@ -306,4 +342,7 @@ Tuning pilots (single-run T=1.0, ~+/-10% variance): adaptive N=32 `grow 0.01/0.5
 (~1,453-1,463 tok/s); `--spec-draft-n-max` 4/6/8/10/12/15 was **inconclusive** (no setting won all
 four workloads; n=6 beat 15 on 3/4, n=10's 255 tok/s code outlier had 34% acceptance), so 15 is kept
 for parity with the upstream launcher (the binary's own `--help` default is 3). Other patch env
-knobs are default-on fusions or upstream-tuned; no remaining config lever was found.
+knobs are default-on fusions or upstream-tuned; no remaining config lever was found. Tests:
+run with `.venv-proxy\Scripts\python.exe -m unittest discover -s tests -v` or install
+`proxy/requirements.txt`; in a bare environment without `aiohttp`, `test_compat` import fails while
+`tests/test_repo.py` (4 tests) still runs.
