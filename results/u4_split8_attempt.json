@@ -1,0 +1,8 @@
+{
+  "attempt": "Column-split (ncg=1, nt=1,nw=3,nv=1) Q4U memory scheduling for nu78 (ffn_down), ncol9..16; grid=(2,416) 832 blocks with adjacent x blocks sharing weight tile in L2. First all nu16/78 try corrupted output because combine_u4/norm_u4 write act[u*ncg+row/8] (ncg1 layout mismatch); restricted to nu78 (input from standard u4_quantize) restored identical acceptance (185/1042,193/930,189/975).",
+  "dll_sha256": "83c8981dd203669c7adc1da87376b8f32ede80ee04f21522b5cf08589e4ff32c",
+  "smoke_step_mean_us": 31022.6,
+  "default_step_mean_us_reference": 24004.9,
+  "delta_pct": 29.23,
+  "verdict": "REJECTED: weight tiles read twice (no effective L2 sharing), step 31022.6 vs 24004.9 us (+29.2%); u4.cu restored 81f694ab..., DLL restored v0.2.0 ecd92e74...."
+}
