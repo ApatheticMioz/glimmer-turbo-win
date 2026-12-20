@@ -8,6 +8,7 @@ EXPECTED = {
     "patches/glimmer-turbo.patch": "8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43",
     "patches/glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
     "patches/glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
+    "patches/glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
 }
 EXPECTED_RELEASE = {
     "release": "v0.3.0",
@@ -82,6 +83,26 @@ class RepoTests(unittest.TestCase):
         self.assertIn("smallops.cu'         = '713725b95c0b14e78479f719b0d36663db4217e4a253142d28a34ae239204204'", s)
         self.assertIn("cache-type-k-swa", s)
         self.assertIn("glimmer-v030-longctx.patch", s)
+        self.assertIn("glimmer-nothink-parser.patch", s)
+        self.assertLess(s.index("glimmer-v030-longctx.patch"), s.index("glimmer-nothink-parser.patch"))
+
+    def test_no_think_template_and_parser_patch(self):
+        template = (ROOT / "config/glimmer-compat.jinja").read_text(encoding="utf-8")
+        self.assertNotIn("enable_thinking | default(true, true)", template)
+        self.assertIn(
+            "{%- set enable_thinking = enable_thinking if enable_thinking is defined and enable_thinking is not none else true -%}",
+            template,
+        )
+        patch_path = ROOT / "patches/glimmer-nothink-parser.patch"
+        self.assertTrue(patch_path.exists())
+        patch = patch_path.read_text(encoding="utf-8")
+        for rel in ("common/parsers/muse-glimmer.cpp", "common/parsers/muse-spark.cpp"):
+            self.assertIn(f"diff --git a/{rel} b/{rel}", patch)
+        self.assertEqual(patch.count("+    static const std::string no_think_gen ="), 2)
+        self.assertEqual(patch.count("+        data.generation_prompt = no_think_gen;"), 2)
+        m = load_json("results/MANIFEST.json")
+        self.assertIn("glimmer-nothink-parser.patch", m["patches"])
+        self.assertIn("glimmer-nothink-parser.patch", {d["file"] for d in m["patch_details"]})
 
     def test_gpqa_summary_counts(self):
         s = load_json("results/glimmer_gpqa_extra80_summary.json")

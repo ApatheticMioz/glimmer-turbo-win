@@ -46,7 +46,8 @@
   "patches": {
     "glimmer-turbo.patch": "8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43",
     "glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
-    "glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35"
+    "glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
+    "glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0"
   },
   "patch_details": [
     {
@@ -63,6 +64,11 @@
       "file": "glimmer-v030-longctx.patch",
       "bytes": 105292,
       "sha256": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35"
+    },
+    {
+      "file": "glimmer-nothink-parser.patch",
+      "bytes": 1536,
+      "sha256": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0"
     }
   ],
   "results": [
@@ -552,5 +558,5 @@
       "sha256": "b78abd8e0bda7aaaebae14612a12adf52580f324f7b3f95fe12d355a5f0449ff"
     }
   ],
-  "notes": "All result JSONs are derived/sanitized evidence; no prompts or private payloads are redistributed. v0.3.0 adds glimmer_v030_512k_1m.json (cuobjdump, parity, RAM/VRAM, 505K, -np 2, true 1M needle, GPQA rows 0..9 spot, UD-Q4_K_XL probe), glimmer_w16_occ2_rejected.json (rejected occupancy-2/W16 + INT8-PV/resident-Q SASS audits), and glimmer_gpqa_extra80_summary.json (N=100 strict summary; raw extra-80 remains in glimmer_gpqa_extra80_release.json). N=100 GPQA provenance mixes pre-W8 first-20 and release-W8 extra-80; see summary caveats. Scripts are under bench/, proofs/ and proxy/; patch hashes, JSON validity, release metadata and focused arithmetic/count checks are verified by tests/test_repo.py."
+  "notes": "All result JSONs are derived/sanitized evidence; no prompts or private payloads are redistributed. v0.3.0 adds glimmer_v030_512k_1m.json (cuobjdump, parity, RAM/VRAM, 505K, -np 2, true 1M needle, GPQA rows 0..9 spot, UD-Q4_K_XL probe), glimmer_w16_occ2_rejected.json (rejected occupancy-2/W16 + INT8-PV/resident-Q SASS audits), and glimmer_gpqa_extra80_summary.json (N=100 strict summary; raw extra-80 remains in glimmer_gpqa_extra80_release.json). N=100 GPQA provenance mixes pre-W8 first-20 and release-W8 extra-80; see summary caveats. Scripts are under bench/, proofs/ and proxy/; all four patch hashes (including the two-file no-think parser fix), JSON validity, release metadata and focused arithmetic/count checks are verified by tests/test_repo.py."
 }

@@ -22,6 +22,8 @@ $W8Patch = Join-Path $Root 'patches\glimmer-w8-attn.patch'
 $W8PatchSha = '01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead'
 $V030Patch = Join-Path $Root 'patches\glimmer-v030-longctx.patch'
 $V030PatchSha = 'c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35'
+$NoThinkPatch = Join-Path $Root 'patches\glimmer-nothink-parser.patch'
+$NoThinkPatchSha = '512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -94,6 +96,9 @@ if ($gotW8 -ne $W8PatchSha) { throw "glimmer-w8-attn.patch SHA-256 mismatch: exp
 if (-not (Test-Path -LiteralPath $V030Patch)) { throw "missing v0.3.0 long-context patch: $V030Patch" }
 $gotV030 = Get-FileSha256 $V030Patch
 if ($gotV030 -ne $V030PatchSha) { throw "glimmer-v030-longctx.patch SHA-256 mismatch: expected $V030PatchSha got $gotV030" }
+if (-not (Test-Path -LiteralPath $NoThinkPatch)) { throw "missing no-think parser patch: $NoThinkPatch" }
+$gotNoThink = Get-FileSha256 $NoThinkPatch
+if ($gotNoThink -ne $NoThinkPatchSha) { throw "glimmer-nothink-parser.patch SHA-256 mismatch: expected $NoThinkPatchSha got $gotNoThink" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -134,6 +139,17 @@ if (-not $v030Marker) {
     Write-Host '[build] applying glimmer-v030-longctx.patch...'
     & git -C $Source apply --whitespace=nowarn $V030Patch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v030-longctx.patch failed to apply' }
+}
+$noThinkMarker = Select-String -LiteralPath (Join-Path $Source 'common\parsers\muse-glimmer.cpp') -Pattern 'no_think_gen' -Quiet
+if (-not $noThinkMarker) {
+    Write-Host '[build] applying glimmer-nothink-parser.patch...'
+    & git -C $Source apply --whitespace=nowarn $NoThinkPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-nothink-parser.patch failed to apply' }
+}
+foreach ($parser in @('common\parsers\muse-glimmer.cpp', 'common\parsers\muse-spark.cpp')) {
+    if (-not (Select-String -LiteralPath (Join-Path $Source $parser) -Pattern 'no_think_gen' -Quiet)) {
+        throw "no-think parser fix missing after patch: $parser"
+    }
 }
 # Verify the patched CUDA files before an incremental build (prevents silently building an experimental tree).
 $expectedCuda = @{

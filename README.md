@@ -8,6 +8,8 @@ Native Windows 11 build of [glimmer-turbo](https://github.com/NevermindNilas/gli
 
 Upstream glimmer-turbo is a patch against a pinned llama.cpp commit. It adds INT4 Q4U kernels, DFlash-2 draft-tree speculation and Muse Glimmer 1.5 support, and its install script targets Linux; the README lists Windows and WSL as untested. This repo builds the same patch natively with MSVC 19.44 and CUDA 13.1 for `sm_86`, packages a prebuilt zip, and writes PowerShell scripts for downloading the model files and starting the server. It also contains a small proxy for clients that send Anthropic-style fields, incremental long-context patches in `patches/`, and the sanitized raw JSON behind the numbers below.
 
+Present state: native `enable_thinking=false` / `no_think` now works directly on `/v1/chat/completions` without the compatibility proxy. `patches/glimmer-nothink-parser.patch` aligns the Muse parser's `generation_prompt` with the template's `<|start|>assistant to=user<|message|>` no-think prefix, and `config/glimmer-compat.jinja` preserves an explicit `enable_thinking=false` instead of resetting it to `true`.
+
 The default tested configuration is 524,288 tokens of context with a q8_0 K/V cache, `-np 1`, CPU-offloaded vision, `SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, and Meta's sampling settings: temperature 1.0, top_p 0.95, top_k 64, min_p 0. v0.3.0 also provides `-Mode 1m` (1,048,576 ctx, global q4_1/q4_1 KV + SWA q8_0/q8_0 KV, `SPEC_TREE_N=16`) and `-Mode 1m-q8k` (global q8_0/q4_1 KV + SWA q8_0/q8_0 KV). Mask-free attention (`GLIMMER_MASK_FREE=1`) is on by default in the binary. For single-plane `Q8_blk` attention (`GLIMMER_Q8_ATTN`), the binary defaults to `auto` (on for `q4_1` K only, 2-plane for `q8_0` K), while `scripts\start.ps1` exports `GLIMMER_Q8_ATTN=1` by default unless overridden (`auto` or `0` restores the 2-plane path on `q8_0` K).
 
 ```
@@ -107,7 +109,7 @@ You need Windows 11 x64, an NVIDIA GPU with 24 GB of VRAM (only the RTX 3090 `sm
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
-`setup.ps1` calls `build.ps1`, which downloads the pinned llama.cpp tarball (`e922afc6eaafefa3aafe1ef5a806643171b46841`), checks the SHA-256 of all three patches and the patched CUDA source files, applies `patches\glimmer-turbo.patch`, `patches\glimmer-w8-attn.patch` and `patches\glimmer-v030-longctx.patch`, and builds `llama-server`. It then runs `download_models.ps1` and installs `proxy\requirements.txt` into `.venv-proxy`. If the download stops, run `download_models.ps1` again.
+`setup.ps1` calls `build.ps1`, which downloads the pinned llama.cpp tarball (`e922afc6eaafefa3aafe1ef5a806643171b46841`), checks the SHA-256 of all four patches and the patched CUDA source files, applies `patches\glimmer-turbo.patch`, `patches\glimmer-w8-attn.patch`, `patches\glimmer-v030-longctx.patch` and `patches\glimmer-nothink-parser.patch`, and builds `llama-server`. It then runs `download_models.ps1` and installs `proxy\requirements.txt` into `.venv-proxy`. If the download stops, run `download_models.ps1` again.
 
 ### Starting the server
 
@@ -164,11 +166,12 @@ I kept five captured request bodies from a local legacy client and replayed them
 - `patches/glimmer-turbo.patch`: upstream patch (SHA-256 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) against llama.cpp `e922afc6`.
 - `patches/glimmer-w8-attn.patch`: the W8 attention change (SHA-256 `01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`).
 - `patches/glimmer-v030-longctx.patch`: incremental v0.3.0 long-context bundle over the W8 state (SHA-256 `c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35`, 105,292 B, 24 files).
+- `patches/glimmer-nothink-parser.patch`: incremental 2-file Muse parser alignment for native `no_think` / `enable_thinking=false` serving (SHA-256 `512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0`, 1,536 B).
 - `scripts/`: `setup.ps1`, `build.ps1`, `download_models.ps1`, `start.ps1` and the parallel downloader.
 - `config/glimmer-compat.jinja`, `proxy/anthropic_compat_proxy.py`: template and compatibility proxy.
 - `bench/`: the probes I used for long context, needle, concurrency, agentic loops, the quality tests and the roofline script. See [bench/README.md](bench/README.md).
 - `proofs/verify_kernel_proofs.py`: CPU-only machine-checked proofs for shift-accumulate `mma_s8`, Q4_1 asymmetric dot identity, quantizer/unpack parity, and sm_86 VRAM/roofline capacity; run `python proofs/verify_kernel_proofs.py`.
-- `results/`: sanitized JSON files and `MANIFEST.json` with every file's size and SHA-256 (97 evidence JSONs plus the manifest, plus the three patch hashes and the v0.3.0 release zip hash/bytes).
+- `results/`: sanitized JSON files and `MANIFEST.json` with every file's size and SHA-256 (97 evidence JSONs plus the manifest, plus the four patch hashes and the v0.3.0 release zip hash/bytes).
 - `RESULTS.md`: full tables, the profile comparison, negative experiments, open gaps and corrections.
 - `tests/`: proxy tests plus checks that every JSON parses, every manifest/patch/release hash matches, the v0.3.0 evidence and GPQA/paired-step arithmetic agree, and the docs stay sanitized. CI runs these Python tests on `windows-latest`; it does not build CUDA or run a GPU test.
 
