@@ -195,16 +195,17 @@ grows, mean reported):
   reverted and DLL restored; default first 23.441 ms, closest alternatives +0.98-1.15% within drift,
   others slower to 26.38 ms); `LLAMA_ARG_UBATCH` 512/1024/1536/2048 (32K prefill 1479.7/1458.3/
   1407.8/1399.6 tok/s, 1K 1441.8/1281.9/1198.7/1060.1; single ordered run, default best both);
-  U4_BITS=16 ~3% slower. Untested knobs remain: SPEC_TREE_FIT/SFX/MODEL, spec draft p/min,
-  SMALLOPS_TOPK, fusion bit subsets, LLAMA_Q4U=0, U4_FUSION=0. Closing ~6.4% needs new small-grid
-  Q4U scheduling/fusions, not tested configuration.
+  U4_BITS=16 ~3% slower. Remaining untested knobs: SPEC_TREE_MODEL, SMALLOPS_TOPK, fusion bit
+  subsets, LLAMA_Q4U=0, U4_FUSION=0 (SPEC_TREE_FIT/SFX tested below). Closing ~6.4% needs new
+  small-grid Q4U scheduling/fusions, not tested configuration.
 - Shape-specific Q4U schedule attempt (`results/u4_sched_attempt.json`): `nt=1,nw=3,nv=2` for
-  non-swiglu `nu=16`/`nu=78` was **-6.7%** on the isolated wo+ffn kernel group in same-process
-  alternating nsys A/B (6.22 vs 6.67 ms/step, ffn 91.5→87.0 us, wo 24.3→23.2 us) but **+0.72% slower
-  sustained end-to-end** across 8 alternating server runs (24105.6→24278.8 us/step, TPS 165.43→162.56;
-  2048-token probe +0.75% with lower SM/MEM clocks) → rejected, source/DLL restored byte-exact.
-  Acceptance knobs with fixed seed: default 1739/8362=20.8%; `SPEC_TREE_FIT=0` 18.6%; `SPEC_TREE_SFX=0`
-  19.5%, no TPS gain; `p_min`/`n_min` unused by the tree builder path. Defaults kept.
+  non-swiglu `nu=16`/`nu=78` was **0.18-0.24 ms (2.6-3.7%)** faster on the isolated wo+ffn kernel
+  group in archived nsys sweeps but **+0.72% slower sustained end-to-end** across 8 alternating server
+  runs (24105.6→24278.8 us/step, TPS 165.43→162.56; 2048-token probe +0.75%, n=2 clock sampling,
+  causality unproven) → rejected, source/DLL restored byte-exact. Acceptance knobs with fixed seed:
+  default 1739/8362=20.8%; `SPEC_TREE_FIT=0` 18.6%; `SPEC_TREE_SFX=0` 19.5%; TPS means 173.6 vs
+  159.5/163.9 (n=6 noisy, directional only); `p_min`/`n_min` unused by the tree builder path.
+  Defaults kept.
 
 ## Raw evidence
 

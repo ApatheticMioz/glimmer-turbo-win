@@ -1,18 +1,55 @@
 {
   "attempt": "Shape-specific non-swiglu Q4U schedule for RTX 3090: ncol<=16 non-swiglu matrices with nu=16 (wo K=4096) or nu=78 (ffn_down K=19968) switched from nt=2,nw=3,nv=1 to nt=1,nw=3,nv=2 (both 16-row tiles in parallel warps, same per-tile unit split/summation order).",
   "micro_nsys_alternating_same_process": {
-    "method": "Temporary env dispatch alternated old/new config on successive calls within one server process under nsys --cuda-graph-trace=node; prevents thermal/clock drift between variants.",
-    "combined_wo_ffn_per_step_old_ms": 6.67,
-    "combined_wo_ffn_new_ms": 6.22,
-    "saving_ms": 0.45,
-    "pct": 6.7,
-    "ffn_down_per_kernel_us_old": 91.5,
-    "ffn_down_per_kernel_us_new": 87.0,
-    "wo_per_kernel_us_old": 24.3,
-    "wo_per_kernel_us_new": 23.2,
-    "swiglu_ref_us_old": 163.3,
-    "swiglu_ref_us_new": 164.4,
-    "note": "Alternating pair13 run: default-template half 3.479ms (incl fc 0.154) -> wo/ffn full 6.65ms; cfg13 half 3.110ms -> full 6.22ms."
+    "method": "Archived nsys --cuda-graph-trace=node captures with temporary env dispatch (glimmer_u4_shape_sweep.json cfg0/cfg13, glimmer_u4_shape_ab2.json cfg0/cfg13, glimmer_u4_ffn_tune.json). The alternating in-process run (pair13) raw sqlite was deleted after extraction and is not used for the headline claim.",
+    "archived_results": [
+      {
+        "file": "glimmer_u4_shape_sweep.json",
+        "baseline_cfg0_grid208_ms": 6.6511,
+        "baseline_includes_fc_ms": 0.1491,
+        "new_cfg13_grid208by6_ms": 6.2595,
+        "fc_unchanged_ms": 0.1491,
+        "saving_ms": 0.2425,
+        "saving_pct": 3.65
+      },
+      {
+        "file": "glimmer_u4_shape_ab2.json",
+        "baseline_cfg0_grid208_ms": 6.6947,
+        "baseline_includes_fc_ms": 0.1543,
+        "new_cfg13_grid208by6_ms": 6.3639,
+        "fc_unchanged_ms": 0.1543,
+        "saving_ms": 0.1765,
+        "saving_pct": 2.64
+      },
+      {
+        "file": "glimmer_u4_shape_split.json",
+        "note": "component runs confirm ffn_down ~91-94us old and wo ~23-28us old; not used to derive headline."
+      }
+    ],
+    "saving_range_ms": "0.18-0.24 ms/step (2.6-3.7%) on the combined wo+ffn kernel group",
+    "config_map": {
+      "0": "default nt2/nw3/nv1/clamp0",
+      "1": "nt1/nw3/nv1/c0",
+      "2": "nt1/nw4/nv1/c1",
+      "3": "nt2/nw4/nv1/c1",
+      "4": "nt1/nw2/nv1/c0",
+      "5": "nt1/nw6/nv1/c1",
+      "6": "nt1/nw8/nv1/c1",
+      "7": "nt2/nw3/nv1/c1",
+      "8": "nt2/nw2/nv1/c0",
+      "9": "nt4/nw3/nv1/c0",
+      "10": "nt4/nw4/nv1/c1",
+      "11": "nt1/nw5/nv1/c1",
+      "12": "nt2/nw6/nv1/c1",
+      "13": "nt1/nw3/nv2/c0",
+      "14": "nt1/nw2/nv2/c0",
+      "15": "nt2/nw3/nv2/c1",
+      "16": "nt1/nw3/nv1/c1",
+      "17": "nt1/nw3/nv2/c1",
+      "18": "nt1/nw4/nv1/c0",
+      "19": "nt1/nw4/nv2/c1"
+    },
+    "verdict": "Isolated kernel group is modestly faster (~0.18-0.24 ms, 2.6-3.7%) but sustained end-to-end regresses +0.72%; rejected."
   },
   "end_to_end_sustained_lprof_ab": {
     "method": "8 server restarts on restored original vs scheduled DLL in order old,new,old,new,new,old,new,old; 6 production-sampling 384-token requests each; LPROF=1.",
@@ -46,7 +83,8 @@
     },
     "delta_step_mean_us": 173.2,
     "delta_pct": 0.72,
-    "verdict": "REGRESSION end-to-end under sustained serving; rejected."
+    "verdict": "REGRESSION end-to-end under sustained serving; rejected.",
+    "phase_note": "Mode-1 LPROF phase names: 'draft_phase' = srv.1a_draft(incl wait); 'target_phase' = srv.3_inject (us_mean), which on mode-1 includes waiting for target GPU work (srv.2a_tgt_process is only ~300us host submit)."
   },
   "power_clock_probe": {
     "method": "1 request x 2048 tokens, nvidia-smi sampled every 350ms (>80W samples), order old,new,new,old.",
@@ -96,7 +134,7 @@
         "rc": 0
       }
     ],
-    "verdict": "New schedule slower (+0.75% step) with slightly lower mean SM/MEM clocks despite similar average power; isolated-kernel gain does not translate to sustained serving."
+    "verdict": "n=2 per variant, raw nvidia-smi samples not archived. New schedule step time +0.75%; mean power 173.15 vs168.80 W (-2.5%), SM clock 1277.85 vs1228.1 MHz (-3.9%), MEM clock 9083 vs8844.5 MHz (-2.6%). Clock/power difference is confounded/order-limited; causality not established. End-to-end LPROF A/B remains authoritative."
   },
   "acceptance_tree_knobs": {
     "method": "Restored production DLL, fixed seed=2026, 6 requests x 384 tokens (explain/code/prose x2), LPROF=0.",
@@ -112,7 +150,18 @@
         187.22,
         159.55
       ],
-      "repeat_identical": true
+      "repeat_identical": false,
+      "acceptance_counts_identical_across_repeats": true,
+      "tps_default2": [
+        149.29,
+        178.67,
+        169.54,
+        187.71,
+        184.41,
+        156.63
+      ],
+      "tps_mean": 173.56,
+      "tps_mean_repeat2": 171.04
     },
     "SPEC_TREE_FIT_0": {
       "accepted": 1688,
@@ -126,7 +175,9 @@
         158.02,
         146.11
       ],
-      "verdict": "lower acceptance; no consistent tps gain"
+      "verdict": "lower acceptance; no consistent tps gain",
+      "tps_mean": 159.49,
+      "tps_mean_delta_vs_default": "-8.1% (directional, n=6, noisy)"
     },
     "SPEC_TREE_SFX_0": {
       "accepted": 1711,
@@ -140,9 +191,12 @@
         176.39,
         154.12
       ],
-      "verdict": "lower acceptance; no gain"
+      "verdict": "lower acceptance; no gain",
+      "tps_mean": 163.92,
+      "tps_mean_delta_vs_default": "-5.5% (directional, n=6, noisy)"
     },
-    "p_min_n_min": "Unused by the tree builder path (source: DFlash2 result_tree calls draft_tree(), which ignores params.p_min/n_min); no sweep needed."
+    "p_min_n_min": "Unused by the tree builder path (source: DFlash2 result_tree calls draft_tree(), which ignores params.p_min/n_min); no sweep needed.",
+    "conclusion": "Acceptance counts are deterministic with fixed seed and clearly lower for FIT/SFX off (20.80% -> 18.59%/19.47%). TPS means are lower but n=6 is noisy; claim 'no TPS gain', not statistical significance."
   },
   "reverted": "u4.cu restored from upstream patch (sha256 81f694ab85c0c4f7a216fc2970772b508b18c96e1ec2d5c35cdbf76db88bebbf); ggml-cuda.dll restored from release zip (sha256 4e06354c737522437febf014ba3ec561e86ad549762fa7074b4bdead12ae361a); 9/9 build/bin files match release zip."
 }
