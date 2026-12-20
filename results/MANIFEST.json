@@ -1,12 +1,70 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.2.2",
+  "release": "v0.3.0",
   "binaries_release_asset": "glimmer-turbo-win-cu131-sm86.zip",
-  "binary_asset_sha256": "7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b",
+  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.3.0.zip",
+  "binary_asset_bytes": 64003341,
+  "binary_asset_sha256": "323278da9c768155783f860e291adf67c2f20ed29aadc9f320698260f13f1a47",
+  "binaries": {
+    "ggml-base.dll": {
+      "bytes": 745984,
+      "sha256": "48bb57b875d332ba8df5709c9014752e67642982bbf61bd88d0570f0d5f0331f"
+    },
+    "ggml-cpu.dll": {
+      "bytes": 1265152,
+      "sha256": "f98a52290bbb77277e377b4c122d7406e183fd7e2996350f47a48fead845761e"
+    },
+    "ggml-cuda.dll": {
+      "bytes": 70793216,
+      "sha256": "f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71"
+    },
+    "ggml.dll": {
+      "bytes": 61440,
+      "sha256": "d18b992ac9aeac82d3349b97131465a747e852e076b4b09a44df33340e663117"
+    },
+    "llama-common.dll": {
+      "bytes": 9850368,
+      "sha256": "a1ddc527a614909e6c69874bca1dc458770ebd274a4d70434d97728a776ed6a3"
+    },
+    "llama-server-impl.dll": {
+      "bytes": 7791104,
+      "sha256": "59614127289b968b118be65d987fea0ad02ee47164f96bf7e03bbf5870eba9d7"
+    },
+    "llama-server.exe": {
+      "bytes": 11264,
+      "sha256": "e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a"
+    },
+    "llama.dll": {
+      "bytes": 3875328,
+      "sha256": "4861d6b5ff2fa18d7ef6ca0ab92ac977ccf00e1d7326516ce25c4ec3d514f8fe"
+    },
+    "mtmd.dll": {
+      "bytes": 4306432,
+      "sha256": "529408f69335d12a83fc1547d7f3cca8aeab5df357d1945867d6673891a33311"
+    }
+  },
   "patches": {
     "glimmer-turbo.patch": "8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43",
-    "glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead"
+    "glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
+    "glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35"
   },
+  "patch_details": [
+    {
+      "file": "glimmer-turbo.patch",
+      "bytes": 519440,
+      "sha256": "8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43"
+    },
+    {
+      "file": "glimmer-w8-attn.patch",
+      "bytes": 2648,
+      "sha256": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead"
+    },
+    {
+      "file": "glimmer-v030-longctx.patch",
+      "bytes": 105292,
+      "sha256": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35"
+    }
+  ],
   "results": [
     {
       "file": "agentic_agent_draft_sweep.json",
@@ -149,6 +207,11 @@
       "sha256": "9fd918e1a6d6b25baa4dfe6555a10f752b29e49b0c9f44268937494ec9a4b318"
     },
     {
+      "file": "glimmer_gpqa_extra80_summary.json",
+      "bytes": 18991,
+      "sha256": "203030954ef108850864f46d68a4c0d9b7039ca678422b44aaa5ec4e64fa92ca"
+    },
+    {
       "file": "glimmer_gpqa_resolve12_65k.json",
       "bytes": 26378,
       "sha256": "da8f1dc62eaa335f51ae0e130e948b563a70fe937e4b7bc4880ea4c3cb5348c3"
@@ -182,6 +245,16 @@
       "file": "glimmer_u4_shape_sweep.json",
       "bytes": 113296,
       "sha256": "3072798977ef0cdda35086cfc6bcf648374b6cf9116f539be88f49bfdc07d707"
+    },
+    {
+      "file": "glimmer_v030_512k_1m.json",
+      "bytes": 51818,
+      "sha256": "78fb151cee3a46fcde5f2af22611621c157a03bf8a4cd0a70714c7c52e629fa1"
+    },
+    {
+      "file": "glimmer_w16_occ2_rejected.json",
+      "bytes": 17268,
+      "sha256": "9e48445564a1b1bce63356739a94f97cdc13a0c9631f68a6d9e5287dca399556"
     },
     {
       "file": "knob_sweep.json",
@@ -479,5 +552,5 @@
       "sha256": "b78abd8e0bda7aaaebae14612a12adf52580f324f7b3f95fe12d355a5f0449ff"
     }
   ],
-  "notes": "All result JSONs are derived/sanitized evidence. Raw Nsight sqlite/rep artifacts were deleted to avoid embedded process environment tokens. Parity full-message payloads are retained in w8_parity_full.json and w8_512k_parity.json. N=100 GPQA evidence is quality_gpqa20_*.json (first 20) plus glimmer_gpqa_extra80_release.json (extra 80); glimmer_gpqa_resolve12_65k.json is a partial larger-budget probe (5 of 12 still-length cases, stopped early). Scripts are under bench/ and proxy/; patch hashes and JSON validity are checked by tests/test_repo.py."
+  "notes": "All result JSONs are derived/sanitized evidence; no prompts or private payloads are redistributed. v0.3.0 adds glimmer_v030_512k_1m.json (cuobjdump, parity, RAM/VRAM, 505K, -np 2, true 1M needle, GPQA rows 0..9 spot, UD-Q4_K_XL probe), glimmer_w16_occ2_rejected.json (rejected occupancy-2/W16 + INT8-PV/resident-Q SASS audits), and glimmer_gpqa_extra80_summary.json (N=100 strict summary; raw extra-80 remains in glimmer_gpqa_extra80_release.json). N=100 GPQA provenance mixes pre-W8 first-20 and release-W8 extra-80; see summary caveats. Scripts are under bench/, proofs/ and proxy/; patch hashes, JSON validity, release metadata and focused arithmetic/count checks are verified by tests/test_repo.py."
 }

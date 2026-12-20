@@ -1,0 +1,760 @@
+{
+  "title": "Muse Glimmer 1.5 30B GPQA-Diamond N=100 strict summary and extra-80 release evidence",
+  "date": "2026-12-20",
+  "protocol": {
+    "dataset": "fingertap/GPQA-Diamond",
+    "template_reasoning_effort_default": "xhigh (prompt: \"Reasoning strength: 512.\"); QA harness passes no override",
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 64,
+      "min_p": 0.0
+    },
+    "base_max_tokens": 8192,
+    "retry_policy": "every finish=length retried once at max_tokens=16384; still-length counted wrong",
+    "grading": "strict visible-content grader: only an explicit \"Answer: X\" in visible content counts; explicit wrong answers count wrong",
+    "storage_note": "stored JSON keeps only reasoning[:1000] and content[:4000]; prompt/reasoning bodies are not redistributed in this summary"
+  },
+  "combined_n100": {
+    "questions": 100,
+    "strict_resolved": 83,
+    "strict_accuracy": 0.83,
+    "strict_wilson_95_ci_percent": [
+      74.45,
+      89.11
+    ],
+    "finished_finish_stop": 88,
+    "completed_resolved": 83,
+    "completed_accuracy": 0.9431818181818182,
+    "completed_wilson_95_ci_percent": [
+      87.38,
+      97.55
+    ],
+    "still_length_at_16384": 12,
+    "still_length_indices": [
+      10,
+      18,
+      28,
+      30,
+      41,
+      46,
+      69,
+      71,
+      76,
+      87,
+      88,
+      97
+    ],
+    "wrong_finished": 5,
+    "wrong_finished_indices": [
+      31,
+      42,
+      43,
+      70,
+      72
+    ],
+    "wrong_finished_all_parsed_explicitly": true,
+    "arguable_golds_retained_strict": [
+      70,
+      72
+    ],
+    "base_strict": {
+      "resolved": 67,
+      "total": 100,
+      "accuracy": 0.67,
+      "wilson_95_ci_percent": [
+        57.31,
+        75.44
+      ]
+    },
+    "base_truncations_at_8192": 30,
+    "base_wrong_finished": 3,
+    "retry_16384": {
+      "attempted": 30,
+      "finished": 18,
+      "right": 16,
+      "wrong": 2,
+      "still_length": 12
+    }
+  },
+  "subsets": {
+    "first_20_pre_w8": {
+      "rows": "0..19",
+      "strict_resolved": 18,
+      "strict_total": 20,
+      "strict_accuracy": 0.9,
+      "strict_wilson_95_ci_percent": [
+        69.9,
+        97.21
+      ],
+      "completed_resolved": 18,
+      "completed_total": 18,
+      "base_strict": "15/20",
+      "base_truncations": 5,
+      "retry_passed_indices": [
+        4,
+        9,
+        12
+      ],
+      "still_length_indices": [
+        10,
+        18
+      ],
+      "provenance": "pre-W8 DLL, custom 262.5 W Afterburner profile; JSON has no dll_sha256/profile field",
+      "public_files": [
+        "quality_gpqa20_base.json",
+        "quality_gpqa20_retries16k.json",
+        "quality_gpqa20_resolved.json"
+      ]
+    },
+    "extra_80_release_w8": {
+      "rows": "20..99",
+      "strict_resolved": 65,
+      "strict_total": 80,
+      "strict_accuracy": 0.8125,
+      "strict_wilson_95_ci_percent": [
+        71.34,
+        88.29
+      ],
+      "completed_resolved": 65,
+      "completed_total": 70,
+      "completed_accuracy": 0.9285714285714286,
+      "completed_wilson_95_ci_percent": [
+        84.34,
+        96.91
+      ],
+      "base_strict": {
+        "resolved": 52,
+        "total": 80
+      },
+      "base_wrong_finished": 3,
+      "base_truncations": 25,
+      "retry_16384": {
+        "attempted": 25,
+        "finished": 15,
+        "right": 13,
+        "wrong": 2,
+        "still_length": 10
+      },
+      "still_length_indices": [
+        28,
+        30,
+        41,
+        46,
+        69,
+        71,
+        76,
+        87,
+        88,
+        97
+      ],
+      "wrong_finished_indices": [
+        31,
+        42,
+        43,
+        70,
+        72
+      ],
+      "provenance": {
+        "dll_sha256": "ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977",
+        "gpu_profile": "stock 350 W default Afterburner",
+        "server_alias_in_capture": "qwen4-35b-a3b (leftover local launcher alias; model served was Muse Glimmer 1.5 30B)"
+      },
+      "public_file": "glimmer_gpqa_extra80_release.json",
+      "case_outcomes": [
+        {
+          "dataset_index": 20,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4602
+        },
+        {
+          "dataset_index": 21,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3563
+        },
+        {
+          "dataset_index": 22,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3761
+        },
+        {
+          "dataset_index": 23,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2388
+        },
+        {
+          "dataset_index": 24,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3954
+        },
+        {
+          "dataset_index": 25,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 7334
+        },
+        {
+          "dataset_index": 26,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 27,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1685
+        },
+        {
+          "dataset_index": 28,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 29,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2682
+        },
+        {
+          "dataset_index": 30,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 31,
+          "ok": false,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 32,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2672
+        },
+        {
+          "dataset_index": 33,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1219
+        },
+        {
+          "dataset_index": 34,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4492
+        },
+        {
+          "dataset_index": 35,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2473
+        },
+        {
+          "dataset_index": 36,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2296
+        },
+        {
+          "dataset_index": 37,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3599
+        },
+        {
+          "dataset_index": 38,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 39,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2560
+        },
+        {
+          "dataset_index": 40,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 41,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 42,
+          "ok": false,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 43,
+          "ok": false,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3023
+        },
+        {
+          "dataset_index": 44,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2427
+        },
+        {
+          "dataset_index": 45,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1781
+        },
+        {
+          "dataset_index": 46,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 47,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4283
+        },
+        {
+          "dataset_index": 48,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1477
+        },
+        {
+          "dataset_index": 49,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2518
+        },
+        {
+          "dataset_index": 50,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 5253
+        },
+        {
+          "dataset_index": 51,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2532
+        },
+        {
+          "dataset_index": 52,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3185
+        },
+        {
+          "dataset_index": 53,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 5722
+        },
+        {
+          "dataset_index": 54,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1823
+        },
+        {
+          "dataset_index": 55,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 56,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1262
+        },
+        {
+          "dataset_index": 57,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1381
+        },
+        {
+          "dataset_index": 58,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4444
+        },
+        {
+          "dataset_index": 59,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 60,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 61,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 919
+        },
+        {
+          "dataset_index": 62,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3987
+        },
+        {
+          "dataset_index": 63,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 64,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 7206
+        },
+        {
+          "dataset_index": 65,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 5965
+        },
+        {
+          "dataset_index": 66,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1689
+        },
+        {
+          "dataset_index": 67,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2110
+        },
+        {
+          "dataset_index": 68,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1757
+        },
+        {
+          "dataset_index": 69,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 70,
+          "ok": false,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1956
+        },
+        {
+          "dataset_index": 71,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 72,
+          "ok": false,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 6856
+        },
+        {
+          "dataset_index": 73,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1005
+        },
+        {
+          "dataset_index": 74,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3656
+        },
+        {
+          "dataset_index": 75,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3344
+        },
+        {
+          "dataset_index": 76,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 77,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 78,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 79,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4382
+        },
+        {
+          "dataset_index": 80,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3208
+        },
+        {
+          "dataset_index": 81,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 6465
+        },
+        {
+          "dataset_index": 82,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 83,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 5362
+        },
+        {
+          "dataset_index": 84,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 5183
+        },
+        {
+          "dataset_index": 85,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 86,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 8174
+        },
+        {
+          "dataset_index": 87,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 88,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 89,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 90,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 3625
+        },
+        {
+          "dataset_index": 91,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4113
+        },
+        {
+          "dataset_index": 92,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 1250
+        },
+        {
+          "dataset_index": 93,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4322
+        },
+        {
+          "dataset_index": 94,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 7126
+        },
+        {
+          "dataset_index": 95,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 2303
+        },
+        {
+          "dataset_index": 96,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 97,
+          "ok": false,
+          "finish": "length",
+          "retry_used": true,
+          "completion_tokens": 8192
+        },
+        {
+          "dataset_index": 98,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 4450
+        },
+        {
+          "dataset_index": 99,
+          "ok": true,
+          "finish": "stop",
+          "retry_used": false,
+          "completion_tokens": 6831
+        }
+      ]
+    }
+  },
+  "partial_65k_retry_probe": {
+    "indices_run": [
+      28,
+      30,
+      41,
+      10,
+      18
+    ],
+    "prompt": "first five of the twelve still-length cases, max_tokens 65536; stopped early to free GPU; remaining 7 not run",
+    "outcomes": {
+      "right_indices": [
+        30,
+        41
+      ],
+      "wrong_after_stop_indices": [
+        10,
+        18
+      ],
+      "still_length_at_65536_indices": [
+        28
+      ]
+    },
+    "public_file": "glimmer_gpqa_resolve12_65k.json",
+    "do_not_call_solved": true
+  },
+  "caveats": [
+    "N=100 is not one homogeneous run: first 20 used the pre-W8 DLL under the 262.5 W custom profile; extra 80 used release W8 DLL ecd92e74...1977 under stock 350 W. W8 dispatch requires n_batches >= 120 and does not fire on short GPQA prompts, but a single-binary N=100 rerun is still pending.",
+    "There is no official Meta GPQA-Diamond score for Muse Glimmer 1.5; GPQA is not in Meta's evaluation list. The 90.91% figure seen elsewhere belongs to other models, not Muse Glimmer 1.5.",
+    "12 still-length cases at 16384 count wrong in the strict 83/100; the 83/88 = 94.32% completed denominator is reported separately and is not the strict headline.",
+    "GSM8K 39/40 (N=40) and HumanEval 40/40 (N=40) are small low-effort suites, not full-dataset scores.",
+    "The 65K retry probe covered only 5 of 12 still-length cases."
+  ]
+}

@@ -1,0 +1,561 @@
+{
+  "title": "Rejected experiments: occupancy-2/W16 smallops attention and INT8-PV / resident-Q SASS audits",
+  "date": "2026-12-20",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3090 24GB sm_86",
+    "os": "Windows 11 native",
+    "power_cap_w": 262.5,
+    "driver_note": "GPU clocks/power/VRAM sampled via nvidia-smi during each run"
+  },
+  "headline_verdict": "No occupancy-2 or W16 variant won decisively with bit-exact parity; the baseline was restored byte-exact. Single-plane per-block-32 INT8 Q (Q8_blk) is safe with Q4_1 K and was adopted in v0.3.0. INT8 PV and resident-Q were killed by numerical/SASS evidence and not shipped.",
+  "occupancy2_w16_experiment": {
+    "verdict": "Baseline restored byte-exact. w8_occ2_parity/w16_parity are parity-safe but equal or slower; w16_82sm/w8_occ2 are not bit-exact and lose on full-matrix checks. 120K/256K/505K single-run prefill deltas under ~8% are noise-level (same-kernel controls differed 805.0 vs 880.9 tok/s, and 560.4 vs 608.6 tok/s).",
+    "variants": [
+      "w8_orig",
+      "w8_occ2_parity",
+      "w8_occ2",
+      "w16_parity",
+      "w16_82sm"
+    ],
+    "cuobjdump_resource_usage_sm86": {
+      "smallops_attn<4>": {
+        "REG": 255,
+        "STACK": 0,
+        "SHARED": 46080,
+        "LOCAL": 0
+      },
+      "smallops_attn<8>": {
+        "REG": 255,
+        "STACK": 8,
+        "SHARED": 46080,
+        "LOCAL": 0
+      },
+      "smallops_attn_occ2<8,false>": {
+        "REG": 128,
+        "STACK": 16,
+        "SHARED": 46592,
+        "LOCAL": 0
+      },
+      "smallops_attn_occ2<8,true>": {
+        "REG": 128,
+        "STACK": 16,
+        "SHARED": 46592,
+        "LOCAL": 0
+      },
+      "smallops_attn_occ2<16,false>": {
+        "REG": 128,
+        "STACK": 16,
+        "SHARED": 47104,
+        "LOCAL": 0
+      },
+      "smallops_attn_occ2<16,true>": {
+        "REG": 128,
+        "STACK": 16,
+        "SHARED": 47104,
+        "LOCAL": 0
+      }
+    },
+    "sass_static_counts": {
+      "smallops_attn<8>": {
+        "total_inst": 1658,
+        "LDL": 1,
+        "STL": 1,
+        "LDS": 102,
+        "LDG": 39,
+        "STS": 12,
+        "STG": 34,
+        "IMMA": 64,
+        "HMMA": 64,
+        "LDSM": 48,
+        "CPASYNC": 12
+      },
+      "smallops_attn_occ2<8,false>": {
+        "total_inst": 1261,
+        "LDL": 5,
+        "STL": 4,
+        "LDS": 58,
+        "LDG": 25,
+        "STS": 5,
+        "STG": 34,
+        "IMMA": 16,
+        "HMMA": 64,
+        "LDSM": 40,
+        "CPASYNC": 12
+      },
+      "smallops_attn_occ2<16,false>": {
+        "total_inst": 1271,
+        "LDL": 4,
+        "STL": 3,
+        "LDS": 58,
+        "LDG": 21,
+        "STS": 5,
+        "STG": 34,
+        "IMMA": 16,
+        "HMMA": 64,
+        "LDSM": 40,
+        "CPASYNC": 8
+      }
+    },
+    "parity_full_message_sha256": {
+      "short_648": {
+        "w8_orig": "022d303aedd5f747ab9859ee11993d341a0014e94540f515c6ca73292f0f2acb",
+        "w8_occ2_parity": "match",
+        "w16_parity": "match"
+      },
+      "32k_31410": {
+        "w8_orig": "6701ce72...a338",
+        "w8_occ2_parity": "match",
+        "w16_parity": "match",
+        "w16_82sm": "DIFF at char 102",
+        "w8_occ2": "DIFF at char 102"
+      },
+      "120k_119388": {
+        "w8_orig": "24e7cab4...de40",
+        "w8_occ2_parity": "match",
+        "w16_parity": "match",
+        "w16_82sm": "match (single trajectory)",
+        "w8_occ2": "match (single trajectory)"
+      },
+      "256k_260468": {
+        "w8_orig": "1358c91d...cde6",
+        "w16_parity": "match",
+        "w16_82sm": "DIFF b74fccb8...",
+        "w8_occ2": "DIFF be1a1c4e..."
+      },
+      "505k_505540": {
+        "w8_orig": "75e002f8d60a5c5c225e8b07550ebed87269367fcd13b584d0547bd53cde9a05",
+        "w16_parity": "same message SHA",
+        "w16_82sm": "same message SHA (coincidence; fails 32K/256K)",
+        "w8_occ2": "same message SHA (coincidence; fails 32K/256K)"
+      },
+      "parity_note": "w16_82sm/w8_occ2 change decode chunk counts (41 vs 20 chunks at 256K), altering FP32 combine association and sampled trajectories; 505K same-message SHA is not proof of bit-exactness."
+    },
+    "benchmarks": {
+      "120k_prompt_119388_max256_two_cycles": {
+        "w8_orig": {
+          "prefill_tok_s": [
+            1074.8,
+            1171.4
+          ],
+          "step_ms": [
+            38.0,
+            32.13
+          ],
+          "decode_tok_s": [
+            279.6,
+            330.7
+          ]
+        },
+        "w8_occ2": {
+          "prefill_tok_s": [
+            1005.6,
+            1124.2
+          ],
+          "step_ms": [
+            36.48,
+            33.02
+          ],
+          "decode_tok_s": [
+            291.3,
+            321.7
+          ]
+        },
+        "w8_occ2_parity": {
+          "prefill_tok_s": [
+            1004.8
+          ],
+          "step_ms": [
+            37.78
+          ],
+          "decode_tok_s": [
+            281.2
+          ]
+        },
+        "w16_parity": {
+          "prefill_tok_s": [
+            1056.9,
+            1167.1
+          ],
+          "step_ms": [
+            39.94,
+            35.24
+          ],
+          "decode_tok_s": [
+            266.1,
+            301.5
+          ]
+        },
+        "w16_82sm": {
+          "prefill_tok_s": [
+            1053.4,
+            1177.4
+          ],
+          "step_ms": [
+            35.94,
+            31.83
+          ],
+          "decode_tok_s": [
+            295.6,
+            333.8
+          ]
+        }
+      },
+      "256k_prompt_260468_max256": {
+        "w8_orig_c1": {
+          "prefill_tok_s": 829.9,
+          "prompt_s": 313.9,
+          "draft_acc_gen": "189/982",
+          "steps": 67,
+          "step_ms": 39.49,
+          "decode_tok_s": 96.37,
+          "sha_prefix": "1358c91d"
+        },
+        "w8_occ2_c1": {
+          "prefill_tok_s": 744.1,
+          "prompt_s": 350.0,
+          "draft_acc_gen": "185/1050",
+          "steps": 71,
+          "step_ms": 46.71,
+          "decode_tok_s": 76.89,
+          "sha_prefix": "be1a1c4e"
+        },
+        "w16_parity_c1": {
+          "prefill_tok_s": 805.0,
+          "prompt_s": 323.6,
+          "draft_acc_gen": "189/982",
+          "steps": 67,
+          "step_ms": 48.88,
+          "decode_tok_s": 77.86,
+          "sha_prefix": "1358c91d"
+        },
+        "w16_parity_repeat": {
+          "prefill_tok_s": 878.2,
+          "prompt_s": 296.6,
+          "draft_acc_gen": "189/982",
+          "steps": 67,
+          "step_ms": 47.02,
+          "decode_tok_s": 80.94,
+          "sha_prefix": "1358c91d"
+        },
+        "w16_82sm_c1": {
+          "prefill_tok_s": 880.9,
+          "prompt_s": 295.7,
+          "draft_acc_gen": "233/330",
+          "steps": 23,
+          "step_ms": 41.08,
+          "decode_tok_s": 269.87,
+          "sha_prefix": "b74fccb8"
+        },
+        "w16_82sm_repeat": {
+          "prefill_tok_s": 882.5,
+          "prompt_s": 295.1,
+          "draft_acc_gen": "233/330",
+          "steps": 23,
+          "step_ms": 40.44,
+          "decode_tok_s": 274.15,
+          "sha_prefix": "b74fccb8"
+        }
+      },
+      "505k_prompt_505540_max256": {
+        "w16_82sm": {
+          "prefill_tok_s": 608.6,
+          "prompt_ms": 830641,
+          "draft_acc_gen": "232/345",
+          "steps": 24,
+          "step_ms": 60.26,
+          "decode_tok_s": 176.31,
+          "vram_used_max_mib": 21244,
+          "vram_free_min_mib": 3079
+        },
+        "w8_occ2": {
+          "prefill_tok_s": 500.6,
+          "prompt_ms": 1010018,
+          "draft_acc_gen": "233/330",
+          "steps": 23,
+          "step_ms": 60.92,
+          "decode_tok_s": 181.99,
+          "vram_used_max_mib": 21279,
+          "vram_free_min_mib": 3044
+        },
+        "w16_parity": {
+          "prefill_tok_s": 560.4,
+          "prompt_ms": 902282,
+          "draft_acc_gen": "230/367",
+          "steps": 26,
+          "step_ms": 77.81,
+          "decode_tok_s": 126.04,
+          "vram_used_max_mib": 21291,
+          "vram_free_min_mib": 3032
+        },
+        "w8_orig": {
+          "prefill_tok_s": 569.3,
+          "prompt_ms": 888143,
+          "draft_acc_gen": "230/367",
+          "steps": 26,
+          "step_ms": 58.08,
+          "decode_tok_s": 168.87,
+          "vram_used_max_mib": 21280,
+          "vram_free_min_mib": 3043
+        },
+        "all_same_message_sha256": "75e002f8d60a5c5c225e8b07550ebed87269367fcd13b584d0547bd53cde9a05",
+        "note": "w8_occ2 is consistently the worst prefill; w16_parity worst decode; w16_82sm fast prefill sample not defensible because identical-prefill-kernel control (w16_parity) was 8% slower."
+      }
+    },
+    "nsys_32k_substitute": {
+      "w8_orig": {
+        "kernel": "smallops_attn<8>",
+        "grid": [
+          1,
+          64,
+          2
+        ],
+        "block": 256,
+        "reg": 255,
+        "smem": 46080,
+        "launches": 555,
+        "total_ms": 1613.48,
+        "avg_us": 2907.17,
+        "smallops_attn4_launches": 2343,
+        "smallops_attn4_ms": 1021.62,
+        "combine_launches": 2843,
+        "combine_ms": 89.82
+      },
+      "w16_82sm": {
+        "kernel": "smallops_attn_occ2<16,false>",
+        "grid": [
+          1,
+          32,
+          2
+        ],
+        "block": 512,
+        "reg": 128,
+        "smem": 47104,
+        "launches": 555,
+        "total_ms": 1648.32,
+        "avg_us": 2969.94,
+        "delta_vs_w8orig_percent": 2.16,
+        "smallops_attn4_launches": 2395,
+        "smallops_attn4_ms": 1033.67,
+        "combine_launches": 2843,
+        "combine_ms": 88.42
+      },
+      "total_traced_ms": {
+        "w8_orig": 18597.0,
+        "w16_82sm": 18729.4,
+        "delta_percent": 0.71
+      }
+    },
+    "ncu_attempt": {
+      "attempted": true,
+      "error": "ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0",
+      "outcome": "No ncu counters collected; substitute nsys trace + cuobjdump used. No elevation/driver/registry changes attempted."
+    },
+    "restored_state": {
+      "ggml_cuda_dll_sha256": "ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977",
+      "smallops_cu_sha256": "e1ff053d0ff108f1dbd1a891b79e6319d90a14cfc54717d6ee25331f2a818c12",
+      "smallops_fattn_cuh_sha256": "d78e0ee95ed96bafeb9fbd32c71ffbfdb8c95944128892d2ce45c34f58ff9181",
+      "experimental_dll_sha256": "9630830471124f571a0ac26d29341f14402d102f6f17dcc6499d8bb14673c70e",
+      "experimental_smallops_cu_sha256": "bea4b688a1961119f54279f4272119a5b4092913101e775d30b7f2b5a1d47e8e",
+      "experimental_smallops_fattn_cuh_sha256": "3d2bcc837ed66a93d18dc76a5037dfe85a51955b765d96e2201a7017e1bce685"
+    }
+  },
+  "int8_pv_and_resident_q_audit": {
+    "scope": "CPU-only numerical simulation + sm_86 nvcc compile/SASS resource/cycle model; no GPU execution of INT8-PV or resident-Q prototypes",
+    "single_plane_q8_blk": {
+      "status": "ADOPTED in v0.3.0 as GLIMMER_Q8_ATTN=1 (default; dense 2-plane path remains bit-identical with GLIMMER_Q8_ATTN=0)",
+      "math": "Q is quantized per 32-value block (4 blocks per 128-dim head), INT8 single-plane vs 2-plane Q16; QK IMMA per warp per 64-row batch 64 -> 32, total MMA 128 -> 96.",
+      "numerical_kld_vs_fp32_n524288": {
+        "gauss": {
+          "baseline_q8_k_2plane": 1.43e-05,
+          "q8_head": 3.541e-05,
+          "q8_blk": 2.83e-05
+        },
+        "sharp3": {
+          "baseline_q8_k_2plane": 0.0001344,
+          "q8_head": 0.0003159,
+          "q8_blk": 0.0002531
+        },
+        "spiky": {
+          "baseline_q8_k_2plane": 1.416e-05,
+          "q8_head": 3.503e-05,
+          "q8_blk": 3.016e-05
+        },
+        "heavytail": {
+          "baseline_q8_k_2plane": 0.0002807,
+          "q8_head": 0.0008574,
+          "q8_blk": 0.0005686
+        }
+      },
+      "with_k_q4_1_full_1m_plan": {
+        "gauss": {
+          "k41_base_kld": 0.003055,
+          "k41_q8_blk_kld": 0.00307,
+          "k41_base_out_relL2": 0.08052,
+          "k41_q8_blk_out_relL2": 0.08063
+        },
+        "sharp3": {
+          "k41_base_kld": 0.02785,
+          "k41_q8_blk_kld": 0.02795,
+          "k41_base_out_relL2": 0.2257,
+          "k41_q8_blk_out_relL2": 0.2234
+        },
+        "spiky": {
+          "k41_base_kld": 0.002827,
+          "k41_q8_blk_kld": 0.002832,
+          "k41_base_out_relL2": 0.06109,
+          "k41_q8_blk_out_relL2": 0.06064
+        },
+        "heavytail": {
+          "k41_base_kld": 0.08447,
+          "k41_q8_blk_kld": 0.08367,
+          "k41_base_out_relL2": 0.2844,
+          "k41_q8_blk_out_relL2": 0.2841
+        }
+      },
+      "caveat": "Q8_blk is numerically free on Q4_1 K but does not give KLD < 1e-4 in general; on Q8 K it adds a second equal-variance quantization error.",
+      "sass_model": {
+        "q8blk_reload_w16": {
+          "regs": 128,
+          "stack_b": 8,
+          "spill_st": 8,
+          "spill_ld": 12,
+          "smem_b": 47104,
+          "dyn_instr_per_warp_batch": 1585,
+          "IMMA": 32,
+          "HMMA": 64,
+          "LSU_ops": 148,
+          "tensor_cycles": 6182,
+          "issue_cycles": 6340,
+          "predicted_speedup_vs_prod": 1.3
+        },
+        "q8blk_reload_w8": {
+          "regs": 128,
+          "stack_b": 24,
+          "spill_st": 28,
+          "spill_ld": 40,
+          "smem_b": 46592,
+          "dyn_instr_per_warp_batch": 1555,
+          "IMMA": 32,
+          "HMMA": 64,
+          "LSU_ops": 157,
+          "tensor_cycles": 6182,
+          "issue_cycles": 6220,
+          "predicted_speedup_vs_prod": 1.325
+        }
+      }
+    },
+    "int8_pv": {
+      "status": "KILLED - not shipped. Numerically risky on Q8 V, catastrophic on uncentered Q4_1 V, and slower even if free due to issue-bound requantization.",
+      "numerical_n524288": {
+        "q8_v_pv_increment_vs_f16_pv": {
+          "gauss_per_head": 0.01146,
+          "gauss_per_warp": 0.01522,
+          "sharp3_per_head": 0.00266,
+          "sharp3_per_warp": 0.00432,
+          "spiky_per_head": 0.000126,
+          "spiky_per_warp": 0.00325
+        },
+        "q4_1_v_full_stack_relL2": {
+          "gauss_f16_pv": 0.07269,
+          "gauss_int8_pv_uncentered": 0.07955,
+          "gauss_int8_pv_centered": 0.07345,
+          "sharp3_f16_pv": 0.07786,
+          "sharp3_int8_pv_uncentered": 0.3395,
+          "sharp3_int8_pv_centered": 0.07783,
+          "spiky_f16_pv": 0.07858,
+          "spiky_int8_pv_uncentered": 0.07941,
+          "spiky_int8_pv_centered": 0.07857
+        },
+        "finding": "Uncentered unsigned q4_1 has a DC component that cancels the scalar p*m bias only if q is centered (q_c = q - round(mean(q)), m_c = m + c*d); uncentered is 33.95% sharp3 error, centering restores parity but adds cost."
+      },
+      "sass_model": {
+        "prod_occ2_w16": {
+          "regs": 128,
+          "stack_b": 16,
+          "spill_st": 16,
+          "spill_ld": 20,
+          "smem_b": 47104,
+          "dyn_instr_per_warp_batch": 1537,
+          "IMMA": 64,
+          "HMMA": 64,
+          "LSU_ops": 147,
+          "tensor_cycles": 8243,
+          "issue_cycles": 6148,
+          "predicted_cycles": 8243,
+          "relative_perf": 1.0
+        },
+        "s8pv_p32_w16": {
+          "regs": 128,
+          "stack_b": 32,
+          "spill_st": 40,
+          "spill_ld": 56,
+          "smem_b": 39424,
+          "dyn_instr_per_warp_batch": 2986,
+          "IMMA": 64,
+          "HMMA": 0,
+          "LSU_ops": 270,
+          "tensor_cycles": 4122,
+          "issue_cycles": 11944,
+          "predicted_cycles": 11944,
+          "relative_perf": 0.69,
+          "note": "issue-bound; 1.45x slower than prod, 1.88x slower than q8blk; 84 SHFL vs 4, 177 smem loads vs 49"
+        },
+        "s8pv_p16_w16": {
+          "regs": 128,
+          "stack_b": 48,
+          "spill_st": 104,
+          "spill_ld": 120,
+          "smem_b": 39424,
+          "dyn_instr_per_warp_batch": 3232,
+          "IMMA": 64,
+          "HMMA": 0,
+          "LSU_ops": 296,
+          "tensor_cycles": 4122,
+          "issue_cycles": 12928,
+          "predicted_cycles": 12928,
+          "relative_perf": 0.638
+        }
+      },
+      "prototype_caveat": "compile-only prototypes; transposed-V indexing runtime correctness unverified because decision was kill on SASS/issue-bound grounds."
+    },
+    "resident_q": {
+      "status": "KILLED - keep Q in 16 registers forces heavy spills; reloading 4 uint4 + 8 scales from L1 per K batch is cheaper.",
+      "sass_model": {
+        "qres_w16": {
+          "regs": 128,
+          "stack_b": 88,
+          "spill_st": 220,
+          "spill_ld": 256,
+          "smem_b": 47104,
+          "dyn_instr_per_warp_batch": 1508,
+          "local_spill_warp_ops": 71,
+          "LSU_ops": 205,
+          "note": "vs 2 local-spill warp ops / 148 LSU ops for reload"
+        },
+        "qres_w8": {
+          "regs": 128,
+          "stack_b": 96,
+          "spill_st": 220,
+          "spill_ld": 248,
+          "smem_b": 46592
+        }
+      },
+      "reload_comparison": {
+        "w16": {
+          "regs": 128,
+          "stack_b": 8,
+          "spill_st": 8,
+          "spill_ld": 12,
+          "smem_b": 47104
+        },
+        "w8": {
+          "regs": 128,
+          "stack_b": 24,
+          "spill_st": 28,
+          "spill_ld": 40,
+          "smem_b": 46592
+        }
+      }
+    }
+  }
+}
