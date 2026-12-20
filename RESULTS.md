@@ -13,21 +13,15 @@ are **wall-derived** (`completion_tokens / wall_s`); long-context 32K/126K/513K 
 numbers are llama.cpp **server timings** (`prompt_per_second` / `predicted_per_second`). Both are
 labelled explicitly below.
 
-> **Revision note (2026-12-20):** This file corrects several claims from earlier revisions:
-> 1. **GPQA-Diamond:** the first-20 result (18/20 = 90.0%) was a preliminary subset. The extended
->    N=100 result is **83/100 = 83.0% strict** and **83/88 = 94.32% of completed answers**; there is
->    no official Meta GPQA-Diamond score for Muse Glimmer 1.5 and an earlier "vendor 90.91%" reference
->    was a misattribution to another model. See "Quality" below.
-> 2. **512K per-step arithmetic:** the paired 505,540-token parity run has 8 decode steps
->    (64 predicted / 56 accepted), so step time is **56.92 ms new vs 60.79 ms old (-6.37%)**, not
->    "~56.0 vs ~56.5 ms". The unpaired 520,463-token W8 run is 10 steps = 51.20 ms/step. See the
->    W8 section below.
-> 3. **Live GPU profile:** docs no longer assert which Afterburner profile is currently loaded;
->    each run's profile is stated where known.
-> 4. **External figures:** vendor/external numbers are marked as such and the DeepSWE/Terminal-Bench
->    values were corrected (74.1 vs 61.8; 34.8% vs 21.2% per Meta's launch table).
-> 5. **New evidence:** `results/glimmer_gpqa_extra80_release.json` and the partial 65K retry probe
->    `results/glimmer_gpqa_resolve12_65k.json` are now included and manifest-hashed.
+**Corrections, 2026-12-20.** An earlier version of this file quoted 18/20 = 90.0% for
+GPQA-Diamond from the first 20 rows and cited a "vendor 90.91%" that does not exist for this
+model. The full 100-row result is 83/100 strict, or 83/88 among answers that finished; the
+quality section below explains the split and the truncations. The 512K paired run has 8 decode
+steps, so its step time is 56.92 ms new against 60.79 ms old (-6.37%), not "~56.0 vs ~56.5 ms".
+The unpaired 520,463-token run has 10 steps, or 51.20 ms/step. Two external figures were also
+corrected (DeepSWE 74.1 vs 61.8; Terminal-Bench 4.1 34.8% vs 21.2%), and text claiming to know
+which Afterburner profile is currently loaded was removed. The extra-80 GPQA file and the partial
+65K retry probe are now in `results/` and the manifest (99 files).
 
 **Build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp
@@ -102,48 +96,52 @@ prefill **825.6 tok/s** (server), decode **88.1 tok/s** (server, mean len 4.52);
   for safe Windows desktop use (not recommended). No raw GPU-VRAM snapshot was saved for this run.
   `results/vision_cpu_mmproj.json`, `results/vision_gpu_mmproj.json`.
 
-## Quality (production sampling, strict visible-content grading)
+## Quality
 
-WARNING: `bench/eval_suite.py` executes model-generated Python for HumanEval unsandboxed; run only in
-an isolated environment. An early harness bug trimmed code inside docstrings / dropped prompt helpers;
-it was fixed and stored outputs were regraded with robust prompt+completion candidate assembly.
+Warning: `bench/eval_suite.py` runs generated Python for HumanEval without a sandbox; use it in
+a throwaway environment. An early harness bug cut code at docstrings and dropped prompt helpers.
+I fixed the extractor and regraded the stored outputs by rebuilding each prompt and completion.
 
-**Protocol:** sampling T=1.0 / top_p=0.95 / top_k=64 / min_p=0; template default
-`reasoning_effort=xhigh` (rendered as "Reasoning strength: 512") because the QA harness does not pass
-an effort override. Base `max_tokens=8192`; every `finish=length` case is retried uniformly at
-`16384` (fresh sample), and still-length cases count as fail. Grading uses only explicit answers in
-visible assistant `content` (reasoning ignored).
+The protocol is sampling T=1.0 / top_p 0.95 / top_k 64 / min_p 0. The template defaults
+`reasoning_effort` to `xhigh` (written into the prompt as "Reasoning strength: 512."), and the QA
+script never passes an effort override. Base max_tokens is 8,192; every `finish=length` case gets
+one fresh retry at 16,384, and cases that still hit the cap count as wrong. Grading only looks at
+an explicit answer in visible assistant `content`.
 
-| Benchmark | Strict result | Completed (`finish=stop`) | Breakdown |
+| Benchmark | Strict result | Finished answers | Breakdown |
 |---|---:|---:|---|
-| **GPQA-Diamond, N=100** (`fingertap/GPQA-Diamond`) | **83/100 = 83.0%** (Wilson 95% CI 74.45-89.11%) | **83/88 = 94.32%** (87.38-97.55%) | base strict 67/100; 30/100 base length -> 18/30 retries became `stop` (16 correct, 2 wrong); 12/100 still length at 16,384; 5/88 completed answers wrong, all with explicit `Answer: X` matching the stored prediction (zero grader errors; 2-3 of the 5 golds are arguable/debatable). |
-| — first 20 subset (`results/quality_gpqa20_resolved.json`, `results/quality_gpqa20_base.json`, `results/quality_gpqa20_retries16k.json`) | 18/20 = 90.0% | 18/18 | pre-W8 DLL, custom 262.5 W profile; base 15/20, retries 3/5 pass, still-length [10, 18]. Preliminary sample, superseded by N=100. |
-| — extra 80 subset (`results/glimmer_gpqa_extra80_release.json`) | 65/80 = 81.25% | 65/70 = 92.86% | release W8 DLL `ecd92e74...`, stock 350 W profile; base 52/80; 10 still length [28,30,41,46,69,71,76,87,88,97]; 5 wrong [31,42,43,70,72]. |
-| **GSM8K test first 40** (`openai/gsm8k`) | **39/40 = 97.5%** | — | low effort, strict visible content, 0 truncations (`results/quality_gsm8k40_low.json`). |
-| **HumanEval test first 40** (`openai/openai_humaneval`) | **40/40 = 100%** | — | low effort, live unit-test execution with fixed harness (`results/quality_humaneval40_low.json`, regraded file). |
+| GPQA-Diamond, N=100 (`fingertap/GPQA-Diamond`) | 83/100 = 83.0% (Wilson 74.45-89.11%) | 83/88 = 94.32% (87.38-97.55%) | base 67/100; 30 base truncations -> 18 finished on retry (16 right, 2 wrong); 12 still length at 16,384; 5 wrong finished answers, all explicit and parsed correctly. |
+| first 20 subset (`results/quality_gpqa20_resolved.json`, `quality_gpqa20_base.json`, `quality_gpqa20_retries16k.json`) | 18/20 = 90.0% | 18/18 | pre-W8 DLL, custom 262.5 W profile. Base 15/20; retries passed for 4, 9, 12; 10 and 18 still length. |
+| extra 80 subset (`results/glimmer_gpqa_extra80_release.json`) | 65/80 = 81.25% | 65/70 = 92.86% | release W8 DLL `ecd92e74...`, stock 350 W profile. Base 52/80; 10 still length [28,30,41,46,69,71,76,87,88,97]; 5 wrong [31,42,43,70,72]. |
+| GSM8K, first 40 (`openai/gsm8k`) | 39/40 = 97.5% | 39/39 | low effort, strict visible content, no truncations (`results/quality_gsm8k40_low.json`). |
+| HumanEval, first 40 (`openai/openai_humaneval`) | 40/40 = 100% | 40/40 | low effort, live unit tests with the fixed extractor (`results/quality_humaneval40_low.json`, regraded file). |
 
-**GPQA notes and open gaps:**
-- There is **no official Meta GPQA-Diamond score for Muse Glimmer 1.5** in the model card or
-  evaluation methodology; GPQA is not in Meta's 1.5 evaluation suite. The 90.91% figure sometimes
-  attributed to it belongs to a different model; do not use it as a reference. The verified
-  GPQA-Diamond number in the Glimmer family is 83.5 (Muse Glimmer 1.0, Artificial Analysis High).
-- N=100 is **not a homogeneous single-run sample**: first 20 were collected pre-W8 on the then-live
-  canonical stack under the custom 262.5 W profile and lack `dll_sha256`/`gpu_profile` in their JSON;
-  extra 80 were collected on release DLL `ecd92e74...` under stock 350 W (config metadata records
-  this). W8 is inactive on short GPQA prompts (threshold `n_batches >= 120`), so outputs should not
-  depend on it for identical kernels, but a clean 0-99 rerun on one binary/profile is still an open
-  validation gap.
-- Truncation cause: the template defaults `reasoning_effort=xhigh` (strength 512) and the harness
-  never overrides it, producing very long chains (30/100 base truncations, 12/100 final truncations).
-  Archived cases keep only the first 1000 reasoning characters; late-trace looping vs productive
-  reasoning cannot be proven from disk for the 12 still-length cases.
-- Partial larger-budget probe (`results/glimmer_gpqa_resolve12_65k.json`, stopped after 5 of 12
-  still-length cases): at `xhigh` with `max_tokens=65536`, indices 30 and 41 were correct; 10 and 18
-  stopped but answered wrong; 28 still hit `finish=length` at 65,536 explicitly non-looping tokens.
-  This is not a full resolution and does not change the declared 83/100 strict result.
-- Other local models' GPQA results in the comparison table (Qwen4 18/20, ExLlamaV3 19/20,
-  Cascade-3 12/20) are **first-20 only**; CIs are wide and protocols/efforts differ, so they are not
-  a ranking.
+Five of the 88 finished GPQA answers were wrong. All five ended with an `Answer: X` that matched
+the stored prediction, so none is a parsing error. At least two golds are debatable: in question
+72 the model argued for "pre-initiation complex" because yeast pheromone arrest happens in G1,
+where the pre-replicative complex exists but the pre-initiation complex does not, while the
+stored gold is "pre-replication complex". Question 70 is also arguable. I did not adjust the
+strict count.
+
+The N=100 set is not one clean run. The first 20 came from the pre-W8 build on the 262.5 W
+profile and their JSON has no `dll_sha256` or profile field. The other 80 came from release DLL
+`ecd92e74...` on the 350 W stock profile, recorded in that file's config. The W8 dispatch needs
+`n_batches >= 120` and does not fire on short GPQA prompts, so it should not change the output,
+but a single-binary rerun of all 100 is still missing.
+
+A 65,536-token retry on the first five of the twelve still-length cases (then stopped to free
+the GPU) got indices 30 and 41 right, got 10 and 18 wrong after they stopped, and index 28 still
+ran to 65,536 tokens without looping. That file is `results/glimmer_gpqa_resolve12_65k.json`.
+The other seven were not run.
+
+There is no official Meta GPQA-Diamond score for Muse Glimmer 1.5 in the model card or the
+evaluation methodology, and GPQA is not in Meta's evaluation list. The 90.91% figure that gets
+attached to it belongs to another model. Meta's verified settings are xhigh effort, temperature
+1.0, top_p 0.95 and top_k 64; Meta did not specify a max_tokens for GPQA because it does not
+run GPQA.
+
+GSM8K and HumanEval are N=40 each. The other local models' GPQA numbers in the table below are
+first-20 runs, so the CIs are wide and the protocols differ.
 
 Tool call + tool-result roundtrip passed (`get_weather` Paris -> correct 17 C sunny answer, 1.13 s
 stage 1, 0.28 s cached stage 2). Five captured legacy mixed-client fixtures replayed 5/5 HTTP 200
