@@ -1,0 +1,24 @@
+{
+  "attempt": "u4_mul_mat intra-warp next-unit prefetch.global.L2 for non-part kernels (all templates; template A REG 164->168)",
+  "dll_sha256": "abca07198fb85ae118e86f3a48d6bbecc7bed3fbfcb4da3412b6b3bb110de303",
+  "ab_file": "glimmer_u4_unitprefetch_dll_ab.json",
+  "runs": {
+    "old": [
+      23598.8,
+      23977.1,
+      24075.8,
+      24255.1
+    ],
+    "new": [
+      28969.6,
+      29143.0,
+      29150.9,
+      29219.2
+    ],
+    "old_mean": 23976.7,
+    "new_mean": 29120.675,
+    "delta_us": 5143.975,
+    "delta_pct": 21.45
+  },
+  "verdict": "REJECTED: warmed balanced 8-run sustained server A/B regressed +21.45% (prefetch instructions/L2 pressure); u4-kernels.cuh restored 246105b1..., DLL restored release ecd92e74... (v0.2.0 zip)."
+}
