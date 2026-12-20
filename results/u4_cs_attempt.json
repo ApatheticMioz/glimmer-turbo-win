@@ -1,6 +1,6 @@
 {
   "attempt": "u4_load cache operator ld.global.cg -> ld.global.cs (evict-first streaming) in u4-kernels.cuh (bit-identical hint)",
-  "ab_file": "glimmer_u4_cs_dll_ab.json",
+  "ab_file": "u4_cs_dll_ab.json",
   "old_runs_us": [
     23850.1,
     24135.5,

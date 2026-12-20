@@ -62,7 +62,7 @@ def main():
     gt_effective_bw = gt_read_gb / (MEASURED_GT_STEP_MS / 1000.0)
     gt_ceiling_same_accept = gt_emitted_per_step / (gt_floor_nominal_ms / 1000.0)
     gt_ceiling_perfect_path = 16.0 / (MEASURED_GT_STEP_MS / 1000.0)
-    # measured nsys/LPROF warm-step decomposition (see glimmer_turbo_profiling.json; 95 steps, one 384-token
+    # measured nsys/LPROF warm-step decomposition (see profiling.json; 95 steps, one 384-token
     # request, context 170->554): listed graphs 22.9095 + omitted non-graph top-k 0.06078 = GPU busy 22.9703
     meas_u4_ms = 19.7421
     meas_bf16_ms = 0.3456

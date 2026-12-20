@@ -23,8 +23,8 @@
     }
   },
   "numerical_parity": {
-    "primary_evidence_file": "glimmer_w8_parity_full.json",
-    "method": "Deterministic serve_bench corpus prompt (fixed start=12345), seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, old vs new DLL in separate fresh LPROF server processes. Primary parity metric is SHA-256 of the canonical UTF-8 JSON of choices[0].message (role+reasoning+content); the full old/new messages are retained in glimmer_w8_parity_full.json so hashes are independently verifiable.",
+    "primary_evidence_file": "w8_parity_full.json",
+    "method": "Deterministic serve_bench corpus prompt (fixed start=12345), seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, old vs new DLL in separate fresh LPROF server processes. Primary parity metric is SHA-256 of the canonical UTF-8 JSON of choices[0].message (role+reasoning+content); the full old/new messages are retained in w8_parity_full.json so hashes are independently verifiable.",
     "retained_full_message_parity": [
       {
         "context": "short",
@@ -143,7 +143,7 @@
       "average_pair_delta_step_mean_us": -315.35,
       "average_pair_delta_step_mean_pct": -1.158,
       "average_pair_delta_predicted_pct": -1.165,
-      "notes": "Two different salt prompts have different acceptance/tree sizes (148 vs 94 steps for 512 output tokens); within each salt old/new accept identical draft counts and matching stdout response-hash prefixes (full-message parity is retained separately in glimmer_w8_parity_full.json). Both pairs improve old->new."
+      "notes": "Two different salt prompts have different acceptance/tree sizes (148 vs 94 steps for 512 output tokens); within each salt old/new accept identical draft counts and matching stdout response-hash prefixes (full-message parity is retained separately in w8_parity_full.json). Both pairs improve old->new."
     },
     "126k_prompt_max256": {
       "target_tokens": 126000,
@@ -185,11 +185,11 @@
         "delta_prompt_ms": -2469.21,
         "delta_prompt_pct": -2.393
       },
-      "notes": "Same old/new response/draft counts over 20 steps in the earlier pair (primary full-message parity is in glimmer_w8_parity_full.json; this pair's response hash was stdout prefix f7b45c60ce861a06). Decode +4.05% and target inject -4.08% are consistent with attention scaling with context; prompt delta includes run-order/clock variance and the small prefill attention reduction measured below."
+      "notes": "Same old/new response/draft counts over 20 steps in the earlier pair (primary full-message parity is in w8_parity_full.json; this pair's response hash was stdout prefix f7b45c60ce861a06). Decode +4.05% and target inject -4.08% are consistent with attention scaling with context; prompt delta includes run-order/clock variance and the small prefill attention reduction measured below."
     }
   },
   "nsys_kernel_evidence": {
-    "file": "glimmer_w8_attn_nsys.json",
+    "file": "w8_attn_nsys.json",
     "method": "Nsight Systems 2025.5.2 --trace=cuda --cuda-graph-trace=node, one 32K-ish prompt request max_tokens=64, 262.5W, same prompt; raw sqlite/rep deleted after extraction.",
     "prefill_smallops_attn_ms": {
       "old": 3121.451,
@@ -216,10 +216,10 @@
     "First-call/clock variance remains; 32K pair benefit depends on tree size/acceptance (148 vs 94 steps).",
     "Residual short-context profile (~1.5 ms over unchanged-kernel floor) is untouched; this optimization targets long-context attention where smallops_attn dominates.",
     "All paths for n_rows not divisible by 8 and contexts below the threshold keep the upstream W=4 schedule unchanged.",
-    "512K W8 rebenchmark was unpaired with a different 520,463-token prompt and 40.0% acceptance vs old 21.3%; estimated per-step time ~56.0 vs ~56.5 ms despite +1.5% longer prompt, so no large per-step gain is claimed; needle was not surfaced in the first 64 reasoning tokens."
+    "Earlier 512K needle rebenchmark was unpaired (520,463-token prompt, 40.0% acceptance vs old21.3%); the later paired 505,540-token full-message parity run (old then new, not interleaved) had identical outputs/draft counts and showed prefill +13.3%/decode +6.8% but cannot isolate W8 from run-order/clock effects."
   ],
   "512k_rebenchmark_after_w8": {
-    "raw_file": "glimmer_w8_512k_needle.json",
+    "raw_file": "w8_512k_needle.json",
     "config": "canonical W8 server 18030, ctx524288, q8_0 KV, prompt520,463 tokens (target530000 deterministic corpus needle inserted 50%, needle not surfaced within first64 generated tokens), max_tokens64, T=1/top_p=.95/top_k64",
     "wall_s": 837.581,
     "prompt_tokens": 520463,
@@ -235,6 +235,36 @@
     "old_v0_1_0_reference": "glimmer_turbo_512k_needle.json: prompt512,997 tokens, wall874.944s, prefill587.328, predicted_ms860.24, decode73.235, draft225 accepted48 (21.3%), mean_len4.20",
     "comparison_note": "Not a paired same-prompt comparison: prompt length differs (+1.5%), sampling draws differ, and new acceptance was 40.0% vs 21.3%. Prefill server rate was 622.37 vs 587.33 tok/s (+5.96%, includes W8 prefill attention reduction plus run/clock variation). Headline decode tok/s (123.0 vs73.2) is mostly higher acceptance/tokens-per-step, NOT a 68% per-step gain: estimated per-step time from completion/mean_len is ~56.0ms new vs ~56.5ms old despite 1.5% more context, so no large per-step gain is claimed at 512K. W8 bit-identical attention kernel gain at ~119K was 2.6-3.9%; W8 512K per-step effect remains effectively within run noise in this unpaired test. Needle recall was not exercised (secret outside first64 reasoning tokens)."
   },
-  "knob_sweep_file": "glimmer_knob_sweep.json",
-  "knob_verdict": "Remaining knobs tested: SMALLOPS_TOPK=0 neutral/+0.22% (identical acceptance); U4_FUSION=0 +10.2%, DRAFTOPT=0 +5.2%, SMALLOPS=0 +5.1%, LOOPOPT=0 +0.84%, LLAMA_Q4U=0 +54.4% slower. SPEC_TREE_MODEL has no alternate artifact. Defaults retained."
+  "knob_sweep_file": "knob_sweep.json",
+  "knob_verdict": "Remaining knobs tested: SMALLOPS_TOPK=0 neutral/+0.22% (identical acceptance); U4_FUSION=0 +10.2%, DRAFTOPT=0 +5.2%, SMALLOPS=0 +5.1%, LOOPOPT=0 +0.84%, LLAMA_Q4U=0 +54.4% slower. SPEC_TREE_MODEL has no alternate artifact. Defaults retained.",
+  "512k_paired_full_message_parity": {
+    "file": "w8_512k_parity.json",
+    "method": "same deterministic 505,540-token prompt (target520000, salt=parity512), seed=2026, production sampling T=1.0/.95/64/min_p0, max64, old v0.1.0 DLL then new v0.2.0 W8 DLL in separate fresh processes; full choices[0].message payloads retained; canonical message SHA-256 identical; run order sequential old then new (not interleaved), so prefill/decode timing deltas include possible clock/thermal order effects.",
+    "prompt_tokens": 505540,
+    "completion_tokens": 64,
+    "draft_generated": 105,
+    "draft_accepted": 56,
+    "message_sha256_full": "609b04962a89561df398f5a59b1971a8d49dc8e0f08e40f26b9e805fd3e5ab89",
+    "old": {
+      "wall_s": 985.5,
+      "prompt_ms": 967159.577,
+      "prefill_tps": 522.705882278618,
+      "predicted_ms": 486.341,
+      "decode_tps": 129.53873927964125
+    },
+    "new": {
+      "wall_s": 873.8,
+      "prompt_ms": 853640.904,
+      "prefill_tps": 592.2162324124056,
+      "predicted_ms": 455.365,
+      "decode_tps": 138.35055395122595
+    },
+    "delta": {
+      "prompt_ms_pct": -11.74,
+      "prefill_tps_pct": 13.3,
+      "predicted_ms_pct": -6.37,
+      "decode_tps_pct": 6.8
+    },
+    "verdict": "512K full-message parity retained (identical 64-token assistant message SHA-256 and identical draft counts 56/105). Paired sequential old->new showed prefill 522.71->592.22 tok/s (+13.3%) and decode129.54->138.35 tok/s (+6.8%, predicted486.34->455.37ms), but order/clock is not controlled; treat timing as supporting, not an isolated causal estimate."
+  }
 }

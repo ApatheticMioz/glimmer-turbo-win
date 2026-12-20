@@ -4,7 +4,7 @@
     "dll_sha256": "960063c06af312ef8127f9c0be08a78a61d20217ab2536e3708c4037bba328fa"
   },
   "first_bug": "initial condition ncol<=32 mismatched ncg for ncol<=8; fixed to ncol 9..16; smoke passed",
-  "sustained_ab_file": "glimmer_u4_nt1nw3nv1_dll_ab2.json",
+  "sustained_ab_file": "u4_nt1nw3nv1_dll_ab2.json",
   "runs": {
     "old_step_mean_us": [
       23915.1,

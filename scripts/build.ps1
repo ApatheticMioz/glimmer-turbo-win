@@ -17,6 +17,7 @@ $LlamaCommit = 'e922afc6eaafefa3aafe1ef5a806643171b46841'
 $TarballUrl = "https://github.com/ggml-org/llama.cpp/archive/$LlamaCommit.tar.gz"
 $TarballSha = 'f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89'
 $Patch = Join-Path $Root 'patches\glimmer-turbo.patch'
+$PatchSha = '8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43'
 $W8Patch = Join-Path $Root 'patches\glimmer-w8-attn.patch'
 $W8PatchSha = '01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead'
 $Downloads = Join-Path $Root 'downloads'
@@ -82,6 +83,9 @@ function Get-FileSha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+if (-not (Test-Path -LiteralPath $Patch)) { throw "missing upstream patch: $Patch" }
+$gotUp = Get-FileSha256 $Patch
+if ($gotUp -ne $PatchSha) { throw "glimmer-turbo.patch SHA-256 mismatch: expected $PatchSha got $gotUp" }
 if (-not (Test-Path -LiteralPath $W8Patch)) { throw "missing follow-up patch: $W8Patch" }
 $gotW8 = Get-FileSha256 $W8Patch
 if ($gotW8 -ne $W8PatchSha) { throw "glimmer-w8-attn.patch SHA-256 mismatch: expected $W8PatchSha got $gotW8" }
@@ -119,6 +123,20 @@ if (-not $w8Marker) {
     Write-Host '[build] applying glimmer-w8-attn.patch...'
     & git -C $Source apply --whitespace=nowarn $W8Patch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-w8-attn.patch failed to apply' }
+}
+# Verify the patched CUDA files before an incremental build (prevents silently building an experimental tree).
+$expectedCuda = @{
+    'smallops.cu'         = 'e1ff053d0ff108f1dbd1a891b79e6319d90a14cfc54717d6ee25331f2a818c12'
+    'smallops-fattn.cuh'  = 'd78e0ee95ed96bafeb9fbd32c71ffbfdb8c95944128892d2ce45c34f58ff9181'
+    'u4.cu'               = '81f694ab85c0c4f7a216fc2970772b508b18c96e1ec2d5c35cdbf76db88bebbf'
+    'u4-kernels.cuh'      = '246105b1ef531f19b88245c162aa01e8895a2f54fd6fa42d7984ca79aa237275'
+}
+foreach ($name in $expectedCuda.Keys) {
+    $fp = Join-Path $Source "ggml\src\ggml-cuda\$name"
+    $got = Get-FileSha256 $fp
+    if ($got -ne $expectedCuda[$name]) {
+        throw "source tree is not the pinned patched tree: $name expected $($expectedCuda[$name]) got $got (re-run with -ForceReextract to rebuild from tarball)"
+    }
 }
 
 New-Item -ItemType Directory -Force $BuildDir | Out-Null

@@ -1,7 +1,7 @@
 {
   "attempt": "u4_mul_mat software double-buffered next-unit register pipelining for non-swiglu A-template nu16/nu78 ncol9..16 (pipe template REG200 stack0 local0 vs164)",
   "dll_sha256": "1ff470a6b2ae54eeecba26923d23dde3e29ce7e05fa02c512c423773fc95a517",
-  "ab_file": "glimmer_u4_pipe_dll_ab.json",
+  "ab_file": "u4_pipe_dll_ab.json",
   "old_runs_us": [
     27799.6,
     27947.8,

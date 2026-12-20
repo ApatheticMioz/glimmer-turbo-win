@@ -1,0 +1,20 @@
+cff-version: 1.2.1
+message: "If you use these benchmarks or the native Windows W8 patch, cite this repository and the upstream projects."
+title: "glimmer-turbo-win: native Windows Muse Glimmer 1.5 serving, W8 attention patch and benchmarks"
+type: software
+authors:
+  - name: "ApatheticMioz"
+repository-code: "https://github.com/ApatheticMioz/glimmer-turbo-win"
+url: "https://github.com/ApatheticMioz/glimmer-turbo-win"
+license: MIT
+version: "0.2.1"
+references:
+  - type: software
+    title: "NevermindNilas/glimmer-turbo"
+    url: "https://github.com/NevermindNilas/glimmer-turbo"
+  - type: software
+    title: "ggml-org/llama.cpp"
+    url: "https://github.com/ggml-org/llama.cpp"
+  - type: software
+    title: "Meta Muse Glimmer 1.5 30B"
+    url: "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"

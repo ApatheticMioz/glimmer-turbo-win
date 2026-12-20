@@ -1,7 +1,7 @@
 {
   "attempt": "u4_mul_mat intra-warp next-unit prefetch.global.L2 for non-part kernels (all templates; template A REG 164->168)",
   "dll_sha256": "abca07198fb85ae118e86f3a48d6bbecc7bed3fbfcb4da3412b6b3bb110de303",
-  "ab_file": "glimmer_u4_unitprefetch_dll_ab.json",
+  "ab_file": "u4_unitprefetch_dll_ab.json",
   "runs": {
     "old": [
       23598.8,

@@ -247,6 +247,12 @@ regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a lar
 - Prebuilt release v0.2.0 zip SHA-256 `7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`
   (63,708,402 B); new `ggml-cuda.dll` SHA-256 `ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977`
   (70,227,456 B), other 8 files unchanged from v0.1.0.
+- 512K paired full-message parity (`results/w8_512k_parity.json`): same 505,540-token deterministic
+  prompt, seed 2026, 64 output tokens, old v0.1.0 then new v0.2.0 W8 DLL in fresh processes. Full
+  `choices[0].message` SHA-256 identical (`609b04962a89...`) and draft counts identical (56/105).
+  Old wall 985.5 s, prefill 522.71 tok/s, decode 129.54 tok/s (predicted 486.34 ms); new wall 873.8 s,
+  prefill 592.22 tok/s (+13.3%), decode 138.35 tok/s (+6.8%, predicted 455.37 ms). Old->new was
+  sequential, not interleaved, so timing includes order/clock effects; parity is exact.
 - 512K W8 rebenchmark (`results/w8_512k_needle.json`, unpaired 520,463-token prompt/64 out):
   wall 837.58 s, prefill **622.37 tok/s** vs old reference 587.33 (prompt +1.5% longer), decode
   **123.04 tok/s** at 40.0% acceptance (54/135, mean len 7.00) vs old 73.24 at 21.3% (48/225,

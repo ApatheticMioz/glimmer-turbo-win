@@ -1,0 +1,3168 @@
+[
+  {
+    "cfg": 0,
+    "steps": 90,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.29,
+        "us_each": 162.98
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 115.0,
+        "ms_per_step": 6.6511,
+        "us_each": 57.84
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.0992,
+        "us_each": 41.16
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8324,
+        "us_each": 832.4
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4339,
+        "us_each": 433.87
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1552,
+        "us_each": 31.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.045,
+        "us_each": 45.01
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0256,
+        "us_each": 25.61
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0248,
+        "us_each": 24.83
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0248,
+        "us_each": 24.83
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0256,
+        "us_each": 25.61
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.045,
+        "us_each": 45.01
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8324,
+        "us_each": 832.4
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1552,
+        "us_each": 31.05
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 115.0,
+        "ms_per_step": 6.6511,
+        "us_each": 57.84
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.0992,
+        "us_each": 41.16
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.29,
+        "us_each": 162.98
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4339,
+        "us_each": 433.87
+      }
+    ],
+    "wall_elapsed": 30.4
+  },
+  {
+    "cfg": 1,
+    "steps": 100,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.3099,
+        "us_each": 163.33
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.2594,
+        "us_each": 54.91
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8343,
+        "us_each": 55.58
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8361,
+        "us_each": 836.11
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4274,
+        "us_each": 427.43
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1496,
+        "us_each": 29.92
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.146,
+        "us_each": 146.02
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0571,
+        "us_each": 57.15
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0273,
+        "us_each": 27.28
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0238,
+        "us_each": 23.84
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0238,
+        "us_each": 23.84
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0273,
+        "us_each": 27.28
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0571,
+        "us_each": 57.15
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.146,
+        "us_each": 146.02
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8361,
+        "us_each": 836.11
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1496,
+        "us_each": 29.92
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.2594,
+        "us_each": 54.91
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8343,
+        "us_each": 55.58
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.3099,
+        "us_each": 163.33
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4274,
+        "us_each": 427.43
+      }
+    ],
+    "wall_elapsed": 31.0
+  },
+  {
+    "cfg": 2,
+    "steps": 93,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.11,
+        "ms_per_step": 9.3186,
+        "us_each": 163.18
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.22,
+        "ms_per_step": 6.7862,
+        "us_each": 59.42
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8298,
+        "us_each": 55.49
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8406,
+        "us_each": 840.62
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.02,
+        "ms_per_step": 0.4377,
+        "us_each": 428.44
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.11,
+        "ms_per_step": 0.161,
+        "us_each": 31.52
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1452,
+        "us_each": 145.19
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0592,
+        "us_each": 59.18
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0254,
+        "us_each": 25.41
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0239,
+        "us_each": 23.9
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0239,
+        "us_each": 23.9
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0254,
+        "us_each": 25.41
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0592,
+        "us_each": 59.18
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1452,
+        "us_each": 145.19
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8406,
+        "us_each": 840.62
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.11,
+        "ms_per_step": 0.161,
+        "us_each": 31.52
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.22,
+        "ms_per_step": 6.7862,
+        "us_each": 59.42
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8298,
+        "us_each": 55.49
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.11,
+        "ms_per_step": 9.3186,
+        "us_each": 163.18
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.02,
+        "ms_per_step": 0.4377,
+        "us_each": 428.44
+      }
+    ],
+    "wall_elapsed": 30.5
+  },
+  {
+    "cfg": 3,
+    "steps": 106,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2507,
+        "us_each": 162.29
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.6267,
+        "us_each": 58.13
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1466,
+        "us_each": 42.09
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8348,
+        "us_each": 834.84
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4315,
+        "us_each": 431.49
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1594,
+        "us_each": 31.87
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1465,
+        "us_each": 146.51
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0459,
+        "us_each": 45.92
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0286,
+        "us_each": 28.65
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0269,
+        "us_each": 26.85
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1465,
+        "us_each": 146.51
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8348,
+        "us_each": 834.84
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0286,
+        "us_each": 28.65
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0269,
+        "us_each": 26.85
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0459,
+        "us_each": 45.92
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1594,
+        "us_each": 31.87
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.6267,
+        "us_each": 58.13
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1466,
+        "us_each": 42.09
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2507,
+        "us_each": 162.29
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4315,
+        "us_each": 431.49
+      }
+    ],
+    "wall_elapsed": 30.8
+  },
+  {
+    "cfg": 4,
+    "steps": 91,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.225,
+        "us_each": 161.84
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.7838,
+        "us_each": 68.28
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.446,
+        "us_each": 47.96
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8278,
+        "us_each": 827.82
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4161,
+        "us_each": 416.13
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1795,
+        "us_each": 35.9
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1419,
+        "us_each": 141.87
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0524,
+        "us_each": 52.42
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0279,
+        "us_each": 27.94
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0268,
+        "us_each": 26.77
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0268,
+        "us_each": 26.77
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0279,
+        "us_each": 27.94
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0524,
+        "us_each": 52.42
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1419,
+        "us_each": 141.87
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8278,
+        "us_each": 827.82
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1795,
+        "us_each": 35.9
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.7838,
+        "us_each": 68.28
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.446,
+        "us_each": 47.96
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.225,
+        "us_each": 161.84
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4161,
+        "us_each": 416.13
+      }
+    ],
+    "wall_elapsed": 30.2
+  },
+  {
+    "cfg": 5,
+    "steps": 92,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2766,
+        "us_each": 162.75
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.386,
+        "us_each": 64.79
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.7232,
+        "us_each": 53.4
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8272,
+        "us_each": 827.22
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4249,
+        "us_each": 424.93
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.178,
+        "us_each": 35.6
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1459,
+        "us_each": 145.86
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0555,
+        "us_each": 55.48
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.035,
+        "us_each": 34.95
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0319,
+        "us_each": 31.94
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0319,
+        "us_each": 31.94
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.035,
+        "us_each": 34.95
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0555,
+        "us_each": 55.48
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1459,
+        "us_each": 145.86
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8272,
+        "us_each": 827.22
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.178,
+        "us_each": 35.6
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.386,
+        "us_each": 64.79
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.7232,
+        "us_each": 53.4
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2766,
+        "us_each": 162.75
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4249,
+        "us_each": 424.93
+      }
+    ],
+    "wall_elapsed": 30.4
+  },
+  {
+    "cfg": 6,
+    "steps": 100,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2313,
+        "us_each": 161.95
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 114.0,
+        "ms_per_step": 8.1697,
+        "us_each": 71.66
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8888,
+        "us_each": 56.64
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.824,
+        "us_each": 823.95
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4156,
+        "us_each": 415.55
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.2154,
+        "us_each": 43.07
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.142,
+        "us_each": 142.04
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0646,
+        "us_each": 64.57
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0294,
+        "us_each": 29.42
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0283,
+        "us_each": 28.28
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0283,
+        "us_each": 28.28
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0294,
+        "us_each": 29.42
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0646,
+        "us_each": 64.57
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.142,
+        "us_each": 142.04
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.824,
+        "us_each": 823.95
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.2154,
+        "us_each": 43.07
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 114.0,
+        "ms_per_step": 8.1697,
+        "us_each": 71.66
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)8, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 8,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8888,
+        "us_each": 56.64
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2313,
+        "us_each": 161.95
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4156,
+        "us_each": 415.55
+      }
+    ],
+    "wall_elapsed": 31.0
+  },
+  {
+    "cfg": 7,
+    "steps": 98,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2666,
+        "us_each": 162.57
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.8409,
+        "us_each": 60.01
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1998,
+        "us_each": 43.13
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8393,
+        "us_each": 839.35
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4246,
+        "us_each": 424.57
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1597,
+        "us_each": 31.94
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1454,
+        "us_each": 145.44
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0476,
+        "us_each": 47.61
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.029,
+        "us_each": 29.03
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0265,
+        "us_each": 26.46
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1454,
+        "us_each": 145.44
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8393,
+        "us_each": 839.35
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.029,
+        "us_each": 29.03
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0265,
+        "us_each": 26.46
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0476,
+        "us_each": 47.61
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1597,
+        "us_each": 31.94
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.8409,
+        "us_each": 60.01
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1998,
+        "us_each": 43.13
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2666,
+        "us_each": 162.57
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4246,
+        "us_each": 424.57
+      }
+    ],
+    "wall_elapsed": 30.5
+  },
+  {
+    "cfg": 8,
+    "steps": 81,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2479,
+        "us_each": 162.24
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.3919,
+        "us_each": 64.84
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.2739,
+        "us_each": 44.59
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8411,
+        "us_each": 841.07
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4218,
+        "us_each": 421.82
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1722,
+        "us_each": 34.43
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1438,
+        "us_each": 143.85
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0506,
+        "us_each": 50.58
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0303,
+        "us_each": 30.34
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0297,
+        "us_each": 29.7
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0297,
+        "us_each": 29.7
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0303,
+        "us_each": 30.34
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0506,
+        "us_each": 50.58
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1438,
+        "us_each": 143.85
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8411,
+        "us_each": 841.07
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1722,
+        "us_each": 34.43
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.3919,
+        "us_each": 64.84
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)2, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.2739,
+        "us_each": 44.59
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2479,
+        "us_each": 162.24
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4218,
+        "us_each": 421.82
+      }
+    ],
+    "wall_elapsed": 29.9
+  },
+  {
+    "cfg": 9,
+    "steps": 95,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.05,
+        "ms_per_step": 9.2519,
+        "us_each": 162.16
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 104,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 114.11,
+        "ms_per_step": 7.2468,
+        "us_each": 63.51
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 136,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.2244,
+        "us_each": 43.62
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.838,
+        "us_each": 838.03
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.01,
+        "ms_per_step": 0.4281,
+        "us_each": 423.65
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 96,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.05,
+        "ms_per_step": 0.1868,
+        "us_each": 36.96
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1419,
+        "us_each": 141.86
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 160,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.048,
+        "us_each": 47.96
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 64,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0297,
+        "us_each": 29.7
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 72,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0296,
+        "us_each": 29.64
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1419,
+        "us_each": 141.86
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.838,
+        "us_each": 838.03
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 64,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0297,
+        "us_each": 29.7
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 72,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0296,
+        "us_each": 29.64
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 160,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.048,
+        "us_each": 47.96
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.05,
+        "ms_per_step": 9.2519,
+        "us_each": 162.16
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 96,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 5.05,
+        "ms_per_step": 0.1868,
+        "us_each": 36.96
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 104,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 114.11,
+        "ms_per_step": 7.2468,
+        "us_each": 63.51
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 136,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.2244,
+        "us_each": 43.62
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.01,
+        "ms_per_step": 0.4281,
+        "us_each": 423.65
+      }
+    ],
+    "wall_elapsed": 30.5
+  },
+  {
+    "cfg": 10,
+    "steps": 101,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2822,
+        "us_each": 162.85
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 104,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.6641,
+        "us_each": 58.46
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 136,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1645,
+        "us_each": 42.44
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8338,
+        "us_each": 833.83
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4255,
+        "us_each": 425.48
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 96,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1676,
+        "us_each": 33.52
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1457,
+        "us_each": 145.71
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 160,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0468,
+        "us_each": 46.81
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 72,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0283,
+        "us_each": 28.27
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 64,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0281,
+        "us_each": 28.11
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1457,
+        "us_each": 145.71
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8338,
+        "us_each": 833.83
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 64,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0281,
+        "us_each": 28.11
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 72,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0283,
+        "us_each": 28.27
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 160,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0468,
+        "us_each": 46.81
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.2822,
+        "us_each": 162.85
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 96,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1676,
+        "us_each": 33.52
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 104,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.6641,
+        "us_each": 58.46
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 136,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1645,
+        "us_each": 42.44
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4255,
+        "us_each": 425.48
+      }
+    ],
+    "wall_elapsed": 30.5
+  },
+  {
+    "cfg": 11,
+    "steps": 95,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 114.0,
+        "ms_per_step": 10.1554,
+        "us_each": 89.08
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.1503,
+        "us_each": 160.53
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.9608,
+        "us_each": 58.06
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8264,
+        "us_each": 826.42
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4047,
+        "us_each": 404.68
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1715,
+        "us_each": 34.29
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1371,
+        "us_each": 137.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0644,
+        "us_each": 64.38
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0311,
+        "us_each": 31.06
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0248,
+        "us_each": 24.81
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 256,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0248,
+        "us_each": 24.81
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 288,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0311,
+        "us_each": 31.06
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 640,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0644,
+        "us_each": 64.38
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1371,
+        "us_each": 137.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8264,
+        "us_each": 826.42
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 384,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1715,
+        "us_each": 34.29
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 416,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 114.0,
+        "ms_per_step": 10.1554,
+        "us_each": 89.08
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)5, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 544,
+        "blockX": 32,
+        "blockY": 5,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.9608,
+        "us_each": 58.06
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.1503,
+        "us_each": 160.53
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4047,
+        "us_each": 404.68
+      }
+    ],
+    "wall_elapsed": 30.9
+  },
+  {
+    "cfg": 12,
+    "steps": 92,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.11,
+        "ms_per_step": 9.2193,
+        "us_each": 161.43
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.22,
+        "ms_per_step": 8.2297,
+        "us_each": 72.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.3974,
+        "us_each": 47.01
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8341,
+        "us_each": 834.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.02,
+        "ms_per_step": 0.4224,
+        "us_each": 413.39
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.11,
+        "ms_per_step": 0.2143,
+        "us_each": 41.94
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1414,
+        "us_each": 141.39
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0518,
+        "us_each": 51.78
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.028,
+        "us_each": 28.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0239,
+        "us_each": 23.9
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1414,
+        "us_each": 141.39
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8341,
+        "us_each": 834.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0239,
+        "us_each": 23.9
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.028,
+        "us_each": 28.05
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0518,
+        "us_each": 51.78
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.11,
+        "ms_per_step": 0.2143,
+        "us_each": 41.94
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.22,
+        "ms_per_step": 8.2297,
+        "us_each": 72.05
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)6, (int)1, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.3974,
+        "us_each": 47.01
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.11,
+        "ms_per_step": 9.2193,
+        "us_each": 161.43
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.02,
+        "ms_per_step": 0.4224,
+        "us_each": 413.39
+      }
+    ],
+    "wall_elapsed": 30.9
+  },
+  {
+    "cfg": 13,
+    "steps": 94,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.3377,
+        "us_each": 163.82
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.2595,
+        "us_each": 54.91
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8563,
+        "us_each": 56.0
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8366,
+        "us_each": 836.65
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4408,
+        "us_each": 440.82
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1509,
+        "us_each": 30.18
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1491,
+        "us_each": 149.11
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0572,
+        "us_each": 57.25
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0248,
+        "us_each": 24.83
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0241,
+        "us_each": 24.09
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0241,
+        "us_each": 24.09
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0248,
+        "us_each": 24.83
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0572,
+        "us_each": 57.25
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1491,
+        "us_each": 149.11
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8366,
+        "us_each": 836.65
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1509,
+        "us_each": 30.18
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.0,
+        "ms_per_step": 6.2595,
+        "us_each": 54.91
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)3, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.8563,
+        "us_each": 56.0
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.3377,
+        "us_each": 163.82
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4408,
+        "us_each": 440.82
+      }
+    ],
+    "wall_elapsed": 30.2
+  },
+  {
+    "cfg": 14,
+    "steps": 114,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.228,
+        "us_each": 161.89
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.7955,
+        "us_each": 68.38
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.4191,
+        "us_each": 47.43
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.834,
+        "us_each": 833.95
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4199,
+        "us_each": 419.89
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1712,
+        "us_each": 34.24
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1437,
+        "us_each": 143.74
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0527,
+        "us_each": 52.75
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0276,
+        "us_each": 27.63
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.027,
+        "us_each": 27.04
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 128,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.027,
+        "us_each": 27.04
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 144,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0276,
+        "us_each": 27.63
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 320,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0527,
+        "us_each": 52.75
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1437,
+        "us_each": 143.74
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.834,
+        "us_each": 833.95
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 192,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 5.0,
+        "ms_per_step": 0.1712,
+        "us_each": 34.24
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 114.0,
+        "ms_per_step": 7.7955,
+        "us_each": 68.38
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)1, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 272,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.4191,
+        "us_each": 47.43
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.0,
+        "ms_per_step": 9.228,
+        "us_each": 161.89
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.4199,
+        "us_each": 419.89
+      }
+    ],
+    "wall_elapsed": 32.0
+  },
+  {
+    "cfg": 15,
+    "steps": 102,
+    "groups": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.05,
+        "ms_per_step": 9.255,
+        "us_each": 162.23
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 104,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.1,
+        "ms_per_step": 6.9259,
+        "us_each": 60.7
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 136,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1999,
+        "us_each": 43.14
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8362,
+        "us_each": 836.15
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.01,
+        "ms_per_step": 0.4261,
+        "us_each": 421.94
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 96,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.05,
+        "ms_per_step": 0.1705,
+        "us_each": 33.76
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1447,
+        "us_each": 144.68
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 160,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0486,
+        "us_each": 48.56
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 72,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0275,
+        "us_each": 27.54
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 64,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0259,
+        "us_each": 25.91
+      }
+    ],
+    "output_head_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 208,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.1447,
+        "us_each": 144.68
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 6314,
+        "blockX": 32,
+        "blockY": 3,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.8362,
+        "us_each": 836.15
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 64,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0259,
+        "us_each": 25.91
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 72,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0275,
+        "us_each": 27.54
+      },
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 160,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 1.0,
+        "ms_per_step": 0.0486,
+        "us_each": 48.56
+      }
+    ],
+    "draft_small": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 96,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 5.05,
+        "ms_per_step": 0.1705,
+        "us_each": 33.76
+      }
+    ],
+    "wo_ffn_combined": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 104,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 114.1,
+        "ms_per_step": 6.9259,
+        "us_each": 60.7
+      }
+    ],
+    "qkv_gate": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)2, (bool)1, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 136,
+        "blockX": 32,
+        "blockY": 6,
+        "count_per_step": 51.0,
+        "ms_per_step": 2.1999,
+        "us_each": 43.14
+      }
+    ],
+    "swiglu_ref": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 624,
+        "blockX": 32,
+        "blockY": 2,
+        "count_per_step": 57.05,
+        "ms_per_step": 9.255,
+        "us_each": 162.23
+      }
+    ],
+    "part": [
+      {
+        "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)4, (int)1, (bool)1, (bool)0, (bool)0, (bool)1>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+        "gridY": 3157,
+        "blockX": 32,
+        "blockY": 4,
+        "count_per_step": 1.01,
+        "ms_per_step": 0.4261,
+        "us_each": 421.94
+      }
+    ],
+    "wall_elapsed": 30.7
+  }
+]

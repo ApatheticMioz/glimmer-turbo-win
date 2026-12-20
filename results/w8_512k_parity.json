@@ -1,0 +1,72 @@
+{
+  "method": "512K full-message parity: same deterministic serve_bench corpus prompt (fixed start=12345, target520000, salt=parity512), seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, max_tokens64, old v0.1.0 DLL vs new v0.2.0 W8 DLL, fresh LPROF=0 server processes; full choices[0].message retained; message_sha256 = SHA-256 of canonical JSON ensure_ascii=False sort_keys=True separators=(',',':').",
+  "cases": {
+    "old": {
+      "returncode": 0,
+      "wall_outer_s": 985.5,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "[document parity512]\nn comparison to the art of a miniature\npainter. To make this latter observation quite exact we must not use the\nterm miniature in its restricted sense, and must think rather of Memling\nat one end of the history of painting and Meissonier at the other,"
+      },
+      "message_sha256": "609b04962a89561df398f5a59b1971a8d49dc8e0f08e40f26b9e805fd3e5ab89",
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 505540,
+        "total_tokens": 505604,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 505540,
+        "prompt_ms": 967159.577,
+        "prompt_per_token_ms": 1.9131217648455119,
+        "prompt_per_second": 522.705882278618,
+        "predicted_n": 64,
+        "predicted_ms": 486.341,
+        "predicted_per_token_ms": 7.7196984126984125,
+        "predicted_per_second": 129.53873927964125,
+        "draft_n": 105,
+        "draft_n_accepted": 56
+      },
+      "finish": "length",
+      "stdout_tail": ": 105, \"draft_accepted\": 56, \"reasoning\": \"[document parity512]\\nn comparison to the art of a miniature\\npainter. To make this latter observation quite exact we must not use the\\nterm miniature in its restricted sense, and must think rather of Me\", \"content\": \"\", \"finish\": \"length\", \"resp_sha256\": \"e646372f0c8a07e7f744b6198fb4d3fb2fee1c56793e6b3ca2cf9e6d0798b258\", \"reasoning_len\": 272, \"content_len\": 0, \"message_sha256\": \"609b04962a89561df398f5a59b1971a8d49dc8e0f08e40f26b9e805fd3e5ab89\"}\nexit=0\n"
+    },
+    "new": {
+      "returncode": 0,
+      "wall_outer_s": 873.8,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "[document parity512]\nn comparison to the art of a miniature\npainter. To make this latter observation quite exact we must not use the\nterm miniature in its restricted sense, and must think rather of Memling\nat one end of the history of painting and Meissonier at the other,"
+      },
+      "message_sha256": "609b04962a89561df398f5a59b1971a8d49dc8e0f08e40f26b9e805fd3e5ab89",
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 505540,
+        "total_tokens": 505604,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 505540,
+        "prompt_ms": 853640.904,
+        "prompt_per_token_ms": 1.688572425525181,
+        "prompt_per_second": 592.2162324124056,
+        "predicted_n": 64,
+        "predicted_ms": 455.365,
+        "predicted_per_token_ms": 7.228015873015873,
+        "predicted_per_second": 138.35055395122595,
+        "draft_n": 105,
+        "draft_n_accepted": 56
+      },
+      "finish": "length",
+      "stdout_tail": ": 105, \"draft_accepted\": 56, \"reasoning\": \"[document parity512]\\nn comparison to the art of a miniature\\npainter. To make this latter observation quite exact we must not use the\\nterm miniature in its restricted sense, and must think rather of Me\", \"content\": \"\", \"finish\": \"length\", \"resp_sha256\": \"e646372f0c8a07e7f744b6198fb4d3fb2fee1c56793e6b3ca2cf9e6d0798b258\", \"reasoning_len\": 272, \"content_len\": 0, \"message_sha256\": \"609b04962a89561df398f5a59b1971a8d49dc8e0f08e40f26b9e805fd3e5ab89\"}\nexit=0\n"
+    }
+  },
+  "message_sha256_equal": true
+}

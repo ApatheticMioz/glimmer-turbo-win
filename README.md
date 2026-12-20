@@ -67,8 +67,8 @@ canonical message JSON SHA-256 and draft counts at 648-token/512-out (`022d303a.
 (`6701ce72...`) and 119,388-token/256-out (`24e7cab4...`); the latter rerun measured step
 **33,280.0 -> 32,417.3 us (-2.59%)** and decode **333.82 -> 343.03 tok/s (+2.76%)**. Nsight at ~32K:
 global long-attention kernel 14.774 -> 14.095 ms (-4.6%), prefill attention -2.30%. Full evidence
-`results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`.
-512K W8 rebenchmark (`results/w8_512k_needle.json`, unpaired 520,463-token prompt/64 out): wall
+`results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`,
+`results/w8_512k_parity.json`. 512K W8 rebenchmark (`results/w8_512k_needle.json`, unpaired 520,463-token prompt/64 out): wall
 837.58 s, prefill **622.37 tok/s** (old ref 587.33), decode **123.04 tok/s** at 40.0% acceptance
 (54/135, mean len 7.00) vs old 73.24 at 21.3% (48/225, len 4.20); estimated per-step ~56.0 vs
 ~56.5 ms despite +1.5% longer prompt, so decode TPS rise is mostly acceptance and no large 512K
@@ -103,7 +103,7 @@ streams). One RTX 3090 / 24 GB card is the tested target hardware. Vision on CPU
 ## Quick start
 
 **Prebuilt binary (optional):** download `glimmer-turbo-win-cu131-sm86.zip` from the
-[latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (v0.2.0, SHA-256
+[latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (v0.2.1, SHA-256
 `7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`; contains the exact binaries
 measured for `RESULTS.md` with the accepted long-context W=8 attention patch applied, per-file hashes
 in `README-release.txt`), extract it into this repo's root
@@ -172,11 +172,43 @@ single-request; `-Np 2` uses standard DFlash-2 drafting (~113-125 tok/s single s
   (Apache-2.0, see `LICENSE.apache-2.0`).
 - `proxy/anthropic_compat_proxy.py` - FastAPI/aiohttp compatibility proxy.
 - `LICENSE` - MIT for this repo's original code; `LICENSE.llama.cpp` and
-  `LICENSE.upstream-glimmer-turbo` for upstream components.
+  `LICENSE.upstream-glimmer-turbo` for upstream components; `LICENSE.apache-2.0` for the
+  Meta-derived Muse Glimmer chat template (`config/glimmer-compat.jinja`, provenance in `NOTICE.md`).
+- `CITATION.cff` / `SECURITY.md` - citation metadata and security/exposure guidance.
+- `scripts/build.ps1` verifies the SHA-256 of both patches and the four pinned patched CUDA files
+  (`smallops.cu`, `smallops-fattn.cuh`, `u4.cu`, `u4-kernels.cuh`) before compiling.
 - `bench/` - production-sampling benchmarks: `serve_bench.py` (long-context prefill/decode, needle,
   asymmetric concurrency), `eval_suite.py` (GPQA/GSM8K/HumanEval; **executes model-generated Python
   unsandboxed - run only in an isolated environment**), `effort_bench.py`, `vision_probe.py`,
   `tool_probe.py`, `legacy_compat_replay.py`, `roofline.py`.
+
+## Scope, parity and known limitations (updated 2026-12-20)
+
+- **Platform scope:** tested only on native Windows 11, RTX 3090 24 GB (sm_86), CUDA 13.1, MSVC 19.44;
+  no Linux/WSL parity, Blackwell/Ada or newer GPU claims. GPU power limit was kept at 262.5 W.
+- **512K context:** 524,288 tokens fits only with q8_0 KV (~3.45 GiB) + CPU-offloaded vision
+  (~20.4-20.6 GiB used); 1M q8_0 KV does not fit 24 GB. Separate SWA/global KV types or q4_1 global KV
+  could reduce VRAM/traffic but change numerics and require a new accuracy audit (llama.cpp PR #35154).
+- **W8 attention:** the accepted `patches/glimmer-w8-attn.patch` changes only query-row grouping in
+  `smallops_attn`; retained full-message parity is in `results/w8_parity_full.json` (648, 31,410 and
+  119,388 prompt-token cases). 512K paired full-message parity is retained in
+  `results/w8_512k_parity.json` (same 505,540-token prompt, identical message SHA-256 and draft counts
+  56/105; sequential old->new run showed prefill 522.71->592.22 tok/s and decode 129.54->138.35 tok/s,
+  with order/clock caveat).
+- **Q4U residual:** small-grid Q4U kernels remain ~15% below the swiglu kernel bandwidth (block-count
+  imbalance/overhead); tested safe schedule, prefetch, cache-operator, pipeline, column-split, and
+  fusion attempts are documented with negative results in `RESULTS.md`.
+- **DFlash-2 / speculative:** upstream reports long-context DFlash-2 acceptance sensitivity on this
+  model (llama.cpp issue #35260); separate logit-scaling findings in ExLlamaV3 PR #803 were checked by
+  the native glimmer-turbo path (the retained 119K/512K acceptance runs are recorded). Alternate tree
+  selectors/confidence heads remain research, not deployed.
+- **Related community work (external, not locally reproduced):** `danbunnell/muse-glimmer-1.5-rtx3090`
+  (ExLlamaV3/Linux, different 4.0bpw EXL3 quantization, claims 512K/1M and different speeds),
+  `bgeneto/muse-glimmer-3090` (Linux/WSL2 Docker concurrency), `lifeidle/muse-glimmer-1.5-30b-benchmarks`
+  (cross-hardware matrix). Quantization, platform, context, sampling and hardware differ; compare raw
+  configs, not headline tok/s. Our unique claims are native Windows build/release, verified hashes,
+  bit-identical W8 patch with retained parity, strict visible-content quality suite, mixed-protocol
+  compatibility proxy, and honest negative evidence.
 
 ## Security / provenance
 
