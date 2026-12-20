@@ -3,8 +3,8 @@
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
 MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. Baseline runs used a custom
 MSI Afterburner profile at **262.5 W** (75% power limit, undervolt/V-F curve, +250 MHz memory offset,
-fan curve); a paired stock 350 W profile comparison is in "Hardware profile comparison" below.
-Community references at 365-420 W + memory OC are not directly comparable. All decode numbers are at
+fan curve); a paired stock 350 W profile comparison is in "Hardware profile comparison" below; the
+live card power cap was observed at **262.50 W** during the v0.3.0 audit. Community references at 365-420 W + memory OC are not directly comparable. All decode numbers are at
 the model authors' recommended sampling **temperature 1.0, top_p 0.95, top_k 64, min_p 0.0** unless
 marked low-effort/greedy.
 
@@ -13,31 +13,42 @@ are **wall-derived** (`completion_tokens / wall_s`); long-context 32K/126K/513K 
 numbers are llama.cpp **server timings** (`prompt_per_second` / `predicted_per_second`). Both are
 labelled explicitly below.
 
-**Corrections, 2026-12-20.** An earlier version of this file quoted 18/20 = 90.0% for
-GPQA-Diamond from the first 20 rows and cited a "vendor 90.91%" that does not exist for this
-model. The full 100-row result is 83/100 strict, or 83/88 among answers that finished; the
-quality section below explains the split and the truncations. The 512K paired run has 8 decode
-steps, so its step time is 56.92 ms new against 60.79 ms old (-6.37%), not "~56.0 vs ~56.5 ms".
-The unpaired 520,463-token run has 10 steps, or 51.20 ms/step. Two external figures were also
-corrected (DeepSWE 74.1 vs 61.8; Terminal-Bench 4.1 34.8% vs 21.2%), and text claiming to know
-which Afterburner profile is currently loaded was removed. The extra-80 GPQA file and the partial
-65K retry probe are now in `results/` and the manifest (94 files).
+**Corrections, 2026-12-20.** An earlier version of this file quoted the first-20
+subset as a 90% headline and cited a vendor GPQA percentage that does not exist for this model.
+The full 100-row result is 83/100 strict, or 83/88 among answers that finished; the quality
+section below explains the split and the truncations. The 512K paired run has 8 decode steps,
+so its step time is 56.92 ms new against 60.79 ms old (-6.37%), not the earlier rough per-step
+range. The unpaired 520,463-token run has 10 steps, or 51.20 ms/step. Two external figures were
+also corrected (DeepSWE 74.1 vs 61.8; Terminal-Bench 4.1 34.8% vs 21.2%), and text claiming to
+know which Afterburner profile is currently loaded was removed. The extra-80 GPQA file, the
+partial 65K retry probe, the v0.3.0 long-context evidence/summary and the rejected-experiment
+audit are in `results/` and the manifest (97 evidence files).
 
 **Build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp
-`e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`) plus the
-bit-identical long-context patch `patches/glimmer-w8-attn.patch` (SHA-256
-`01fa09db...9ead`, v0.2.0; v0.1.0 baseline throughput/quality/comparison results were measured before
-it on the v0.1.0 DLL, while W8 parity/timing, real-agentic tree/profile and 768K results were measured
-on the shipped W8 DLL `ecd92e74...1977`; W8 is bit-identical at four retained parity prompts, not
-retested for every pre-W8 table); compiled natively with MSVC 19.44 + CUDA 13.1 (`sm_86`). Models: official Meta
+`e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`) plus
+`patches/glimmer-w8-attn.patch` (SHA-256 `01fa09db...9ead`, v0.2.0) and the incremental
+`patches/glimmer-v030-longctx.patch` (SHA-256
+`c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35`, 105,292 B, 24 files,
+v0.3.0); compiled natively with MSVC 19.44 + CUDA 13.1 (`sm_86`). v0.3.0 `ggml-cuda.dll`
+SHA-256 `f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71` (70,793,216 B) and
+`llama-server.exe` SHA-256 `e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a`.
+v0.1.0 baseline throughput/quality/comparison results were measured before the W8/v0.3.0 patches;
+v0.2.0 W8 parity/timing and 768K results used the W8 DLL `ecd92e74...1977`; v0.3.0 505K/1M/GPQA
+spot/UD-Q4_K_XL results use the v0.3.0 DLL (see the v0.3.0 section below). Models: official Meta
 `meta-models/Muse-Glimmer-1.5-30B-GGUF` revision `916bf4e6737f6e99751310a7d4c569f21da516aa` - INT4
 Q4_K target 15,686,273,440 B (`ded20b3b...deb91`), DFlash-2 drafter 1,883,980,192 B
 (`f60ab6de...61d2`), INT4 vision mmproj 1,664,293,760 B (`7b7ccaf0...2827`), all SHA-256 verified.
-Config: `-c 524288 -ctk q8_0 -ctv q8_0 -fa on -np 1`, `SPEC_TREE_N=32`,
+Config (v0.3.0 512K default): `-c 524288 -ctk q8_0 -ctv q8_0 -ctks q8_0 -ctvs q8_0 -fa on -np 1`,
+`GLIMMER_Q8_ATTN=1`, `GLIMMER_MASK_FREE=1`, `SPEC_TREE_N=32`,
 `SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, CPU-offloaded vision.
-Load 14-22 s; GPU memory 20,836-21,134 MiB used (~20.4-20.6 GiB, desktop/profile-dependent) with ~3.1-3.4 GiB free.
-Some older result files record `"model": "qwen4-35b-a3b"`. That was a leftover alias from the Qwen4 setup on this machine; the server was running Muse Glimmer 1.5 for those runs. `scripts/start.ps1` now exposes only `muse-glimmer-1.5-30b`.
+1M modes: `-c 1048576 -ctk q4_1 -ctv q4_1 -ctks q8_0 -ctvs q8_0` (`-Mode 1m`, `SPEC_TREE_N=16`)
+or `-ctk q8_0 -ctv q4_1 -ctks q8_0 -ctvs q8_0` (`-Mode 1m-q8k`, `SPEC_TREE_N=16`).
+Load 17.7-23.7 s; 512K idle GPU 18,796-20,284 MiB used depending on KV combo/mask-free; 1M
+q4_1/q4_1 idle 20,922 MiB used / 3,401 MiB free; 1M q8_0/q4_1 idle 22,318 MiB used / 2,005 MiB free.
+Some older result files record `"model": "qwen4-35b-a3b"`. That was a leftover alias from the Qwen4
+setup on this machine; the server was running Muse Glimmer 1.5 for those runs. `scripts/start.ps1`
+now exposes only `muse-glimmer-1.5-30b`.
 
 ## Throughput
 
@@ -343,15 +354,168 @@ regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a lar
 Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`,
 `results/w8_512k_needle.json`, `results/knob_sweep.json`, `results/u4_nt1nw3nv1_attempt.json`, `results/u4_unitprefetch_attempt.json`, `results/u4_cs_attempt.json`, `results/u4_pipe_attempt.json`, `results/u4_split8_attempt.json`.
 
+## v0.3.0 accepted long-context bundle (mask-free attention + hybrid SWA/global KV + Q8_blk + Windows mmap fix)
+
+**Artifacts and verification (2026-12-20).** Incremental `patches/glimmer-v030-longctx.patch`
+(SHA-256 `c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35`, 105,292 B,
+24 files, +1,280/-193) applied over the pinned llama.cpp tarball + `glimmer-turbo.patch` +
+`glimmer-w8-attn.patch`: a fresh temporary mirror extraction passes `git apply --check`
+(exit 0), applies cleanly, and matches all 24 source file SHA-256 hashes to the build tree.
+v0.3.0 `ggml-cuda.dll` SHA-256 `f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71`
+(70,793,216 B); `llama-server.exe` SHA-256
+`e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a` (11,264 B); rollback W8 DLL
+`ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977` (70,227,456 B). Prebuilt
+v0.3.0 release asset `glimmer-turbo-win-cu131-sm86.zip` SHA-256
+`323278da9c768155783f860e291adf67c2f20ed29aadc9f320698260f13f1a47` (64,003,341 B; local build
+file `glimmer-turbo-win-cu131-sm86-v0.3.0.zip`; 9 runtime binaries + `README-release.txt`, no NVIDIA
+DLLs). Feature
+kill-switches: `GLIMMER_Q8_ATTN=1` default (0 keeps dense 2-plane Q), `GLIMMER_MASK_FREE=1`
+default (0 restores dense F16 KQ masks). Public sanitized evidence:
+`results/glimmer_v030_512k_1m.json` (includes all 52 parsed `cuobjdump` entries, source hashes,
+loads, benchmarks); machine-checked proofs: `proofs/verify_kernel_proofs.py`.
+
+**Kernel resources (`cuobjdump --dump-resource-usage`, sm_86, 52 `smallops_attn*` kernels).**
+Key kernels:
+
+| Kernel | REG | STACK | SHARED | LOCAL |
+|---|---:|---:|---:|---:|
+| `smallops_attn_q8blk_maskfree<4, KQ4, VQ4>` (8 instances) | 249-255 | **0** | 38,912-43,008 | 0 |
+| `smallops_attn_q8blk_maskfree<4,0,1>` | 252 | **0** | 41,984 | 0 |
+| `smallops_attn_q8blk_w16_maskfree<1,1>` | 128 | 40 | 39,936 | 0 |
+| `smallops_attn_q8blk_w16_maskfree<0,1>` | 128 | 32 | 43,008 | 0 |
+| `smallops_attn_q8blk_w16_maskfree<1,0>` | 128 | 40 | 44,032 | 0 |
+| `smallops_attn_q8blk_w16_maskfree<0,0>` | 128 | 24 | 47,104 | 0 |
+| non-Q8_blk `smallops_attn_maskfree<4/8,*>` | 255 | 0-56 | 38,912-46,080 | 0 |
+
+W16 mask-free adds only 8 B stack over non-maskfree W16 (24-40 B vs 16-32 B) at the same 128
+registers. `get_alloc_size` returns `ggml_nbytes(dst)` for compact-mask nodes (avoids reserving
+unused dense F16 K/V temp during graph reserve); the compute-time fail-closed `GGML_ABORT` in
+`ggml_cuda_flash_attn_ext` and CPU op guard remain.
+
+**Windows RAM / mmap WorkingSet fix.** `llama-server` WorkingSet was **16,468.5 MiB before the
+fix -> 3,071.5-3,177.5 MiB after** at 120K tokens; v0.3.0 held **2,897-3,347 MiB** from 32K
+through 1M despite the ~14.6 GiB model file (~13.3-16.9 GiB host RAM avoided). This works
+because mmap views are released when all tensors are GPU-offloaded; partial CPU offload keeps
+the mappings.
+
+**Mask-free attention measured savings (load/idle, 2 s settle):**
+
+| Config | WorkingSet MiB | Private MiB | GPU used / free MiB | Notes |
+|---|---:|---:|---|---|
+| 512K q4_1/q4_1 MF=1 | 3,090.0 | 22,877.1 | 18,752 / 5,571 | -510.2 WS, -1,145.8 private, -754 GPU vs MF=0 |
+| 512K q4_1/q4_1 MF=0 | 3,600.2 | 24,022.9 | 19,506 / 4,817 | dense fallback |
+| 512K q8_0/q8_0 MF=1 | 3,088.5 | 24,333.8 | 20,177 / 4,146 | |
+| 1M q4_1/q4_1 MF=1 | 3,143.2 | 25,012.9 | 20,922 / **3,401** | -1,021.7 WS, -2,685.0 private, -1,598 GPU vs MF=0 |
+| 1M q4_1/q4_1 MF=0 | 4,164.9 | 27,697.9 | 22,520 / 1,803 | dense fallback |
+| 1M q8_0/q4_1 MF=1 | 3,143.5 | 26,473.0 | 22,318 / **2,005** | |
+| 1M q8_0/q4_1 MF=0 | 4,164.7 | 29,155.6 | 23,886 / 437 | |
+
+The measured deltas are close to the dense F16 mask theoretical size (512 MiB at 512K, 1,024 MiB
+at 1M) with allocator/graph-reserve effects included. Prefill mask traffic at 1M (`-ub 512`)
+drops from ~1.0005 TiB to 4.00 GiB (256x). Mask-free is a memory enabler, not a decode speedup;
+it requires single stream, so `-np 2` non-unified servers fall back safely to dense masks.
+
+**505K Q8/Q8 head-to-head (505,540-token prompt, seed 2026, jinja template, max 256):**
+
+| Metric | `w8_orig` baseline | v0.3.0 MF+Q8_blk+W16 | Delta |
+|---|---:|---:|---:|
+| Prompt tokens | 505,540 | 505,540 | = |
+| Prefill tok/s | 569.26 | **686.45** | **+20.6%** |
+| Decode tok/s | 168.87 | **223.50** | +32.3% |
+| Draft accepted/generated | 230/367 (62.7%) | 234/315 (74.3%) | trajectory differs |
+| lprof `srv.step` mean | 60.94 ms (p50 57.89) | **54.40 ms (p50 51.06)** | **-10.7% mean / -11.8% p50** |
+| Full message SHA-256 | `75e002f8...a05` | `75e002f8...a05` | **bit-exact** |
+| Idle VRAM / WorkingSet | - | 20,284 MiB used (4,039 free), WS 3,089.2 MiB | |
+
+The decode tok/s rise includes higher draft acceptance on this trajectory while the final full
+message SHA-256 is identical, so the clean kernel-latency delta is the lprof step mean -10.73%
+and p50 -11.82%; prefill +20.59% is direct.
+
+**505K Q4_1/Q4_1 + SWA Q8_0 (middle/long-context config):** 506,072 prompt tokens, prefill
+**657.22 tok/s** (770,016 ms), turn1 decode 512 tokens at 71.74 tok/s (draft 377/2026 = 18.6%),
+lprof `srv.step` mean **52.88 ms** (p50 51.70, p95 58.63), active VRAM max 19,698 MiB (free min
+4,625), idle WS 3,088.6 MiB. **Needle verbatim recall TRUE**: `NEEDLE-C505-Q4-512K-9F3A`
+appeared verbatim in the full assistant message reasoning trace (512-token cap left visible
+content empty, `finish=length`). **3-turn cached tool call PASS**: turn 2 prompt 506,612 tokens
+with **506,067 cached**, finish `tool_calls`, `get_weather {"city":"Paris"}`, `tool_call_ok=true`;
+turn 3 prompt 507,094 tokens with **507,038 cached**, 260 completion tokens, finish `stop`, visible
+content `"It is sunny in Paris at 17°C."`, wall 3.666 s.
+
+**512K `-np 2` (no `-kvu`, Q4_1/Q4_1, mask-free env=1):** server reports `n_slots = 2,
+n_ctx_slot = 262144, kv_unified = 'false'` (each 262,144, not two 512K slots). Idle VRAM 19,281 MiB
+used / 5,042 free (MF=0 19,251 used; compact mask is inactive for n_stream=2, safe dense fallback).
+Two concurrent ~1.4K prompts + 64-token replies passed (walls 2.752 s / 2.729 s, prefill
+688.6/689.6 tok/s, decode 82.9/85.9 tok/s, markers present), active VRAM max 19,470 MiB / free
+min 4,853 MiB; no log errors.
+
+**TRUE 1M context (`-c 1048576`, q4_1/q4_1 + SWA q8_0/q8_0, `SPEC_TREE_N=16`, mask-free + Q8_blk).**
+Loads cleanly in 23.73 s with 3,538 MiB free idle (20,785 used), WorkingSet 3,143.7 MiB, private
+25,012.5 MiB. Real needle test: prompt **856,289 tokens** (target 880K, depth 0.5), max 256 output;
+**verbatim needle recall TRUE** (`NEEDLE-MEGA-1M-7C4E-872K` in reasoning trace, `finish=length`
+content empty at cap, graded against full message). Prefill **468.47 tok/s** (1,827,836.7 ms),
+decode **57.96 tok/s** (4,399.5 ms / 256 tokens; draft 194/915 accepted = 21.2%), lprof `srv.step`
+mean **72.16 ms** (p50 69.88, p95 79.46). Active VRAM max 21,951 MiB / free min 2,372 MiB.
+Honest scope: full 856K prefill was run on q4_1/q4_1 only; q8_0/q4_1 was load/VRAM-verified
+(2,005 MiB free) but not given a second 30-minute prefill; `SPEC_TREE_N=16` vs 32 was not
+repeated separately at 1M.
+
+**GPQA rows 0..9 spot check (reasoning_effort=high, max_tokens=8192, jinja, ctx 32768, seed 2026):**
+both v0.3.0 configs scored **9/10** (`q4_1/q4_1` and `q8_0/q8_0`) vs **8/10** baseline strict on
+the same rows; row 4 now passes strictly and row 9 remains `finish=length` with no answer. This is
+a spot check, not a full N=100 rerun; `glimmer_gpqa_extra80_summary.json` documents the N=100
+provenance caveats.
+
+**Unsloth `UD-Q4_K_XL` probe (non-Q4U finding):** file size 15,686,273,120 B, 731 tensors
+(418 Q4_K + 313 F32; no Q4_U types in file). `glimmer-turbo` v0.3.0 loads it cleanly in 15.64 s,
+idle VRAM 15,777 MiB used / 8,546 free, WorkingSet 2,896.9 MiB, no log errors/warnings. The
+quantizer has non-uniform dynamic scales, so Q4_U packing converts no Q4_K tensors (no packing
+failure; it is not a Q4_U model). Short 1,396-token probe without draft: prefill 927.1 tok/s,
+decode 36.5 tok/s, coherent answer.
+
+**Rejected follow-ups and proofs (`results/glimmer_w16_occ2_rejected.json`).**
+- Occupancy-2/W16 128-reg attention experiment (32K/120K/256K/505K): **rejected**, baseline
+  restored byte-exact (`ggml-cuda.dll` `ecd92e74...1977`). `w8_occ2_parity` (128 reg, 16 B stack,
+  46,592 B shared) and `w16_parity` matched 648/32K/120K/256K but were equal/slower (e.g. 256K
+  `w16_parity` step 47.0-48.9 ms vs 39.49 ms `w8_orig`; 505K `w16_parity` 77.81 ms vs 58.08 ms).
+  `w16_82sm` and `w8_occ2` were not bit-exact (32K diff at char 102, 256K different 41-vs-20-chunk
+  decode association; 505K same final SHA was coincidence). Nsight 32K substitute: `w16_82sm`
+  kernel time 1,648.32 ms vs 1,613.48 ms (+2.16%), total traced 18,729.4 vs 18,597.0 ms (+0.71%);
+  `ncu` attach failed `ERR_NVGPUCTRPERM` (no elevation attempted). 120K/256K/505K prefill deltas
+  below ~8% are within same-kernel control noise (e.g. 805.0 vs 880.9 tok/s).
+- Single-plane per-block-32 INT8 Q (`GLIMMER_Q8_ATTN=1`): **adopted**; QK IMMA per warp per
+  64-row batch 64 -> 32 (total MMA 128 -> 96), compile model predicts W16 1.300x / W8 1.325x
+  with 128 regs, 8 B stack, 47,104 B shared. On Q4_1 K the added Q8_blk error is numerically free
+  (KLD delta <=0.5%, output rel-L2 delta <=0.15%); on Q8 K it adds a second quantization error
+  (KLD does not go below 1e-4 in sharp/heavytail distributions).
+- INT8 PV: **killed** by numerical risk and issue-bound SASS. On q8_0 V per-head PV error increment
+  is 1.146e-2 (31x production f16 PV); on q4_1 V uncentered unsigned q has a DC failure (sharp3
+  PV-only error 33.95%, centered fixes numerics but costs more). P32 W16 SASS: 2,986 dynamic
+  instr/warp/batch vs 1,537 prod, 270 LSU ops, 84 SHFL vs 4, issue 11,944 vs 8,243 cycles
+  -> **0.690x (1.45x slower than prod, 1.88x slower than q8blk)**; P16 worse (0.638x).
+- Resident-Q: **killed**; forcing Q in registers gave 88-96 B stack, 220 B spill stores,
+  ~248-256 B spill loads, 71 local-spill warp ops vs 2; reloading 4 uint4 + 8 scales from L1 is
+  cheaper.
+- Machine-checked proofs: `proofs/verify_kernel_proofs.py` (CPU-only, NumPy + exact Python
+  int/Fraction) passes all checks for shift-accumulate `mma_s8` bounds, Q4_1 asymmetric dot
+  identity/qsum drift, quantizer/unpack parity (`0x6400` nibble trick, `__hfma2` double-rounding
+  caveat), and 512K/768K/1M VRAM/roofline capacity model.
+
 ## Resource tracking (RAM / SSD / VRAM)
 
-- VRAM: 512K canonical ~20.8-21.1 GiB used / ~3.1-3.4 GiB free depending desktop/profile;
-  concurrency `-Np 2 -Kvu` 21,182 MiB used / 3,141 MiB free; 768K probe 23,206 MiB idle /
-  23,324 MiB during short response.
-- System RAM: 31.1 GiB visible; live concurrency snapshots recorded only **1.87 GiB free**
+- VRAM (v0.3.0): 512K q8_0/q8_0 mask-free idle 20,177-20,284 MiB used / 4,039-4,146 MiB free;
+  512K q4_1/q4_1 mask-free idle 18,752-18,796 MiB used / 5,527-5,571 MiB free; 1M q4_1/q4_1
+  mask-free idle 20,922 MiB used / **3,401 MiB free**; 1M q8_0/q4_1 mask-free idle 22,318 MiB
+  used / **2,005 MiB free**; `-np 2` 512K Q4_1/Q4_1 idle 19,281 MiB used / 5,042 MiB free.
+  Older v0.1/v0.2 numbers: 512K canonical ~20.8-21.1 GiB used / ~3.1-3.4 GiB free; concurrency
+  `-Np 2 -Kvu` 21,182 MiB used / 3,141 MiB free; 768K probe 23,206 MiB idle / 23,324 MiB during
+  short response.
+- System RAM (v0.3.0): Windows `llama-server` WorkingSet was ~16.5 GiB before the mmap fix and
+  is **3.09-3.56 GiB** after load/requests at 512K and 1M (loads 2.9-3.3 GiB; `-np 2` 3.35 GiB;
+  1M 3.14 GiB idle / 3.56 GiB after request); private bytes 22.9-26.5 GiB include mapped weight
+  file pages. Older v0.1/v0.2 snapshots recorded only **1.87 GiB free**
   (`results/snapshot_concurrency.json`) and **1.56 GiB free** with proxy/server loaded
-  (`results/snapshot_proxy_live.json`), llama-server WS 19,321-19,759 MiB. Not instrumented on every
-  benchmark; budget headroom on this 32 GB box.
+  (`results/snapshot_proxy_live.json`), llama-server WS 19,321-19,759 MiB before the fix. Exact
+  values are snapshot-based, not continuous telemetry.
 - SSD: weights ~19.2 GB + build ~2 GB; D: free 355.39 GiB at both snapshots and ~353.8 GiB after all
   2026-12-20 tests. Transient slot file for 170,344 tokens = 1,551,217,656 B (~1.44 GiB), deleted
   after use; other slot files 0.6-0.99 GB also deleted. No persistent large artifacts/pagefile deltas
@@ -361,13 +525,18 @@ Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_pa
 
 All JSON files are under `results/`: Glimmer throughput/prefill/needle/concurrency/vision/tool/tree/
 batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExLlama, Cascade; the
-extended N=100 evidence `glimmer_gpqa_extra80_release.json` and partial 65K retry probe
-`glimmer_gpqa_resolve12_65k.json`; regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys
-breakdown + negative sweeps); `comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline
-speed; sanitized `legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json`,
+extended N=100 evidence `glimmer_gpqa_extra80_release.json`, sanitized summary
+`glimmer_gpqa_extra80_summary.json`, and partial 65K retry probe `glimmer_gpqa_resolve12_65k.json`;
+regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys breakdown + negative sweeps);
+`comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline speed; sanitized
+`legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json`,
 `w8_parity_full.json`, `w8_512k_needle.json`, `knob_sweep.json`, `u4_nt1nw3nv1_attempt.json`,
-`u4_nt1nw3nv1_dll_ab2.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 14:00. Every
-file size and SHA-256 is recorded in `results/MANIFEST.json`.
+`u4_nt1nw3nv1_dll_ab2.json`; v0.3.0 `glimmer_v030_512k_1m.json` (cuobjdump, parity, loads, 505K,
+`-np 2`, true 1M, GPQA spot, UD-Q4_K_XL) and `glimmer_w16_occ2_rejected.json` (rejected
+occupancy-2/W16 + INT8-PV/resident-Q audit). Local benchmark timestamps 2026-12-19 23:18 -
+2026-12-20 18:13. Every file size and SHA-256 is recorded in `results/MANIFEST.json`; the three
+patch hashes and v0.3.0 release zip hash/size are recorded there too. Kernel math proofs are in
+`proofs/verify_kernel_proofs.py`.
 
 
 ## Real agentic-serving workload sweeps (2026-12-20, 262.5 W custom Afterburner profile)
@@ -440,11 +609,14 @@ this is confounded and not proven causal. For cache-heavy turns (97-99% prompt h
 262.5 W profile was faster/cooler in this pair; for frequent cold long prefills stock saved ~8%.
 Evidence: `results/profile_quick_262w.json`, `results/profile_quick_stock350w.json`.
 
-## Max-context fit probe (2026-12-20)
+## Initial max-context fit probe (2026-12-20, superseded by v0.3.0 1M proof)
 
-`-c 786432` (768K) loaded in 17.69 s with the official INT4 target/draft and CPU-offloaded vision:
-23,206 MiB GPU used / 1,370 MiB free at idle, a 16-token response (156-token prompt) completed at
-23,324 MiB / 999 MiB free (24,576 MiB total); prompt 521 tok/s / decode 90.4 tok/s / draft 11/45.
-Archived in `results/ctx_probe_768k.json`. It fits, but leaves <1.5 GiB headroom versus ~3.4 GiB at
-the validated 524,288-token default; >512K full-prompt parity/needle validation is not yet archived,
-so canonical remains 524,288. Not a quality/speed regression claim for <=512K.
+`-c 786432` (768K) loaded in 17.69 s with the official INT4 target/draft and CPU-offloaded vision on
+the pre-v0.3 W8 DLL: 23,206 MiB GPU used / 1,370 MiB free at idle, a 16-token response (156-token
+prompt) completed at 23,324 MiB / 999 MiB free (24,576 MiB total); prompt 521 tok/s / decode 90.4
+tok/s / draft 11/45. Archived in `results/ctx_probe_768k.json`. It fits, but leaves <1.5 GiB
+headroom; v0.3.0 supersedes it with hybrid KV + mask-free attention: **true 1M** (`-c 1048576`)
+q4_1/q4_1 + SWA q8_0 idles at 3,401 MiB free and completed an 856,289-token needle test verbatim,
+while q8_0/q4_1 + SWA q8_0 idles at 2,005 MiB free (load/VRAM only). Canonical default remains
+524,288 for headroom and speed; 1M is available via `scripts/start.ps1 -Mode 1m` / `-Mode 1m-q8k`.
+Not a quality/speed regression claim for <=512K.

@@ -1,15 +1,21 @@
 #requires -Version 5.1
 <#
   Launch glimmer-turbo on Windows with Meta's recommended sampling
-  (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0), 524,288 context, q8_0 KV,
-  DFlash-2 adaptive tree (SPEC_TREE_N=32). Optionally starts the mixed OpenAI/Anthropic compatibility proxy.
+  (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0) and DFlash-2 adaptive tree.
+  Modes:
+    512k    - 524,288 ctx, global q8_0/q8_0 + SWA q8_0/q8_0, mask-free + Q8_blk, SPEC_TREE_N=32 (default)
+    1m      - 1,048,576 ctx, global q4_1/q4_1 + SWA q8_0/q8_0, mask-free + Q8_blk, SPEC_TREE_N=16
+    1m-q8k  - 1,048,576 ctx, global q8_0/q4_1 + SWA q8_0/q8_0, mask-free + Q8_blk, SPEC_TREE_N=16
+  Optionally starts the mixed OpenAI/Anthropic compatibility proxy.
 #>
 param(
     [string]$ModelsDir = '',
     [string]$BuildDir = '',
     [int]$Port = 8080,
     [int]$ProxyPort = 0,
-    [int]$Ctx = 524288,
+    [ValidateSet('512k', '1m', '1m-q8k')]
+    [string]$Mode = '512k',
+    [int]$Ctx = 0,
     [int]$Np = 1,
     [switch]$Kvu,
     [switch]$GpuVision,
@@ -61,14 +67,22 @@ if (-not $SkipGuard) {
         if (Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue) { throw "port $p is already in use" }
     }
 }
-$env:SPEC_TREE_N = if ($env:SPEC_TREE_N) { $env:SPEC_TREE_N } else { '32' }
+switch ($Mode) {
+    '512k'   { $ctk = 'q8_0'; $ctv = 'q8_0'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '32' }
+    '1m'     { $ctk = 'q4_1'; $ctv = 'q4_1'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '16' }
+    '1m-q8k' { $ctk = 'q8_0'; $ctv = 'q4_1'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '16' }
+}
+if ($Ctx -le 0) { $Ctx = if ($Mode -eq '512k') { 524288 } else { 1048576 } }
+$env:GLIMMER_Q8_ATTN = if ($env:GLIMMER_Q8_ATTN) { $env:GLIMMER_Q8_ATTN } else { '1' }
+$env:GLIMMER_MASK_FREE = if ($env:GLIMMER_MASK_FREE) { $env:GLIMMER_MASK_FREE } else { '1' }
+$env:SPEC_TREE_N = if ($env:SPEC_TREE_N) { $env:SPEC_TREE_N } else { $defaultTreeN }
 $env:SPEC_TREE_GROW = if ($env:SPEC_TREE_GROW) { $env:SPEC_TREE_GROW } else { '0.01,0.5,0.8' }
 $env:LLAMA_ARG_BATCH = if ($env:LLAMA_ARG_BATCH) { $env:LLAMA_ARG_BATCH } else { '1536' }
 $env:PATH = "$Bin;$env:PATH"
 
 $serverArgs = @(
     '-m', $Target, '--mmproj', $Mmproj, '--image-max-tokens', '4096',
-    '-ngl', '999', '-fa', 'on', '-np', "$Np", '-c', "$Ctx", '-ctk', 'q8_0', '-ctv', 'q8_0',
+    '-ngl', '999', '-fa', 'on', '-np', "$Np", '-c', "$Ctx", '-ctk', $ctk, '-ctv', $ctv, '-ctks', $ctks, '-ctvs', $ctvs,
     '--model-draft', $Draft, '-ngld', '999', '--spec-type', 'draft-dflash', '--spec-draft-n-max', '15',
     '--jinja', '--chat-template-file', $Template,
     '--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0',
@@ -98,7 +112,7 @@ try {
         if ($proxyProc.HasExited) { throw "proxy exited ($($proxyProc.ExitCode)); install dependencies: python -m pip install -r proxy\requirements.txt" }
         Write-Host "[glimmer-turbo] compatibility proxy http://127.0.0.1:$ProxyPort -> upstream http://127.0.0.1:$Port"
     }
-    Write-Host "[glimmer-turbo] http://127.0.0.1:$Port/v1  model=muse-glimmer-1.5-30b  ctx=$Ctx  np=$Np  gpu_vision=$GpuVision"
+    Write-Host "[glimmer-turbo] http://127.0.0.1:$Port/v1  model=muse-glimmer-1.5-30b  mode=$Mode  ctx=$Ctx  kv=$ctk/$ctv swa=$ctks/$ctvs  np=$Np  gpu_vision=$GpuVision  tree_n=$($env:SPEC_TREE_N)"
     & $Exe @serverArgs
     $rc = $LASTEXITCODE
 } finally {

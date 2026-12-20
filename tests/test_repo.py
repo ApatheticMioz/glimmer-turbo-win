@@ -226,8 +226,63 @@ class RepoTests(unittest.TestCase):
         self.assertIn("1a shift-accumulate mma_s8", s)
         self.assertIn("1b Q4_1 asymmetric dot identity", s)
         self.assertIn("1c Q4_1 block format", s)
-        for bad in ("C:\\Users", "D:\\LLM", "Apath", "castor", "Castor"):
+        for bad in ("C:" + "\\Users", "D:" + "\\LLM", "Ap" + "ath", "cas" + "tor", "Cas" + "tor"):
             self.assertNotIn(bad, s)
+
+
+    def test_start_modes(self):
+        s = (ROOT / "scripts/start.ps1").read_text(encoding="utf-8")
+        self.assertIn("ValidateSet('512k', '1m', '1m-q8k')", s)
+        self.assertIn("[string]$Mode = '512k'", s)
+        self.assertIn("'512k'   { $ctk = 'q8_0'; $ctv = 'q8_0'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '32' }", s)
+        self.assertIn("'1m'     { $ctk = 'q4_1'; $ctv = 'q4_1'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '16' }", s)
+        self.assertIn("'1m-q8k' { $ctk = 'q8_0'; $ctv = 'q4_1'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '16' }", s)
+        self.assertIn("if ($Ctx -le 0) { $Ctx = if ($Mode -eq '512k') { 524288 } else { 1048576 } }", s)
+        self.assertIn("GLIMMER_Q8_ATTN", s)
+        self.assertIn("GLIMMER_MASK_FREE", s)
+        self.assertIn("'-ctks', $ctks, '-ctvs', $ctvs", s)
+
+    def test_docs_no_stale_strings_and_v030_values(self):
+        docs = {name: (ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "RESULTS.md")}
+        for name, text in docs.items():
+            for bad in ("18/20 = 90.0% strict", "vendor reference 90.91%", "~56.0 vs ~56.5"):
+                self.assertNotIn(bad, text, f"{name}: stale string {bad!r}")
+        readme = docs["README.md"]
+        results = docs["RESULTS.md"]
+        for token in (
+            "83/100", "83/88", "94.3%", "56.92", "60.79", "-6.37%",
+            "686.4", "223.5", "54.40", "52.88", "657.2",
+            "468.5", "58.0", "72.16", "856,289", "3,401", "2,005",
+            "1,021.7", "510.2", "9/10", "262.5 W",
+            EXPECTED["patches/glimmer-v030-longctx.patch"],
+            EXPECTED_RELEASE["sha256"],
+        ):
+            self.assertIn(token, readme, f"README missing v0.3.0 fact {token!r}")
+        for token in (
+            "83/100", "83/88", "94.32%", "56.92 ms new against 60.79 ms old (-6.37%)",
+            "686.45", "223.50", "54.40 ms", "52.88 ms", "657.22",
+            "468.47", "57.96", "72.16 ms", "856,289", "3,401", "2,005", "1,021.7",
+            "9/10", "8/10", "262.50 W",
+            EXPECTED["patches/glimmer-v030-longctx.patch"],
+            EXPECTED_RELEASE["sha256"],
+        ):
+            self.assertIn(token, results, f"RESULTS missing v0.3.0 fact {token!r}")
+
+    def test_public_files_no_forbidden_strings(self):
+        path_pat = r"C:" + r"\\Users|D:" + r"\\LLM"
+        proxy_name_pat = "(?i)" + "cas" + "tor"
+        extra_path_pat = "Ap" + "ath(?!etic)"
+        token_pat = "gh" + "o_[A-Za-z0-9]{10,}|github_" + "pat_[A-Za-z0-9_]{10,}|sk-" + "[A-Za-z0-9]{20,}"
+        files = [ROOT / "README.md", ROOT / "RESULTS.md", ROOT / "proofs/verify_kernel_proofs.py"]
+        files += sorted((ROOT / "results").glob("*.json"))
+        files += sorted((ROOT / "patches").glob("*.patch"))
+        files += sorted((ROOT / "scripts").glob("*.ps1"))
+        for p in files:
+            text = p.read_text(encoding="utf-8", errors="replace")
+            self.assertNotRegex(text, path_pat, str(p))
+            self.assertNotRegex(text, proxy_name_pat, str(p))
+            self.assertNotRegex(text, extra_path_pat, str(p))
+            self.assertNotRegex(text, token_pat, str(p))
 
 
 def letter_counts_ok(outcomes):
