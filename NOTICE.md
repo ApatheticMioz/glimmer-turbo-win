@@ -17,5 +17,6 @@ against [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) pinned
   `meta-models/Muse-Glimmer-1.5-30B-GGUF` (Apache-2.0 + Meta usage policy). Review that model license/usage
   policy before use.
 
-No warranty; benchmark results are specific to one RTX 3090 + Ryzen 7 7700 + Windows 11 machine at a 262.5 W
-power cap and will vary with GPU/power/driver/config.
+No warranty; benchmark results are specific to one RTX 3090 + Ryzen 7 7700 + Windows 11 machine and
+two documented MSI Afterburner profiles (a 262.5 W custom profile and a stock 350 W comparison; see
+README/RESULTS), and will vary with GPU/power/OC/driver/config.

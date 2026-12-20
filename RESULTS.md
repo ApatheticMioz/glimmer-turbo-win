@@ -288,3 +288,65 @@ batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExL
 regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys breakdown + negative sweeps);
 `comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline speed; sanitized
 `legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json`, `w8_attn_nsys.json`, `w8_parity_full.json`, `w8_512k_needle.json`, `knob_sweep.json`, `u4_nt1nw3nv1_attempt.json`, `u4_nt1nw3nv1_dll_ab2.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.
+
+
+## Real agentic-serving workload sweeps (2026-12-20, 262.5 W custom Afterburner profile)
+
+Local serving telemetry (25,447 dispatch rows; private payloads not shipped) has median prompts
+~33K-153K tokens, 97-99% prompt-cache hit, short completions (~76-489 tokens median; `bash` ~86% of
+tool calls, then `read_file`, `edit_file`/`write_file`), and ~12% edit/write turns. Benchmarks used
+a real session-transcript prompt + 10-tool schema, production sampling T=1.0/top_p 0.95/top_k 64/
+min_p 0, and max 400 output tokens.
+
+**Single-run draft-block sweep (pilot only; trajectory-sensitive):** 170,344-token prompt, 6 cached
+agentic turns: `--spec-draft-n-max` 15 = 151.8 aggregate decode tok/s (889 tokens), 10 = 132.6,
+8 = 121.6, 6 = 120.5; cold turn decode 130.1 / 113.2 / 94.0 / 115.4. Outputs diverge under T=1
+sampling, so this single draw favored the upstream default and high-acceptance trajectories; it is
+not a precise per-config comparison (`results/agentic_multiturn_draft_sweep.json`).
+
+**Multi-seed tree comparison (decisive gain check):** slot-save/restore of the 170,344-token prompt
+(1,551,217,656 B; save ~2.1 s, restore ~2 s), then 5 independent seeds x 6 cached turns per config
+(30 turns each), same server build/profile. Adaptive default tree (`SPEC_TREE_N=32`,
+`SPEC_TREE_GROW=0.01,0.5,0.8`, effectively 16 rows most steps) gave **123.53 tok/s** mean decode
+(pooled 121.03), **4.848 tokens/step**, 39.26 ms/step, 29/30 valid tool outputs. Forced 8-node tree
+(`SPEC_TREE_N=8`) cut step time to **32.29 ms (-17.8%)** but lowered accepted output to 3.762
+tokens/step and scored **116.45 tok/s** mean (pooled 113.11), 26/30 valid tools - step savings did
+not repay the loss of speculative acceptance on tool-call-heavy multi-turn data. `n-max 7` was
+worse than `n-max 15` (not adopted). Defaults retained (`results/agentic_multiturn_seeds_tree.json`,
+`agentic_multiturn_tree_n8.json`, `agentic_agent_tree_sweep.json`).
+
+**Context-length pilot:** four real prompts (35,757 / 39,603 / 91,420 / 170,344 tokens), 5 seeds x
+300 tokens, forced N8 vs default: aggregate decode 156.5 vs 169.1 (35.8K), 136.8 vs 133.1 (39.6K),
+119.7 vs 145.8 (91.4K), 114.7 vs 100.8 tok/s (170.3K single-turn restored), while step time at
+170K was 32.25 vs 37.92 ms. Single-prompt acceptance variance is large (default tokens/step
+3.82-5.22 across contexts), so a context-only N8 switch was rejected; default retained
+(`results/agentic_tree_context_sweep.json`).
+
+## Hardware profile comparison (paired live benchmark, 2026-12-20)
+
+Same live server/binary, same prompts/seeds and identical tokens/step + accepted counts (398/310
+cold; 86/73 cached follow) under both profiles. Custom = MSI Afterburner 75% power limit (262.5 W),
+undervolt/V-F curve, +250 MHz memory offset, fan curve; Stock = reset default (350 W, zero offsets).
+
+| Metric | 262.5 W custom | 350 W stock | Stock delta |
+|---|---:|---:|---:|
+| Short 256-token explain decode (3 runs, server tok/s) | 157.6 / 159.2 / 157.4 | 158.1 / 157.8 / 146.1 | ~0 (tail outlier) |
+| 35,757-token prompt cold prefill (tok/s) | 1285.1 | **1393.2** | **+8.4%** |
+| Cold decode (tok/s; 4.523 tok/step) | **148.6** (30.37 ms/step) | 143.5 (31.44 ms/step) | -3.4% (+3.5% ms) |
+| Cached follow-up prefill (tok/s) | **807.0** | 794.2 | -1.6% |
+| Cached follow-up decode (tok/s; 6.615 tok/step) | **233.6** (27.99 ms/step) | 224.7 (29.10 ms/step) | -3.8% (+4.0% ms) |
+| GPU under load (power, SM, mem, temp, fan) | 247 W, 1575 MHz, **9751 MHz**, 55 C, 62% | 326 W, **1800 MHz**, 9501 MHz, 62 C, 88% |
+
+The stock profile's higher SM clock helps compute-bound cold prefill; the custom +250 MHz memory
+offset helps bandwidth-bound decode (weight-heavy steps) and cuts power/temperature sharply. For
+cache-heavy turns (97-99% prompt hits) the custom 262.5 W profile is fastest per turn; for frequent
+cold long prefills the 350 W profile saves ~8%. Evidence: `results/profile_quick_262w.json`,
+`results/profile_quick_stock350w.json`.
+
+## Max-context fit probe (2026-12-20)
+
+`-c 786432` (768K) loaded in 17.69 s with the official INT4 target/draft and CPU-offloaded vision:
+23,206 MiB GPU used / 1,370 MiB free at idle, a 16-token response completed at 23,324 MiB / 999 MiB
+free (24,576 MiB total). It fits, but leaves <1.5 GiB headroom versus ~3.4 GiB at the validated
+524,288-token default; >512K full-prompt parity/needle validation is not yet archived, so canonical
+remains 524,288. Not a quality/speed regression claim for <=512K.

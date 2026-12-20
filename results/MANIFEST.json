@@ -9,6 +9,36 @@
   },
   "results": [
     {
+      "file": "agentic_agent_draft_sweep.json",
+      "bytes": 7998,
+      "sha256": "9bfe8761c5704027328ff003e2fe37176c5dda671708304ef693416ef57dfc56"
+    },
+    {
+      "file": "agentic_agent_tree_sweep.json",
+      "bytes": 5726,
+      "sha256": "dd68466a4c783f61d6c60224539a2bfbbe48a0f32ef35925c93b73b4db99e3d7"
+    },
+    {
+      "file": "agentic_multiturn_draft_sweep.json",
+      "bytes": 12173,
+      "sha256": "fc34c0c49d2721c033e597bc1faecbb228e81face9f96d91048567564a2df8b5"
+    },
+    {
+      "file": "agentic_multiturn_seeds_tree.json",
+      "bytes": 4912,
+      "sha256": "b749fc08fa9f0b79743d26040e6e0fa08a3cf78a8d23c7feaa3144077eba4d27"
+    },
+    {
+      "file": "agentic_multiturn_tree_n8.json",
+      "bytes": 3081,
+      "sha256": "f6529b38a619505be01dd1c0015ae37f557d46c66b82da5a4ad96aea93e9a096"
+    },
+    {
+      "file": "agentic_tree_context_sweep.json",
+      "bytes": 94061,
+      "sha256": "f3a60bec08884724d5686941bfd068e6c87aca632b24c213599260bbc9a083e4"
+    },
+    {
       "file": "batch_sweep.json",
       "bytes": 535,
       "sha256": "c450753c92624f79e28d4b0b886d2cb06196744cd23035c52fa3b5b48624c60c"
@@ -202,6 +232,16 @@
       "file": "prefill_coherent.json",
       "bytes": 3847,
       "sha256": "38562b0b4dc6d81c81178d022e40c842f327fe5ff53f7b04fe7cdf883a0e47f1"
+    },
+    {
+      "file": "profile_quick_262w.json",
+      "bytes": 4529,
+      "sha256": "4733d0dff5585312116509450fe8dfa9a224de5cb59af949515a15d7706d495b"
+    },
+    {
+      "file": "profile_quick_stock350w.json",
+      "bytes": 4519,
+      "sha256": "fbc5a55f8c5b696cbf7376efa2f17dfb12d313b352e433eb0a9ab88faf8b7a4a"
     },
     {
       "file": "profiling.json",

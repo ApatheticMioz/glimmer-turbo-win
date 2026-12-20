@@ -1,0 +1,164 @@
+{
+  "tag": "stock_350w_default",
+  "gpu_before": "350.00 W, 44.15 W, 600 MHz, 810 MHz, 21113 MiB, 3210 MiB, 35, 32 %",
+  "short": [
+    {
+      "wall_s": 1.893,
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 170,
+        "total_tokens": 426,
+        "prompt_tokens_details": {
+          "cached_tokens": 165
+        }
+      },
+      "timings": {
+        "cache_n": 165,
+        "prompt_n": 5,
+        "prompt_ms": 114.416,
+        "prompt_per_token_ms": 22.8832,
+        "prompt_per_second": 43.70018179275626,
+        "predicted_n": 256,
+        "predicted_ms": 1612.467,
+        "predicted_per_token_ms": 6.3234,
+        "predicted_per_second": 158.14277129392414,
+        "draft_n": 915,
+        "draft_n_accepted": 194
+      },
+      "finish": "length",
+      "tool_calls": 0,
+      "derived": {
+        "steps_est": 62,
+        "mean_tokens_per_step": 4.129,
+        "step_ms": 26.01
+      }
+    },
+    {
+      "wall_s": 1.701,
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 170,
+        "total_tokens": 426,
+        "prompt_tokens_details": {
+          "cached_tokens": 165
+        }
+      },
+      "timings": {
+        "cache_n": 165,
+        "prompt_n": 5,
+        "prompt_ms": 49.708,
+        "prompt_per_token_ms": 9.9416,
+        "prompt_per_second": 100.5874305946729,
+        "predicted_n": 256,
+        "predicted_ms": 1615.95,
+        "predicted_per_token_ms": 6.337058823529412,
+        "predicted_per_second": 157.8019121878771,
+        "draft_n": 907,
+        "draft_n_accepted": 194
+      },
+      "finish": "length",
+      "tool_calls": 0,
+      "derived": {
+        "steps_est": 62,
+        "mean_tokens_per_step": 4.129,
+        "step_ms": 26.06
+      }
+    },
+    {
+      "wall_s": 1.824,
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 170,
+        "total_tokens": 426,
+        "prompt_tokens_details": {
+          "cached_tokens": 165
+        }
+      },
+      "timings": {
+        "cache_n": 165,
+        "prompt_n": 5,
+        "prompt_ms": 53.263,
+        "prompt_per_token_ms": 10.6526,
+        "prompt_per_second": 93.87379606856543,
+        "predicted_n": 256,
+        "predicted_ms": 1745.671,
+        "predicted_per_token_ms": 6.845768627450981,
+        "predicted_per_second": 146.07563509962645,
+        "draft_n": 952,
+        "draft_n_accepted": 191
+      },
+      "finish": "length",
+      "tool_calls": 0,
+      "derived": {
+        "steps_est": 65,
+        "mean_tokens_per_step": 3.938,
+        "step_ms": 26.86
+      }
+    }
+  ],
+  "gpu_after": "350.00 W, 325.91 W, 1800 MHz, 9501 MHz, 21090 MiB, 3233 MiB, 62, 88 %",
+  "agentic_prompt": {
+    "cold": {
+      "wall_s": 28.605,
+      "usage": {
+        "completion_tokens": 398,
+        "prompt_tokens": 35757,
+        "total_tokens": 36155,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 35757,
+        "prompt_ms": 25666.164,
+        "prompt_per_token_ms": 0.717794110244148,
+        "prompt_per_second": 1393.1571542985544,
+        "predicted_n": 398,
+        "predicted_ms": 2766.434,
+        "predicted_per_token_ms": 6.968347607052897,
+        "predicted_per_second": 143.50604424323876,
+        "draft_n": 1305,
+        "draft_n_accepted": 310
+      },
+      "finish": "tool_calls",
+      "tool_calls": 2,
+      "derived": {
+        "steps_est": 88,
+        "mean_tokens_per_step": 4.523,
+        "step_ms": 31.44
+      }
+    },
+    "follow": {
+      "wall_s": 0.758,
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 35974,
+        "total_tokens": 36060,
+        "prompt_tokens_details": {
+          "cached_tokens": 35758
+        }
+      },
+      "timings": {
+        "cache_n": 35758,
+        "prompt_n": 216,
+        "prompt_ms": 271.987,
+        "prompt_per_token_ms": 1.2591990740740742,
+        "prompt_per_second": 794.1556030251445,
+        "predicted_n": 86,
+        "predicted_ms": 378.326,
+        "predicted_per_token_ms": 4.450894117647059,
+        "predicted_per_second": 224.6739584379609,
+        "draft_n": 180,
+        "draft_n_accepted": 73
+      },
+      "finish": "tool_calls",
+      "tool_calls": 1,
+      "derived": {
+        "steps_est": 13,
+        "mean_tokens_per_step": 6.615,
+        "step_ms": 29.1
+      }
+    }
+  }
+}

@@ -10,7 +10,10 @@ PowerShell setup/launch scripts, and adds an optional proxy for legacy clients t
 Anthropic request shapes. The official Meta INT4 GGUF files are downloaded at setup time with SHA-256
 verification (not redistributed).
 
-## Measured results (RTX 3090 24 GB @ 262.5 W cap, Ryzen 7 7700, 32 GB RAM, Windows 11)
+## Measured results (RTX 3090 24 GB, Ryzen 7 7700, 32 GB RAM, Windows 11)
+
+Baseline runs used a custom MSI Afterburner profile: 75% power limit (**262.5 W**), undervolt/V-F
+curve, +250 MHz memory offset and fan curve; a paired stock 350 W profile comparison is in `RESULTS.md`.
 
 Tested configuration: **ctx 524,288**, `q8_0` K/V, `SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`,
 `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, author-recommended sampling
@@ -182,13 +185,36 @@ single-request; `-Np 2` uses standard DFlash-2 drafting (~113-125 tok/s single s
   unsandboxed - run only in an isolated environment**), `effort_bench.py`, `vision_probe.py`,
   `tool_probe.py`, `legacy_compat_replay.py`, `roofline.py`.
 
+**Real agentic-serving workload note (2026-12-20):** local workstation telemetry (25,447
+dispatch rows) shows median prompts ~33K-153K tokens, 97-99% prompt-cache hits, short tool-driven
+completions (median ~76-489 tokens; `bash` ~86% of tool calls, then `read_file`/`edit_file`/
+`write_file`), and ~12% edit/write turns. On a 170,344-token real session-transcript prompt plus a
+10-tool schema, default `--spec-draft-n-max 15` and the adaptive tree (`SPEC_TREE_N=32`,
+`SPEC_TREE_GROW=0.01,0.5,0.8`) remained fastest across 5 seeds x 6 cached agentic turns: mean
+decode **123.5 tok/s** (4.85 tokens/step) vs **116.5 tok/s** (3.76 tokens/step) for a forced
+8-node tree. The earlier single-run n-max sweep (default 15: 151.8 tok/s) was trajectory-sensitive;
+defaults were retained. Evidence: `results/agentic_multiturn_seeds_tree.json`,
+`results/agentic_tree_context_sweep.json`, `results/agentic_multiturn_draft_sweep.json`.
+Baseline measurements used a custom MSI Afterburner profile (75% power limit = **262.5 W**, custom
+undervolt/V-F curve, **+250 MHz memory offset** = 9751 vs stock 9501 MHz under load, fan curve). A
+paired stock-profile run (350 W, zero offsets) is in `RESULTS.md`: stock gave +8.4% on cold 35.7K
+prefill (1393 vs 1285 tok/s) but -3.4%/-3.8% on cold/cached decode (143.5 vs 148.6; 224.7 vs
+233.6 tok/s) at 326 W vs 247 W. For cache-heavy agentic turns the 262.5 W profile is faster and
+cooler; for cold-session prefill the stock 350 W profile is faster.
+
 ## Scope, parity and known limitations (updated 2026-12-20)
 
 - **Platform scope:** tested only on native Windows 11, RTX 3090 24 GB (sm_86), CUDA 13.1, MSVC 19.44;
-  no Linux/WSL parity, Blackwell/Ada or newer GPU claims. GPU power limit was kept at 262.5 W.
-- **512K context:** 524,288 tokens fits only with q8_0 KV (~3.45 GiB) + CPU-offloaded vision
-  (~20.4-20.6 GiB used); 1M q8_0 KV does not fit 24 GB. Separate SWA/global KV types or q4_1 global KV
-  could reduce VRAM/traffic but change numerics and require a new accuracy audit (llama.cpp PR #35154).
+  no Linux/WSL parity, Blackwell/Ada or newer GPU claims. Benchmarks span a paired MSI Afterburner
+  stock 350 W run and a custom 262.5 W power-limited/undervolted/+250 MHz memory-offset profile
+  (`RESULTS.md`); GPU profile changes absolute speeds.
+- **Context ceiling:** 524,288 tokens is the validated default with q8_0 KV (~3.45 GiB) +
+  CPU-offloaded vision (~20.4-20.6 GiB used, ~3.4 GiB free). A `-c 786432` (768K) fit probe loaded in
+  17.7 s with 23,206 MiB used / 1,370 MiB free at idle and completed a 16-token response at
+  23,324 MiB / 999 MiB free; it is not the default because >512K full-prompt validation and safe
+  headroom with the Windows desktop/vision use are lacking. 1M q8_0 KV does not fit 24 GB. Separate
+  SWA/global KV types or q4_1 global KV could reduce VRAM/traffic but change numerics and require a
+  new accuracy audit (llama.cpp PR #35154).
 - **W8 attention:** the accepted `patches/glimmer-w8-attn.patch` changes only query-row grouping in
   `smallops_attn`; retained full-message parity is in `results/w8_parity_full.json` (648, 31,410 and
   119,388 prompt-token cases). 512K paired full-message parity is retained in
@@ -205,10 +231,16 @@ single-request; `-Np 2` uses standard DFlash-2 drafting (~113-125 tok/s single s
 - **Related community work (external, not locally reproduced):** `danbunnell/muse-glimmer-1.5-rtx3090`
   (ExLlamaV3/Linux, different 4.0bpw EXL3 quantization, claims 512K/1M and different speeds),
   `bgeneto/muse-glimmer-3090` (Linux/WSL2 Docker concurrency), `lifeidle/muse-glimmer-1.5-30b-benchmarks`
-  (cross-hardware matrix). Quantization, platform, context, sampling and hardware differ; compare raw
-  configs, not headline tok/s. Our unique claims are native Windows build/release, verified hashes,
-  bit-identical W8 patch with retained parity, strict visible-content quality suite, mixed-protocol
-  compatibility proxy, and honest negative evidence.
+  (cross-hardware matrix; secondary, some 2-GPU rows mislabelled), `lulakien/muse-glimmer-1.5-30b-rtx3090`
+  (vLLM/Linux, 196K max on one 3090, 1M only on two GPUs), Qwen4-35B-A3B Seppia v0.8.1 Windows builds
+  (BUSL-1.1; vendor self-reported speeds/context), and llama.cpp PRs #35154/#35113 (separate SWA/global
+  KV types), #31802 (draft fused-q8 KV FA, not the smallops path), #35191/#35283 (Glimmer parser/tool
+  fixes), issue #35260 (stock WSL2 DFlash-2 long-context acceptance cliff). Quantization, platform,
+  context, sampling, power/OC and task mix differ; compare raw configs, not headline tok/s. No other
+  native-Windows single-3090 >500K Glimmer package with reproducible raw logs was found. Our unique
+  claims are native Windows build/release, verified hashes, bit-identical W8 patch with retained
+  parity, strict visible-content quality suite, mixed-protocol compatibility proxy, and honest
+  negative evidence.
 
 ## Security / provenance
 
