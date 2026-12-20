@@ -11,11 +11,12 @@ Upstream glimmer-turbo is a patch against a pinned llama.cpp commit. It adds INT
 The tested configuration is 524,288 tokens of context with a q8_0 K/V cache, `-np 1`, CPU-offloaded vision, `SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, and Meta's sampling settings: temperature 1.0, top_p 0.95, top_k 64, min_p 0.
 
 ```
-OpenAI-compatible client  ->  http://127.0.0.1:8080/v1   (llama-server)
-legacy mixed client       ->  http://127.0.0.1:18020     (compatibility proxy)  ->  18030 (llama-server)
+OpenAI client   ->  http://127.0.0.1:8080/v1   (llama-server)
+legacy client   ->  http://127.0.0.1:18020     (compatibility proxy)
+                ->  http://127.0.0.1:18030/v1 (llama-server)
 
-llama-server loads the official Meta INT4 Q4_K target, the DFlash-2 drafter and the
-INT4 vision projector. The projector runs on the CPU by default.
+llama-server loads the Meta INT4 Q4_K target, the DFlash-2 drafter and the INT4
+vision projector. The projector runs on the CPU by default.
 ```
 
 ## Benchmarks
