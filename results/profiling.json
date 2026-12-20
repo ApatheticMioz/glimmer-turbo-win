@@ -1,7 +1,7 @@
 {
-  "method": "Built-in LPROF instrumentation (LPROF=1 timers / 2 sync timers / 3 per-node events) + Nsight Systems 2025.5.2 --cuda-graph-trace=node on exact production config (512K q8_0, -np1, tree N32 adaptive, draft-n-max15, T=1.0/top_p=.95/top_k=64/min_p=0).",
+  "method": "Built-in LPROF instrumentation (LPROF=1 timers / 2 sync timers / 3 per-node events) + Nsight Systems 2025.5.2 --cuda-graph-trace=node on exact production config (512K q8_0, -np1, tree N32 adaptive grow 0.01/0.5/0.8, draft-n-max15, T=1.0/top_p=.95/top_k=64/min_p=0). Capture = one 384-output-token explain request, 95 verify steps, context grows ~170->554 tokens; per-step GPU time rises ~21.8->23.3 ms across the request (attention/smallops grows; mean reported).",
   "nsys_steady_steps": 95,
-  "nsys_steady_graphs": {
+  "nsys_graph_ids": {
     "target": [
       65,
       68,
@@ -76,12 +76,26 @@
       "us_p50": 22598.0,
       "us_p95": 26250.0
     },
+    "srv.0_update_slots": {
+      "n_per_step": 1.01,
+      "us_per_step": 23603.1,
+      "us_mean": 23352.0,
+      "us_p50": 22594.0,
+      "us_p95": 26246.0
+    },
     "srv.2a_tgt_process": {
       "n_per_step": 1.01,
       "us_per_step": 20305.1,
       "us_mean": 20089.1,
       "us_p50": 19505.0,
       "us_p95": 22520.0
+    },
+    "srv.2b_tgt_sync": {
+      "n_per_step": 1.01,
+      "us_per_step": 0.4,
+      "us_mean": 0.4,
+      "us_p50": 0.0,
+      "us_p95": 1.0
     },
     "srv.3_inject": {
       "n_per_step": 1.01,
@@ -140,23 +154,28 @@
       "us_p95": 111.0
     }
   },
-  "nsys_gpu_busy_per_step": {
-    "nominal_936_2_floor_ms": 16.59,
-    "practical_843_6_floor_ms": 18.411,
-    "measured_u4_matmul_ms": 19.742,
-    "measured_gpu_busy_ms": 22.909,
-    "target_gpu_ms": 19.983,
-    "draft_gpu_ms": 2.71,
-    "inject_gpu_ms": 0.217,
-    "non_matmul_gpu_ms": 3.167,
-    "lprof_mode2_step_ms": 23.358,
-    "lprof_mode2_draft_ms": 2.9215,
-    "lprof_mode2_target_ms": 20.3051,
-    "lprof_mode2_inject_ms": 0.2932,
-    "lprof_mode2_post_ms": 0.0431,
-    "host_overhead_vs_gpu_busy_ms": 0.449,
-    "practical_floor_plus_measured_nonmatmul_ms": 21.578,
-    "gap_to_floor_plus_nonmatmul_plus_host_ms": 1.33
+  "lprof_timer_note": "LPROF scopes are host-timer means with queue/async boundaries; srv.2a_tgt_process=20305us and srv.3_inject=293us do not simply add (their sum 20598us vs enclosing srv.tgt+inj_n16=20451us and srv.step=23358us). Use nsys GPU sums for additive accounting.",
+  "nsys_gpu_breakdown_ms_per_step": {
+    "listed_graphs_total": 22.9095,
+    "target": 19.9828,
+    "draft": 2.7097,
+    "inject": 0.217,
+    "nongraph_topk_omitted_from_graph_ids": {
+      "count_in_window": 190,
+      "kernels_per_step": 2.0,
+      "ms_per_step": 0.0608
+    },
+    "gpu_busy_total_incl_topk": 22.9703,
+    "u4_mul_mat": 19.7421,
+    "bf16_mul_mat": 0.3456,
+    "non_u4_gpu_incl_bf16_topk": 3.2281,
+    "non_weight_gpu_excl_bf16": 2.8825,
+    "host_gap_vs_lprof_mode2_step": 0.3877,
+    "lprof_mode2_step": 23.358,
+    "attention_growth_first_last_step_ms": {
+      "smallops_attn_first_step": 0.333,
+      "smallops_attn_last_step": 0.662
+    }
   },
   "nsys_u4_matmul_templates": [
     {
@@ -237,153 +256,130 @@
       "us_each": 25.6
     }
   ],
-  "nsys_target_ops_ms": [
+  "nsys_target_ops_top24": [
     {
-      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)2, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, floa",
       "per_step": 158.0,
-      "ms_per_step": 9.0367,
-      "us_each": 57.19
+      "ms_per_step": 9.0367
     },
     {
-      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
+      "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, floa",
       "per_step": 52.0,
-      "ms_per_step": 8.5039,
-      "us_each": 163.54
+      "ms_per_step": 8.5039
     },
     {
       "kernel": "void smallops_attn<(int)4>(const so_query *, const char *, const char *, const __half *, long long, float *, float2 *, int, int, float)",
       "per_step": 50.0,
-      "ms_per_step": 0.5367,
-      "us_each": 10.73
+      "ms_per_step": 0.5367
     },
     {
-      "kernel": "void smallops_norm_add_norm_u4<(int)3>(const float *, const float *, const float *, const float *, float *, u4_act<T1> *, float, float, int, int, int, u4_first)",
+      "kernel": "void smallops_norm_add_norm_u4<(int)3>(const float *, const float *, const float *, const float *, float *, u4_act<T1> *, float, float, int,",
       "per_step": 51.0,
-      "ms_per_step": 0.3632,
-      "us_each": 7.12
+      "ms_per_step": 0.3632
     },
     {
       "kernel": "void u4_quantize<(int)3>(const float *, long long, const float *, u4_act<T1> *, int, int, int)",
       "per_step": 110.0,
-      "ms_per_step": 0.3448,
-      "us_each": 3.13
+      "ms_per_step": 0.3448
     },
     {
-      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)1, (bool)1, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long lon",
+      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)1, (bool)1, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, lon",
       "per_step": 52.0,
-      "ms_per_step": 0.2925,
-      "us_each": 5.63
+      "ms_per_step": 0.2925
     },
     {
-      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long lon",
+      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, lon",
       "per_step": 55.0,
-      "ms_per_step": 0.2512,
-      "us_each": 4.57
+      "ms_per_step": 0.2512
     },
     {
       "kernel": "void smallops_attn_combine_u4<(int)3>(const float4 *, const float2 *, const float4 *, const float *, u4_act<T1> *, int, int, int)",
       "per_step": 49.0,
-      "ms_per_step": 0.2496,
-      "us_each": 5.09
+      "ms_per_step": 0.2496
     },
     {
-      "kernel": "smallops_qkv(const float4 *, const float4 *, const float4 *, const float4 *, const float4 *, so_query *, char *, char *, const long long *, const long long *, so_rope_params, float, int)",
+      "kernel": "smallops_qkv(const float4 *, const float4 *, const float4 *, const float4 *, const float4 *, so_query *, char *, char *, const long long *, ",
       "per_step": 50.0,
-      "ms_per_step": 0.1763,
-      "us_each": 3.53
+      "ms_per_step": 0.1763
     },
     {
-      "kernel": "void flash_attn_ext_f16<(int)128, (int)128, (int)8, (int)8, (bool)0, (bool)0, (bool)0, (bool)0, (ggml_type)1, (ggml_type)1>(const float2 *, const char *, const char *, const __half *, const float *, c",
+      "kernel": "void flash_attn_ext_f16<(int)128, (int)128, (int)8, (int)8, (bool)0, (bool)0, (bool)0, (bool)0, (ggml_type)1, (ggml_type)1>(const float2 *, ",
       "per_step": 2.0,
-      "ms_per_step": 0.0444,
-      "us_each": 22.21
+      "ms_per_step": 0.0444
     },
     {
-      "kernel": "void k_set_rows_quant<float, long long, block_q8_0, (int)32, &quantize_f32_q8_0_block>(const T1 *, const T2 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long l",
+      "kernel": "void k_set_rows_quant<float, long long, block_q8_0, (int)32, &quantize_f32_q8_0_block>(const T1 *, const T2 *, T3 *, long long, long long, l",
       "per_step": 4.0,
-      "ms_per_step": 0.0408,
-      "us_each": 10.2
+      "ms_per_step": 0.0408
     },
     {
       "kernel": "smallops_softcap(const float4 *, float4 *, float, float, float, int)",
       "per_step": 1.0,
-      "ms_per_step": 0.028,
-      "us_each": 28.01
+      "ms_per_step": 0.028
     },
     {
-      "kernel": "void k_set_rows<float, long long, float>(const T1 *, const T2 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long lon",
+      "kernel": "void k_set_rows<float, long long, float>(const T1 *, const T2 *, T3 *, long long, long long, long long, long long, long long, long long, lon",
       "per_step": 5.0,
-      "ms_per_step": 0.02,
-      "us_each": 4.0
+      "ms_per_step": 0.02
     },
     {
       "kernel": "void dequantize_block_q8_0_f16<(bool)0, (bool)0>(const void *, __half *, long long, const int *, long long)",
       "per_step": 4.0,
-      "ms_per_step": 0.0139,
-      "us_each": 3.48
+      "ms_per_step": 0.0139
     },
     {
-      "kernel": "void k_get_rows_float<float, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsi",
+      "kernel": "void k_get_rows_float<float, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsi",
       "per_step": 3.0,
-      "ms_per_step": 0.0108,
-      "us_each": 3.6
+      "ms_per_step": 0.0108
     },
     {
       "kernel": "smallops_tree_mask(const int *, __half *, long long, int, int)",
       "per_step": 2.0,
-      "ms_per_step": 0.0106,
-      "us_each": 5.28
+      "ms_per_step": 0.0106
     },
     {
       "kernel": "void flash_attn_stream_k_fixup_uniform<(int)128, (int)8, (int)8>(float *, const float2 *, int, int, int, int, int, int, uint3, uint3, uint3)",
       "per_step": 2.0,
-      "ms_per_step": 0.0093,
-      "us_each": 4.65
+      "ms_per_step": 0.0093
     },
     {
       "kernel": "void fwht_cuda<(int)128, float>(const T2 *, float *, long long, float)",
       "per_step": 4.0,
-      "ms_per_step": 0.0079,
-      "us_each": 1.98
+      "ms_per_step": 0.0079
     },
     {
       "kernel": "void fwht_cuda<(int)64, float>(const T2 *, float *, long long, float)",
       "per_step": 4.0,
-      "ms_per_step": 0.0077,
-      "us_each": 1.92
+      "ms_per_step": 0.0077
     },
     {
-      "kernel": "void rms_norm_mul_rope<(int)64, (bool)0, float, float, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long, long long, long long, float, const float *, long long, long",
+      "kernel": "void rms_norm_mul_rope<(int)64, (bool)0, float, float, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long,",
       "per_step": 2.0,
-      "ms_per_step": 0.0077,
-      "us_each": 3.84
+      "ms_per_step": 0.0077
     },
     {
       "kernel": "void unary_gated_op_kernel<&op_sigmoid, float>(const T2 *, const T2 *, T2 *, long long, long long, long long, long long)",
       "per_step": 3.0,
-      "ms_per_step": 0.0075,
-      "us_each": 2.51
+      "ms_per_step": 0.0075
     },
     {
-      "kernel": "void rms_norm_f32<float, (int)32, (int)1, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long,",
+      "kernel": "void rms_norm_f32<float, (int)32, (int)1, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long ",
       "per_step": 2.0,
-      "ms_per_step": 0.0054,
-      "us_each": 2.69
+      "ms_per_step": 0.0054
     },
     {
       "kernel": "void smallops_attn_combine<(bool)0>(const float4 *, const float2 *, const float4 *, float4 *, int, int)",
       "per_step": 1.0,
-      "ms_per_step": 0.0042,
-      "us_each": 4.18
+      "ms_per_step": 0.0042
     },
     {
-      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)0, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long lon",
+      "kernel": "void rms_norm_f32<float, (int)1024, (int)4, (bool)1, (bool)0, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, lon",
       "per_step": 1.0,
-      "ms_per_step": 0.004,
-      "us_each": 4.04
+      "ms_per_step": 0.004
     }
   ],
-  "nsys_draft_ops_ms": [
+  "nsys_target_ops_note": "Top 24 only; sums ~19.977 ms of target 19.983 ms (two tiny kernels ~0.006 ms omitted from listing); full target sum in nsys_gpu_breakdown.",
+  "nsys_draft_ops_top20": [
     {
       "kernel": "void u4_mul_mat<(int)3, (int)2, (int)4, (int)2, (int)1, (bool)1, (bool)1, (bool)0, (bool)0>(u4_mats, const u4_act<T1> *, const float *, float, int, int)",
       "per_step": 5.0,
@@ -520,33 +516,59 @@
     }
   ],
   "weights_and_bandwidth": {
-    "target_q4u_total_gb": 13.772,
-    "target_q4u_swiglu_gb": 7.181,
-    "target_q4u_ffn_down_gb": 3.591,
-    "target_q4u_wo_gb": 0.737,
-    "target_q4u_qkvgate_gb": 1.535,
-    "target_q4u_output_gb": 0.699,
-    "target_packed_total_gb": 14.489,
-    "draft_packed_total_gb": 1.74,
-    "total_packed_gb": 16.229,
-    "swiglu_bw_gbs": 844.4,
-    "output_bw_gbs": 833.1,
-    "ffn_down_wo_combined_bw_gbs": 719.2,
-    "qkvgate_bw_gbs": 721.3,
-    "all_u4_effective_bw_gbs": 786.7,
-    "all_u4_effective_bw_pct_nominal": 84.0,
-    "all_u4_effective_bw_pct_practical_843_6": 93.3,
-    "note": "Weights actually read per decode step: target layer Q4U (13.073 GB) + output head Q4U (0.698 GB) + draft Q4U (1.328 GB) + draft BF16/selector tensors (0.432 GB max) = ~15.531 GB. token_embd (0.756 GB Q4_K) is accessed only by GET_ROWS for drafted rows, not fully read; draft selector partial kernel may read less than the 0.432 GB BF16 maximum.",
-    "target_layers_q4u_packed_gb": 13.073,
-    "target_output_q4u_packed_gb": 0.699,
-    "draft_q4u_packed_gb": 1.328,
-    "draft_bf16_max_gb": 0.432,
-    "total_packed_read_gb_max": 15.532,
-    "target_plus_draft_model_packed_total_gb_incl_unused_token_embd": 16.229
+    "target_packed_tensor_gb": 14.529896576,
+    "draft_packed_tensor_gb": 1.760036096,
+    "model_packed_total_tensor_gb": 16.289933,
+    "padding_note": "Exact GGUF tensor byte sums; excludes 4.213 MB target + 1.042 MB draft file alignment padding (not read).",
+    "u4_traffic_per_step_gb": 15.457775,
+    "bf16_traffic_per_step_gb": 0.2249,
+    "weight_traffic_per_step_gb": 15.6827,
+    "u4_traffic_components_gb": {
+      "target_layers_plus_output": 13.772024448,
+      "draft_graph53_unique_q4u_excl_fc": 1.21279,
+      "partial_output_selector_reread_12_of_26_units": 0.322469,
+      "inject_fc_plus_kv": 0.150492
+    },
+    "bf16_traffic_note": "10 conv_proj 0.221514 GB + selector_hidden 0.003408 GB; selector predecessor/successor 0.2069 GB are only row-indexed via dflash2_score, never full-matrix read; + small candidate-row rest reads.",
+    "u4_measured_ms": 19.7421,
+    "u4_bw_gbs": 783.0,
+    "u4_bw_pct_practical_843_6": 92.8,
+    "u4_bw_pct_nominal_936_2": 83.6,
+    "bf16_measured_ms": 0.3456,
+    "bf16_bw_gbs": 650.8,
+    "target_grid_bw_gbs": {
+      "ffn_swiglu_52kernels_7.181GB_8.504ms": 844.4,
+      "output_head_1kernel_0.699GB_0.839ms": 833.1,
+      "ffn_down_plus_wo_104kernels_4.327GB_6.018ms": 719.2,
+      "qkv_gate_51kernels_1.535GB_2.128ms": 721.3,
+      "note": "ffn/wo individual split not reported: bimodal 23us/88us distributions cannot be assigned to one matrix without per-tensor tags."
+    },
+    "floors": {
+      "nominal_936_2_ms": 16.751,
+      "practical_843_6_ms": 18.59,
+      "u4_floor_ms": 18.324,
+      "bf16_floor_ms": 0.267
+    },
+    "realistic_floor_ms": {
+      "u4_practical_floor": 18.324,
+      "bf16_practical_floor": 0.267,
+      "non_weight_gpu_measured": 2.883,
+      "host_measured": 0.388,
+      "total": 21.86
+    },
+    "residual_ms": 1.498,
+    "residual_pct_of_measured_step": 6.41,
+    "realistic_ceiling_same_accept_tps_at_4_09": 187.1,
+    "warm_tree_sweep": {
+      "step_ms": 23.75,
+      "emitted_per_step": 4.09,
+      "predicted_tps": 172.0,
+      "measured_tps": 171.56
+    }
   },
   "negative_experiments": {
+    "interpretation": "All tested alternatives matched or lost to defaults. Not a proof of global optimality: prefetch/chunk sequences have run-order thermal drift; u4 block-configs were non-interleaved (default first) and the temporary env dispatch was reverted; ubatch was single-order; tree/draft sweeps are noisy. Untested knobs remain: SPEC_TREE_FIT, SPEC_TREE_SFX, SPEC_TREE_MODEL, --spec-draft-p-min/n-min, SMALLOPS_TOPK, bit subsets of DRAFTOPT/LOOPOPT/SMALLOPS, LLAMA_Q4U=0, GGML_CUDA_U4_FUSION=0 (most default on; disabling expected to hurt).",
     "u4_prefetch_kib": {
-      "note": "LPROF=1 4 reqs/config; run-order/clock drift ~+1.5% across sequence; no config beat default in interleaved A/B (default means 23.78/23.97ms vs pf0 23.83/24.10ms)",
       "single_sequence_means_ms": {
         "0": 23.431,
         "512": 23.523,
@@ -554,40 +576,73 @@
         "2048": 23.839,
         "4096": 23.952,
         "8192": 24.072
-      }
+      },
+      "interleaved_ab_ms": {
+        "default": [
+          23.78,
+          23.969
+        ],
+        "pf0": [
+          23.827,
+          24.101
+        ]
+      },
+      "verdict": "no gain; monotonic +2.7% drift over sequence"
     },
     "cuda_graph_chunk_size": {
-      "note": "interleaved A/B default vs chunk0: chunk0 means 23.87/24.15 vs default 23.78/23.97ms -> no improvement",
       "single_sequence_means_ms": {
         "0": 23.607,
         "256": 23.663,
         "1024": 23.795,
         "2048": 23.951,
         "4096": 24.056
-      }
+      },
+      "interleaved_ab_ms": {
+        "default": [
+          23.78,
+          23.969
+        ],
+        "chunk0": [
+          23.866,
+          24.148
+        ]
+      },
+      "verdict": "no gain"
     },
     "u4_nonswiglu_kernel_configs": {
-      "note": "alternate nt/nw/clamp for ncol<=16 non-swiglu Q4U matmul, 4 reqs each; default nt=2,nw=3 is fastest",
+      "note": "Exploratory non-interleaved sequence (default cfg0 first), 4 requests/config, temporary GGML_CUDA_U4_CFG dispatch reverted and DLL restored from release zip; 9 total = default + 8 alternatives; drift up to ~2.7% means alternatives within ~1% of default (cfg3 23.711, cfg7 23.670 vs cfg0 23.441) cannot be conclusively ranked, but none showed an improvement.",
       "step_mean_ms": {
-        "default_nt2_nw3_clamp0": 23.441,
-        "nt1_nw3": 24.002,
-        "nt1_nw4_clamp1": 24.341,
-        "nt2_nw4_clamp1": 23.711,
-        "nt1_nw2": 24.864,
-        "nt1_nw6_clamp1": 25.553,
-        "nt1_nw8_clamp1": 26.379,
-        "nt2_nw3_clamp1": 23.67,
-        "nt2_nw2": 24.169
+        "cfg0_default_nt2_nw3_clamp0": 23.441,
+        "cfg1_nt1_nw3": 24.002,
+        "cfg2_nt1_nw4_clamp1": 24.341,
+        "cfg3_nt2_nw4_clamp1": 23.711,
+        "cfg4_nt1_nw2": 24.864,
+        "cfg5_nt1_nw6_clamp1": 25.553,
+        "cfg6_nt1_nw8_clamp1": 26.379,
+        "cfg7_nt2_nw3_clamp1": 23.67,
+        "cfg8_nt2_nw2": 24.169
       }
     },
     "ubatch_size": {
-      "note": "prefill bench 1K/32K prompts, batch1536; default ub512 best",
+      "note": "single ordered run per config (default ub512 first), batch1536 except 2048:2048 also batch2048",
+      "prefill_tps_1k": {
+        "1536:512": 1441.8,
+        "1536:1024": 1281.9,
+        "1536:1536": 1198.7,
+        "2048:2048": 1060.1
+      },
       "prefill_tps_32k": {
         "1536:512": 1479.7,
         "1536:1024": 1458.3,
         "1536:1536": 1407.8,
         "2048:2048": 1399.6
-      }
+      },
+      "verdict": "default 512 best at both lengths; larger ubatch slower"
+    },
+    "documented_inactive_or_harmful": {
+      "U4_BITS_16": "~3% slower (upstream docs)",
+      "DRAFTOPT_SMALLOPS_LOOPOPT": "default bits all-on; disabling removes fusions (not a speedup)"
     }
-  }
+  },
+  "security_note": "Raw nsys sqlite/rep in logs\\ embed process environment (API tokens); logs are gitignored and must not be shared; raw nsys artifacts deleted after extraction."
 }

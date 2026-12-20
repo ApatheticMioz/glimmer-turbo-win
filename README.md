@@ -167,20 +167,28 @@ At 262.5 W, dense EXL3 plain-decode HBM floor is **18.99 ms/token** (`17.78 GB /
 wall tok/s (56-64 server)**; the full sm86/Tree-16 build measured **66-128 wall tok/s** on 400-token
 effort prompts (79-82 wall on the 512-token explain bench). glimmer-turbo packs Meta INT4 Q4_K's
 repeated per-256-block scales into 133 bytes (from 144) and uses INT4 tensor-core kernels. Exact GGUF
-packed weights: target **14.534 GB** + draft **1.761 GB** = 16.295 GB stored; token_embd 0.756 GB is
-`GET_ROWS`-only, so **15.539 GB max is read per step** (nominal floor 16.60 ms; practical 843.6 GB/s
-floor 18.42 ms). Built-in LPROF + Nsight Systems profiling (`results/profiling.json`) measured
-**23.36 ms/step** = 22.91 ms GPU busy + 0.45 ms host: u4 matmuls 19.742 ms (**787 GB/s = 93.3% of
-practical 843.6 GB/s / 84% nominal**; fused ffn gate+up 844 GB/s and output head 833 GB/s at practical
-peak; small-grid ffn_down+wo 719 and QKV+gate 721 leave ~1.2 ms), non-matmul GPU kernels 3.167 ms
-(attention/QKV/combine 1.007, norms 0.544, quantize 0.345, fused norm+add+quantize 0.363, draft
-conv/norm/selector ~0.70), host 0.449 ms. Realistic floor practical+nonmatmul+host = **22.04 ms**
-(~185 tok/s at the measured 4.09 emitted tokens/step); measured is +1.33 ms (+5.7%). Safe levers all
-matched or lost to default: U4_PREFETCH 0-8192 KiB, CUDA_GRAPH_CHUNK_SIZE 0-4096, nine non-swiglu Q4U
-block/warp/clamp configs (default nt=2,nw=3,clamp=0 fastest), `LLAMA_ARG_UBATCH` 512-2048 (512 best
-32K prefill 1479.7 vs 1399.6 tok/s), U4_BITS=16 (~3% slower), DRAFTOPT/SMALLOPS fusions default-on.
-Closing the last ~5.7% needs new small-grid kernel scheduling or small-op fusion, not config.
-`bench/roofline.py` reproduces the math; `results/profiling.json` holds the full breakdown.
+packed tensors (file padding excluded): target **14.530 GB** + draft **1.760 GB** = 16.290 GB stored.
+Actual per-step traffic is **>=15.683 GB** (u4 15.458 GB incl. partial output-head selector re-read
+of 12/26 units + draft k/v re-read; BF16 conv/selector_hidden 0.225 GB; token_embd is `GET_ROWS`-only;
+predecessor/successor 0.207 GB are row-indexed only) -> nominal 936.2 GB/s floor 16.75 ms, practical
+843.6 GB/s floor 18.59 ms. Built-in LPROF + Nsight Systems profiling (`results/profiling.json`) gave
+mean GPU busy **22.970 ms/step** = listed CUDA-graph chunks 22.9095 (target 19.983, draft 2.710,
+inject 0.217) + **0.0608 ms non-graph top-k kernels**, on one 384-token request (95 steps, context
+170->554; GPU time rises ~21.8->23.3 ms as attention grows). u4_mul_mat **19.742 ms** reads 15.458 GB
+-> **783 GB/s = 92.8% of practical 843.6 GB/s / 83.6% nominal**; fused ffn gate+up 844 GB/s and output
+head 833 GB/s are at practical peak, while small-grid ffn_down+wo (719) and QKV+gate (721) leave
+~1.4 ms; BF16 0.346 ms / 0.225 GB = 651 GB/s; other non-weight GPU kernels 2.883 ms (attention/QKV/
+combine ~1.007, norms 0.544, quantize 0.345, fused norm+add+quantize 0.363, draft ~0.70, top-k 0.061).
+LPROF wall step **23.358 ms** includes ~0.388 ms host gap. Realistic floor under unchanged kernels =
+practical-weight 18.592 + non-weight GPU 2.883 + host 0.388 = **21.862 ms** (~187 tok/s at 4.09 emitted
+tokens/step), so measured is **+1.50 ms (+6.4%)**. Tested safe levers all matched or lost to defaults
+(not proof of global optimality): U4_PREFETCH 0-8192 KiB, CUDA_GRAPH_CHUNK_SIZE 0-4096, 8 alternative
+non-swiglu Q4U block/warp/clamp configs (exploratory, non-interleaved, temporary dispatch reverted),
+`LLAMA_ARG_UBATCH` 512-2048 (512 best 32K prefill 1479.7 vs 1399.6 tok/s), U4_BITS=16 (~3% slower).
+Untested knobs remain (SPEC_TREE_FIT/SFX/MODEL, spec draft p/min, SMALLOPS_TOPK, fusion bit subsets,
+LLAMA_Q4U=0, U4_FUSION=0). Closing the ~6.4% residual needs new small-grid Q4U scheduling or small-op
+fusion, not tested configuration. `bench/roofline.py` reproduces the math; `results/profiling.json`
+holds the full breakdown.
 
 Tuning pilots (single-run T=1.0, ~+/-10% variance): adaptive N=32 `grow 0.01/0.5/0.8` beat fixed
 16/24/32 and early-stop variants overall; `LLAMA_ARG_BATCH` 1536-4096 gave identical 32K prefill

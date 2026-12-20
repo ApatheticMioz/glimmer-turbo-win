@@ -164,27 +164,40 @@ workloads (n=6 beat 15 on 3/4; n=10's 255 tok/s code outlier had 34% acceptance;
 variance ~+/-10%), so 15 is kept for parity with the upstream launcher (the built binary's own
 `--help` default is 3).
 
-## Warm-step profiling and safe-kernel/scheduling sweeps (defaults proven optimal)
+## Warm-step profiling and tested safe levers (defaults retained)
 
-`results/profiling.json` (built-in LPROF modes 1/2/3 + Nsight Systems 2025.5.2
-`--cuda-graph-trace=node`, 95 steady steps, exact production config):
-- Step **23.358 ms** = 22.909 ms GPU busy + 0.449 ms host. GPU busy: target verify 19.983, draft 2.710,
-  injection 0.217 (LPROF mode-2 sync phases: draft 2.922, target 20.305, inject 0.293, post 0.043).
-- **u4_mul_mat 19.742 ms** reads 15.539 GB/step (exact GGUF packed target 14.534 GB minus token_embd
-  0.756 GB + draft 1.761 GB) -> **787 GB/s = 93.3% of practical 843.6 GB/s / 84.0% nominal**.
-  Target kernels: fused ffn gate+up 8.504 ms/7.181 GB = 844 GB/s (practical peak); output head
-  0.839 ms/0.699 GB = 833 GB/s; ffn_down+wo 6.018 ms/4.328 GB = 719 GB/s (ffn_down 785, wo 616);
-  fused QKV+gate 2.128 ms/1.535 GB = 721 GB/s. Draft u4 2.005 ms, BF16 0.346 ms, selector 0.053 ms.
-- **Non-matmul GPU kernels 3.167 ms**: attention/qkv/combine 1.007, RMS norms 0.544, u4_quantize
-  0.345, fused norm+add+quantize 0.363, draft conv/norm/attn ~0.70, softcap/mask/etc.
-- Floors: nominal 16.60 ms, practical 18.42 ms; realistic practical+nonmatmul+host **22.036 ms**
-  (~185 tok/s at 4.09 emitted/step), measured +1.33 ms (+5.7%). Measured warm step 23.75 ms / 4.09
-  emitted/step = 172.0 predicted vs 171.6 tok/s measured.
-- Rejected safe levers (all equal/slower): `GGML_CUDA_U4_PREFETCH` 0-8192 KiB (interleaved A/B default
-  23.78/23.97 vs prefetch0 23.83/24.10 ms); `GGML_CUDA_GRAPH_CHUNK_SIZE` 0-4096 (chunk0 23.87/24.15);
-  9 non-swiglu Q4U nt/nw/clamp kernel configs (default nt2/nw3/clamp0 23.441 ms vs 23.670-26.379);
-  `LLAMA_ARG_UBATCH` 512/1024/1536/2048 (32K prefill 1479.7/1458.3/1407.8/1399.6 tok/s); U4_BITS=16
-  (~3% slower); DRAFTOPT/SMALLOPS/LOOPOPT default-on.
+`results/profiling.json` (built-in LPROF + Nsight Systems 2025.5.2 `--cuda-graph-trace=node`; one
+384-token request, 95 steps, context 170->554; per-step GPU time rises ~21.8->23.3 ms as attention
+grows, mean reported):
+- Exact GGUF packed tensors (file padding excluded): target **14.529897 GB** + draft **1.760036 GB**
+  = **16.289933 GB**. Actual per-step traffic **>=15.683 GB**: u4 15.457775 GB (target layers+output
+  13.772024 + draft unique Q4U excl fc 1.212790 + partial output-head selector re-read 0.322469 +
+  inject fc+k/v 0.150492) + BF16 conv/selector_hidden 0.2249 GB (predecessor/successor 0.2069 GB are
+  row-indexed via `dflash2_score`, never full-matrix read). Floors: nominal 16.75 ms, practical
+  843.6 GB/s 18.59 ms.
+- Mean GPU busy **22.9703 ms/step** = listed graph chunks 22.9095 (target 19.9828, draft 2.7097,
+  inject 0.2170) + **0.0608 ms 190 non-graph top-k kernels**. u4_mul_mat **19.7421 ms** -> **783.0
+  GB/s = 92.8% practical / 83.6% nominal**. Target grids: ffn gate+up 8.504 ms/7.181 GB = 844 GB/s;
+  output head 0.839 ms/0.699 GB = 833 GB/s; ffn_down+wo 6.018 ms/4.327 GB = 719 GB/s (bimodal;
+  individual split not tagged); QKV+gate 2.128 ms/1.535 GB = 721 GB/s; two tiny grids 0.052 ms.
+  Draft u4 2.006 ms, BF16 0.3456 ms/0.2249 GB = 651 GB/s, selector 0.053 ms.
+- Non-u4 GPU **3.228 ms** = BF16 0.346 + non-weight 2.883 (incl. top-k 0.061; attention/qkv/combine
+  1.007, RMS norms 0.544, u4_quantize 0.345, fused norm+add+quantize 0.363, draft conv/norm/attn
+  ~0.70, softcap/mask/etc). LPROF wall step **23.358 ms** -> host gap **0.388 ms** (LPROF host
+  phases are non-additive due async/queue boundaries).
+- Realistic floor under unchanged kernels = practical weight 18.592 + non-weight GPU 2.883 + host
+  0.388 = **21.862 ms** (~187 tok/s at 4.09 emitted/step); measured +**1.50 ms (+6.4%)**. Warm
+  tree-sweep 23.75 ms / 4.09 emitted/step = 172.0 predicted vs 171.6 measured tok/s.
+- Tested safe levers (all matched or lost to defaults; not proof of global optimality): U4_PREFETCH
+  0/512/1024/2048/4096/8192 KiB (interleaved default 23.78/23.97 vs pf0 23.83/24.10 ms); graph chunk
+  size 0/256/1024/2048/4096 (chunk0 23.87/24.15 vs default 23.78/23.97); 8 alternative non-swiglu
+  Q4U block/warp/clamp configs (exploratory non-interleaved sequence with temporary env dispatch
+  reverted and DLL restored; default first 23.441 ms, closest alternatives +0.98-1.15% within drift,
+  others slower to 26.38 ms); `LLAMA_ARG_UBATCH` 512/1024/1536/2048 (32K prefill 1479.7/1458.3/
+  1407.8/1399.6 tok/s, 1K 1441.8/1281.9/1198.7/1060.1; single ordered run, default best both);
+  U4_BITS=16 ~3% slower. Untested knobs remain: SPEC_TREE_FIT/SFX/MODEL, spec draft p/min,
+  SMALLOPS_TOPK, fusion bit subsets, LLAMA_Q4U=0, U4_FUSION=0. Closing ~6.4% needs new small-grid
+  Q4U scheduling/fusions, not tested configuration.
 
 ## Raw evidence
 
