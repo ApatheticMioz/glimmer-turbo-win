@@ -9,58 +9,58 @@
       "runs": [
         {
           "base_seed": 2026,
-          "turns": 6,
           "tot_predicted": 1034,
           "tot_ms": 8408.3,
           "agg_decode_tps": 122.97,
           "mean_tokens_per_step": 4.877,
           "mean_step_ms": 39.66,
           "accept_per_noise": 0.266,
-          "valid_tools": 6
+          "valid_tools": 6,
+          "turn_count": 6
         },
         {
           "base_seed": 3026,
-          "turns": 6,
           "tot_predicted": 980,
           "tot_ms": 7202.7,
           "agg_decode_tps": 136.06,
           "mean_tokens_per_step": 5.269,
           "mean_step_ms": 38.72,
           "accept_per_noise": 0.2898,
-          "valid_tools": 6
+          "valid_tools": 6,
+          "turn_count": 6
         },
         {
           "base_seed": 4026,
-          "turns": 6,
           "tot_predicted": 1066,
           "tot_ms": 8187.5,
           "agg_decode_tps": 130.2,
           "mean_tokens_per_step": 5.125,
           "mean_step_ms": 39.36,
           "accept_per_noise": 0.2766,
-          "valid_tools": 6
+          "valid_tools": 6,
+          "turn_count": 6
         },
         {
           "base_seed": 5026,
-          "turns": 6,
           "tot_predicted": 1184,
           "tot_ms": 9679.9,
           "agg_decode_tps": 122.32,
           "mean_tokens_per_step": 4.774,
           "mean_step_ms": 39.03,
           "accept_per_noise": 0.2573,
-          "valid_tools": 6
+          "valid_tools": 6,
+          "turn_count": 6
         },
         {
           "base_seed": 6026,
-          "turns": 6,
           "tot_predicted": 1511,
           "tot_ms": 14238.4,
           "agg_decode_tps": 106.12,
           "mean_tokens_per_step": 4.197,
           "mean_step_ms": 39.55,
           "accept_per_noise": 0.2158,
-          "valid_tools": 5
+          "valid_tools": 5,
+          "turn_count": 6
         }
       ],
       "restore": {
@@ -87,58 +87,58 @@
       "runs": [
         {
           "base_seed": 2026,
-          "turns": 6,
           "tot_predicted": 1086,
           "tot_ms": 7572.3,
           "agg_decode_tps": 143.42,
           "mean_tokens_per_step": 4.681,
           "mean_step_ms": 32.64,
           "accept_per_noise": 0.5398,
-          "valid_tools": 6
+          "valid_tools": 6,
+          "turn_count": 6
         },
         {
           "base_seed": 3026,
-          "turns": 6,
           "tot_predicted": 953,
           "tot_ms": 8050.0,
           "agg_decode_tps": 118.38,
           "mean_tokens_per_step": 3.782,
           "mean_step_ms": 31.94,
           "accept_per_noise": 0.4071,
-          "valid_tools": 6
+          "valid_tools": 6,
+          "turn_count": 6
         },
         {
           "base_seed": 4026,
-          "turns": 6,
           "tot_predicted": 1519,
           "tot_ms": 14990.2,
           "agg_decode_tps": 101.33,
           "mean_tokens_per_step": 3.274,
           "mean_step_ms": 32.31,
           "accept_per_noise": 0.3298,
-          "valid_tools": 4
+          "valid_tools": 4,
+          "turn_count": 6
         },
         {
           "base_seed": 5026,
-          "turns": 6,
           "tot_predicted": 1429,
           "tot_ms": 13474.6,
           "agg_decode_tps": 106.05,
           "mean_tokens_per_step": 3.419,
           "mean_step_ms": 32.24,
           "accept_per_noise": 0.3514,
-          "valid_tools": 5
+          "valid_tools": 5,
+          "turn_count": 6
         },
         {
           "base_seed": 6026,
-          "turns": 6,
           "tot_predicted": 1440,
           "tot_ms": 12735.7,
           "agg_decode_tps": 113.07,
           "mean_tokens_per_step": 3.655,
           "mean_step_ms": 32.32,
           "accept_per_noise": 0.3851,
-          "valid_tools": 5
+          "valid_tools": 5,
+          "turn_count": 6
         }
       ],
       "restore": {
@@ -169,5 +169,6 @@
     },
     "prompt_per_second": 923.344762740361,
     "slot_bytes": 1551217656
-  }
+  },
+  "note": "Runs store aggregate per-run metrics (turn-level payload list was not serialized; valid_tools counts 6 turns/run)."
 }
