@@ -1,7 +1,7 @@
 # glimmer-turbo-win
 
-**Native Windows 11 serving for Muse Glimmer 1.5 30B INT4 on a single 24 GB RTX 3090.**
-Prebuilt CUDA 13.1 binaries, one-command setup, 512K-token context, a bit-identical long-context attention optimization, a legacy compatibility proxy, and reproducible raw benchmarks.
+**Run Muse Glimmer 1.5 30B INT4 at 524,288-token context on one 24 GB RTX 3090 — natively on Windows 11, no WSL.**
+Prebuilt CUDA 13.1 binaries, one-command setup, a bit-identical long-context attention optimization, a legacy compatibility proxy, and reproducible raw benchmarks.
 
 [![CI](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml)
 [![release](https://img.shields.io/github/v/release/ApatheticMioz/glimmer-turbo-win?label=release)](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest)
@@ -11,6 +11,8 @@ Prebuilt CUDA 13.1 binaries, one-command setup, 512K-token context, a bit-identi
 ![CUDA 13.1](https://img.shields.io/badge/CUDA-13.1%20tested-76B900)
 
 This repository packages and extends [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) (MIT) for **native Windows 11** — no WSL and no Linux VM. Upstream pins a llama.cpp commit and adds INT4 Q4U kernels, DFlash-2 adaptive tree speculation, and Muse Glimmer 1.5 support; this repo adds the Windows build, setup/launch scripts, a mixed OpenAI/Anthropic compatibility proxy, a bit-identical long-context attention patch (open upstream PR), and audited benchmark evidence.
+
+**New here?** [Download the prebuilt release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), extract it, and run two commands — jump to [Quick start](#quick-start).
 
 ## Why this repo
 
@@ -73,6 +75,14 @@ Why the strict score is below completed accuracy: the chat template defaults to 
 - **Unpaired 520,463-token W8 needle run:** 10 steps → **51.20 ms/step** (different prompt/acceptance; do not mix with the paired number).
 - **Nsight at ~32K:** global long-attention kernel 14.774 → 14.095 ms (-4.6%); prefill attention 3121.5 → 3049.8 ms (-2.30%).
 
+### What to expect
+
+- **Short work is fast; cold 512K prompts take commitment.** Plan ~10–15 minutes of prefill for a fresh ~500K-token prompt (~587 tok/s baseline); cached follow-ups and agent loops are where this setup shines.
+- **W8 is a surgical win, not a rewrite.** ~2.6–6.4% step-time improvement on long runs with exact outputs; short contexts and SWA layers are unchanged.
+- **Quality is strong on completed answers, truncated at the default effort.** GPQA N=100 is 83.0% strict / 94.3% completed because the template defaults to `xhigh`. If you control the request, set `reasoning_effort` explicitly (e.g. `high`) for shorter answers.
+- **T=1.0 trajectories vary.** Single runs move ±5–10% with acceptance; compare step timings or multi-run averages, not one sample.
+- **Model tradeoff:** Qwen4-35B-A3B is 1.7–2.7× faster short and 5.9–7.1× faster at cold prefill on this rig; Glimmer is faster at 32K/126K depth decode and has the higher independent index (external AA v5.1: 31 vs 24).
+
 ## Quick start
 
 ### Option A — prebuilt release (recommended)
@@ -115,6 +125,18 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 8080 -Np 2 -Kvu
 Useful `start.ps1` switches: `-Ctx 524288`, `-Np 1`, `-Kvu`, `-GpuVision`, `-MinFreeMiB 20480`, `-ModelDir`, `-BuildDir`, `-SkipGuard`. `-Np 2 -Kvu` shares one KV pool across slots, but the adaptive tree fast path is single-request; with `-Np 2` single-stream decode drops to ~99–111 wall tok/s (plain DFlash-2 drafting).
 
 The server exposes the legacy alias `qwen4-35b-a3b` alongside `muse-glimmer-1.5-30b`. It has no API key and binds localhost only — do not expose it.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `only N MiB free VRAM; need >= 20480 MiB` | Close GPU apps, or lower context: `scripts\start.ps1 -Ctx 262144`. |
+| `CUDA runtime DLLs ... missing` | Install CUDA Toolkit 12.8+ (13.1 tested); `start.ps1` copies `cublas64_*`, `cublasLt64_*`, `cudart64_*` beside the binary if found. `build.ps1` accepts `-CudaHome <path>`. |
+| `port N is already in use` | Pick another `-Port` / `-ProxyPort`. |
+| Model download failed / hash mismatch | Re-run `scripts\download_models.ps1`; it verifies size and SHA-256 before use. |
+| First image takes ~12 s | Expected with CPU-offloaded vision (`--no-mmproj-offload`); GPU mmproj is faster but risks OOM/headroom at 512K. |
+| First 512K prompt is slow | Expected: cold prefill is compute-bound (~10–15 min at ~587 tok/s baseline). Reuse the slot cache or lower `-Ctx`. |
+| Proxy `no_think` returns non-streaming JSON | Expected: that direct-answer path uses `/completion` once to preserve top-20 logprobs. Normal chat and streaming are passed through. |
 
 ## Compatibility proxy
 
