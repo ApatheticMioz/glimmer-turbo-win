@@ -1,0 +1,22 @@
+{
+  "attempt": "u4_mul_mat software double-buffered next-unit register pipelining for non-swiglu A-template nu16/nu78 ncol9..16 (pipe template REG200 stack0 local0 vs164)",
+  "dll_sha256": "1ff470a6b2ae54eeecba26923d23dde3e29ce7e05fa02c512c423773fc95a517",
+  "ab_file": "glimmer_u4_pipe_dll_ab.json",
+  "old_runs_us": [
+    27799.6,
+    27947.8,
+    27973.1,
+    28019.8
+  ],
+  "new_runs_us": [
+    29560.9,
+    29810.7,
+    29739.3,
+    29770.9
+  ],
+  "old_mean": 27935.07,
+  "new_mean": 29720.45,
+  "delta_us": 1785.38,
+  "delta_pct": 6.39,
+  "verdict": "REJECTED: warmed balanced 8-run sustained A/B +6.39% slower (old 27935.1 vs new 29720.5 us; GPU session clocks lower than earlier baseline but new slower in every block/pair). u4-kernels.cuh/u4.cu restored to pristine hashes; DLL restored v0.2.0 ecd92e74...."
+}
