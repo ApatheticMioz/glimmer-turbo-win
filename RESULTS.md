@@ -424,7 +424,7 @@ it requires single stream, so `-np 2` non-unified servers fall back safely to de
 | Decode tok/s | 168.87 | **223.50** | +32.3% |
 | Draft accepted/generated | 230/367 (62.7%) | 234/315 (74.3%) | trajectory differs |
 | lprof `srv.step` mean | 60.94 ms (p50 57.89) | **54.40 ms (p50 51.06)** | **-10.7% mean / -11.8% p50** |
-| Full message SHA-256 | `75e002f8...a05` | `75e002f8...a05` | **bit-exact** |
+| Full message SHA-256 | `75e002f8...a05` | `75e002f8...a05` | **identical 256-token output text** (draft counts shifted slightly: `234/315` vs `230/367`, since `GLIMMER_Q8_ATTN=1` is approximate; `GLIMMER_MASK_FREE=1` alone and `GLIMMER_Q8_ATTN=0` are bit-identical) |
 | Idle VRAM / WorkingSet | - | 20,284 MiB used (4,039 free), WS 3,089.2 MiB | |
 
 The decode tok/s rise includes higher draft acceptance on this trajectory while the final full
