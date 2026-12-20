@@ -1,0 +1,148 @@
+{
+  "attempt": "Shape-specific non-swiglu Q4U schedule for RTX 3090: ncol<=16 non-swiglu matrices with nu=16 (wo K=4096) or nu=78 (ffn_down K=19968) switched from nt=2,nw=3,nv=1 to nt=1,nw=3,nv=2 (both 16-row tiles in parallel warps, same per-tile unit split/summation order).",
+  "micro_nsys_alternating_same_process": {
+    "method": "Temporary env dispatch alternated old/new config on successive calls within one server process under nsys --cuda-graph-trace=node; prevents thermal/clock drift between variants.",
+    "combined_wo_ffn_per_step_old_ms": 6.67,
+    "combined_wo_ffn_new_ms": 6.22,
+    "saving_ms": 0.45,
+    "pct": 6.7,
+    "ffn_down_per_kernel_us_old": 91.5,
+    "ffn_down_per_kernel_us_new": 87.0,
+    "wo_per_kernel_us_old": 24.3,
+    "wo_per_kernel_us_new": 23.2,
+    "swiglu_ref_us_old": 163.3,
+    "swiglu_ref_us_new": 164.4,
+    "note": "Alternating pair13 run: default-template half 3.479ms (incl fc 0.154) -> wo/ffn full 6.65ms; cfg13 half 3.110ms -> full 6.22ms."
+  },
+  "end_to_end_sustained_lprof_ab": {
+    "method": "8 server restarts on restored original vs scheduled DLL in order old,new,old,new,new,old,new,old; 6 production-sampling 384-token requests each; LPROF=1.",
+    "old": {
+      "runs": 4,
+      "step_mean_us_avg": 24105.6,
+      "step_mean_us_runs": [
+        23878.1,
+        24073.3,
+        24188.6,
+        24282.4
+      ],
+      "step_p50_us_avg": 23775.8,
+      "draft_phase_us_avg": 3090.3,
+      "target_phase_us_avg": 20611.8,
+      "req_tps_avg": 165.43
+    },
+    "new": {
+      "runs": 4,
+      "step_mean_us_avg": 24278.8,
+      "step_mean_us_runs": [
+        24134.2,
+        24280.4,
+        24301.0,
+        24399.4
+      ],
+      "step_p50_us_avg": 23943.2,
+      "draft_phase_us_avg": 3176.7,
+      "target_phase_us_avg": 20714.8,
+      "req_tps_avg": 162.56
+    },
+    "delta_step_mean_us": 173.2,
+    "delta_pct": 0.72,
+    "verdict": "REGRESSION end-to-end under sustained serving; rejected."
+  },
+  "power_clock_probe": {
+    "method": "1 request x 2048 tokens, nvidia-smi sampled every 350ms (>80W samples), order old,new,new,old.",
+    "runs": [
+      {
+        "i": 0,
+        "label": "old",
+        "step_us": 24218.2,
+        "n_samples": 50,
+        "sm_mhz_mean": 1277.4,
+        "mem_mhz_mean": 9108.4,
+        "power_w_mean": 175.3,
+        "temp_c_mean": 46.2,
+        "rc": 0
+      },
+      {
+        "i": 1,
+        "label": "new",
+        "step_us": 24438.0,
+        "n_samples": 54,
+        "sm_mhz_mean": 1248.3,
+        "mem_mhz_mean": 9005.4,
+        "power_w_mean": 170.8,
+        "temp_c_mean": 47.3,
+        "rc": 0
+      },
+      {
+        "i": 2,
+        "label": "new",
+        "step_us": 24496.8,
+        "n_samples": 55,
+        "sm_mhz_mean": 1207.9,
+        "mem_mhz_mean": 8683.6,
+        "power_w_mean": 166.8,
+        "temp_c_mean": 47.5,
+        "rc": 0
+      },
+      {
+        "i": 3,
+        "label": "old",
+        "step_us": 24354.8,
+        "n_samples": 54,
+        "sm_mhz_mean": 1278.3,
+        "mem_mhz_mean": 9057.6,
+        "power_w_mean": 171.0,
+        "temp_c_mean": 48.1,
+        "rc": 0
+      }
+    ],
+    "verdict": "New schedule slower (+0.75% step) with slightly lower mean SM/MEM clocks despite similar average power; isolated-kernel gain does not translate to sustained serving."
+  },
+  "acceptance_tree_knobs": {
+    "method": "Restored production DLL, fixed seed=2026, 6 requests x 384 tokens (explain/code/prose x2), LPROF=0.",
+    "default": {
+      "accepted": 1739,
+      "drafted": 8362,
+      "accept_pct": 20.8,
+      "tps_per_req": [
+        151.88,
+        180.48,
+        172.21,
+        190.02,
+        187.22,
+        159.55
+      ],
+      "repeat_identical": true
+    },
+    "SPEC_TREE_FIT_0": {
+      "accepted": 1688,
+      "drafted": 9081,
+      "accept_pct": 18.59,
+      "tps_per_req": [
+        145.66,
+        201.04,
+        151.95,
+        154.15,
+        158.02,
+        146.11
+      ],
+      "verdict": "lower acceptance; no consistent tps gain"
+    },
+    "SPEC_TREE_SFX_0": {
+      "accepted": 1711,
+      "drafted": 8789,
+      "accept_pct": 19.47,
+      "tps_per_req": [
+        159.32,
+        188.3,
+        149.52,
+        155.9,
+        176.39,
+        154.12
+      ],
+      "verdict": "lower acceptance; no gain"
+    },
+    "p_min_n_min": "Unused by the tree builder path (source: DFlash2 result_tree calls draft_tree(), which ignores params.p_min/n_min); no sweep needed."
+  },
+  "reverted": "u4.cu restored from upstream patch (sha256 81f694ab85c0c4f7a216fc2970772b508b18c96e1ec2d5c35cdbf76db88bebbf); ggml-cuda.dll restored from release zip (sha256 4e06354c737522437febf014ba3ec561e86ad549762fa7074b4bdead12ae361a); 9/9 build/bin files match release zip."
+}

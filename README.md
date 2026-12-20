@@ -187,8 +187,15 @@ non-swiglu Q4U block/warp/clamp configs (exploratory, non-interleaved, temporary
 `LLAMA_ARG_UBATCH` 512-2048 (512 best 32K prefill 1479.7 vs 1399.6 tok/s), U4_BITS=16 (~3% slower).
 Untested knobs remain (SPEC_TREE_FIT/SFX/MODEL, spec draft p/min, SMALLOPS_TOPK, fusion bit subsets,
 LLAMA_Q4U=0, U4_FUSION=0). Closing the ~6.4% residual needs new small-grid Q4U scheduling or small-op
-fusion, not tested configuration. `bench/roofline.py` reproduces the math; `results/profiling.json`
-holds the full breakdown.
+fusion, not tested configuration. A follow-up **shape-specific Q4U schedule** (`nt=1,nw=3,nv=2` for
+non-swiglu `nu=16` wo and `nu=78` ffn_down) cut the isolated wo+ffn kernel group **-6.7%** in
+same-process alternating nsys A/B (6.22 vs 6.67 ms/step) but was **+0.72% slower end-to-end** over 8
+alternating sustained server runs (24106→24279 us/step; 2048-token probe +0.75% with lower clocks), so
+it was rejected and source/DLL restored byte-exact to upstream/release. Acceptance knobs
+`SPEC_TREE_FIT=0` / `SPEC_TREE_SFX=0` lowered acceptance 20.8%→18.6%/19.5% with no TPS gain; `p_min`/
+`n_min` are unused by the tree builder path. `bench/roofline.py` reproduces the math;
+`results/profiling.json` holds the full breakdown, and `results/u4_sched_attempt.json` the rejected
+kernel/schedule experiments.
 
 Tuning pilots (single-run T=1.0, ~+/-10% variance): adaptive N=32 `grow 0.01/0.5/0.8` beat fixed
 16/24/32 and early-stop variants overall; `LLAMA_ARG_BATCH` 1536-4096 gave identical 32K prefill

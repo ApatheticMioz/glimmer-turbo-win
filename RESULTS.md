@@ -198,6 +198,13 @@ grows, mean reported):
   U4_BITS=16 ~3% slower. Untested knobs remain: SPEC_TREE_FIT/SFX/MODEL, spec draft p/min,
   SMALLOPS_TOPK, fusion bit subsets, LLAMA_Q4U=0, U4_FUSION=0. Closing ~6.4% needs new small-grid
   Q4U scheduling/fusions, not tested configuration.
+- Shape-specific Q4U schedule attempt (`results/u4_sched_attempt.json`): `nt=1,nw=3,nv=2` for
+  non-swiglu `nu=16`/`nu=78` was **-6.7%** on the isolated wo+ffn kernel group in same-process
+  alternating nsys A/B (6.22 vs 6.67 ms/step, ffn 91.5→87.0 us, wo 24.3→23.2 us) but **+0.72% slower
+  sustained end-to-end** across 8 alternating server runs (24105.6→24278.8 us/step, TPS 165.43→162.56;
+  2048-token probe +0.75% with lower SM/MEM clocks) → rejected, source/DLL restored byte-exact.
+  Acceptance knobs with fixed seed: default 1739/8362=20.8%; `SPEC_TREE_FIT=0` 18.6%; `SPEC_TREE_SFX=0`
+  19.5%, no TPS gain; `p_min`/`n_min` unused by the tree builder path. Defaults kept.
 
 ## Raw evidence
 
