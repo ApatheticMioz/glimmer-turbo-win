@@ -5,12 +5,19 @@
     "old_gpu_busy_ms": 22.9703,
     "new_gpu_busy_ms": 22.876,
     "delta_ms": -0.0943,
-    "old_kernels_per_step": 798.1,
-    "new_kernels_per_step": 656.9,
-    "kernels_removed_per_step": 141.2,
+    "old_kernels_per_step": 758.0,
+    "new_kernels_per_step": 658.9,
+    "kernels_removed_per_step": 99.1,
     "old_non_weight_gpu_ms": 2.8826,
     "new_non_weight_gpu_est_ms": 2.6,
-    "note": "Raw run-to-run GPU clock variance ~0.3-0.6%; new u4 kernels measured 19.859 vs old 19.742ms; nonweight kernels saved ~0.28ms (smallops_norm_add_norm_u4 101/step 0.731ms replacing old 51/step 0.363 + rms_norm_f32 107/step 0.544 + part of u4_quantize 110->68/step 0.345->0.250)."
+    "note": "New capture one 384-token request: GPU busy 22.876ms = u4 19.859 + BF16 0.347 + implied non-weight 2.670ms (old non-weight 2.883ms, saving ~0.213ms). Kernel reduction: smallops_norm_add_norm_u4 51->101 (+50), rms_norm_f32 107->~6 (-101), u4_quantize 110->68 (-42), net ~-99 kernels/step (758 includes 2 non-graph top-k; new 658.9 incl topk). Total-busy delta -0.094ms is inside run-to-run clock variance (0.3-0.6% = 0.07-0.14ms); u4 matmul measured 19.742->19.859 (+0.117ms) offsets most non-weight saving. Not a resolved GPU-time speedup.",
+    "kernels_removed_pct": 13.1,
+    "old_graph_kernels_per_step": 756.0,
+    "new_graph_kernels_per_step": 656.9,
+    "nongraph_topk_per_step": 2.0,
+    "delta_gpu_busy_ms": -0.094,
+    "new_non_weight_gpu_ms": 2.67,
+    "non_weight_saving_ms": 0.2126
   },
   "sustained_ab_16_runs": {
     "method": "16 balanced alternating server runs (old/new DLL, 6 production-sampling 384-token requests each, LPROF=1; two batches of 8)",
@@ -52,7 +59,7 @@
     },
     "delta_step_mean_us": -16.4,
     "delta_pct": -0.068,
-    "verdict": "Wall step neutral/slightly faster within noise (+0.07% old->new by mean ~-16us), far below the 0.28ms nonweight kernel saving; no reliable end-to-end speedup."
+    "verdict": "Wall-neutral: old 23962.5us vs new23946.1us, delta -16.4us (-0.068%), paired t~-0.52 (sd89.5us); TPS 170.55 vs168.81 (-1.0%). No reliable end-to-end speedup."
   },
   "numerical_parity": {
     "old_vs_new": [
@@ -205,7 +212,11 @@
         ]
       }
     ],
-    "verdict": "All 4 deterministic/sampled responses content-equal, first top tokens/logprobs equal; max token logprob diff <=0.0065; one T=1.0 reasoning path differed in length due tiny rounding. Not bit-identical to stock path."
+    "verdict": "Not bit-identical: reasoning matched 3/4, early (first-16-token) logprob max diff 0.00648; final content not produced due length cap.",
+    "scope_note": "verify_smallops_ab.py sent 2 prompts (code, prose) x temp 0/1, max_tokens=96. All 4 runs consumed 96 tokens in reasoning with final content='' and finish=length, so content_equal is vacuous. Logprob comparison is over the first 16 generated tokens only, not the full response.",
+    "final_content": "empty in all old/new runs (max_tokens=96 all reasoning); no final answer content compared",
+    "reasoning_equal_count": "3/4 (code temp=1.0 differed: 429 vs 416 chars)",
+    "max_token_logprob_diff_first_16_tokens": 0.00648
   },
   "decision": "Rejected: neutral sustained wall speed despite 141 fewer kernels/step and ~0.28ms nonweight GPU saving; retains stock upstream kernels and exact numerical behavior. Source/DLL restored byte-exact.",
   "reverted": {

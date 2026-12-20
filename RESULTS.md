@@ -207,11 +207,10 @@ grows, mean reported):
   159.5/163.9 (n=6 noisy, directional only); `p_min`/`n_min` unused by the tree builder path.
   Defaults kept.
 - Small-kernel norm-fusion attempt (`results/norm_fusion_attempt.json`): fusing residual
-  `rms_norm(fused_add)+rms_norm(fused)+u4_quantize` for the Q4U path reduced kernels/step 798→657
-  (-17.7%) and non-weight GPU 2.883→~2.60 ms, but total GPU busy only 22.970→22.876 ms (-0.094 ms);
-  16 balanced sustained server runs were wall-neutral (23962.5→23946.1 µs, -0.07%, TPS 170.55→168.81).
-  Content matched 4/4 with top tokens equal, but max token logprob diff 0.0065 and one T=1 reasoning
-  path differed. Rejected; source/DLL restored byte-exact. Evidence also
+  `rms_norm(fused_add)+rms_norm(fused)+u4_quantize` for the Q4U path reduced kernels/step 758→659 (-13.1%)
+  (-17.7%) and non-weight GPU 2.883→2.670 ms (-0.213 ms), but total GPU busy only 22.970→22.876 ms (-0.094 ms, inside clock noise);
+  16 balanced sustained server runs were wall-neutral (23962.5→23946.1 µs, -0.068%, paired t~-0.52, TPS 170.55→168.81).
+  Reasoning matched 3/4; final content empty in all (max_tokens=96 consumed by reasoning); top tokens equal; first-16-token logprob diff 0.0065. Rejected; source/DLL restored byte-exact. Evidence also
   `results/norm_fusion_verify.json`.
 
 ## Raw evidence

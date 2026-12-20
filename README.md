@@ -197,9 +197,9 @@ were also lower (173.6→159.5/163.9) but n=6 is noisy (directional only); `p_mi
 the tree builder path. `bench/roofline.py` reproduces the math;
 `results/profiling.json` holds the full breakdown, and `results/u4_sched_attempt.json` the rejected
 kernel/schedule experiments. A follow-up **small-kernel norm fusion** (fusing residual
-`norm+add+norm+quantize` for the Q4U path) cut kernels/step 798→657 and non-weight GPU 2.883→~2.60 ms,
+`norm+add+norm+quantize` for the Q4U path) cut kernels/step 758→659 (-13.1%) and non-weight GPU 2.883→2.670 ms (-0.213 ms),
 but total GPU busy only 22.970→22.876 ms and 16 balanced sustained server runs were wall-neutral
-(23962.5→23946.1 µs, -0.07%, TPS 170.6→168.8) with logit differences up to 0.0065; rejected and
+(23962.5→23946.1 µs, -0.068%, TPS 170.6→168.8) with logit differences up to 0.0065; rejected and
 source/DLL restored byte-exact (`results/norm_fusion_attempt.json`).
 
 Tuning pilots (single-run T=1.0, ~+/-10% variance): adaptive N=32 `grow 0.01/0.5/0.8` beat fixed
