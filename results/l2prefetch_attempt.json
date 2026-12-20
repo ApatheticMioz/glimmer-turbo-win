@@ -36,7 +36,7 @@
       "delta_us": 143.3,
       "delta_pct": 0.59
     },
-    "verdict": "REGRESSION +0.38% sustained (warmup-balanced 8 runs); rejected."
+    "verdict": "REGRESSION +0.59% sustained (+143.3us; warmup-balanced 8 runs); rejected, source/DLL restored byte-exact."
   },
   "norm_fusion_warmup_check": {
     "file": "glimmer_norm_fusion_dll_ab3.json",
