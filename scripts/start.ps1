@@ -7,6 +7,8 @@
     1m      - 1,048,576 ctx, global q4_1/q4_1 + SWA q8_0/q8_0, mask-free + Q8_blk, SPEC_TREE_N=16
     1m-q8k  - 1,048,576 ctx, global q8_0/q4_1 + SWA q8_0/q8_0, mask-free + Q8_blk, SPEC_TREE_N=16
   Optionally starts the mixed OpenAI/Anthropic compatibility proxy.
+  -CurrentDate pins the template's current_date (default: launch date) so the prompt cache
+  survives midnight; pass a fixed value for reproducible prompt hashes.
 #>
 param(
     [string]$ModelsDir = '',
@@ -22,6 +24,7 @@ param(
     [int]$MinFreeMiB = 20480,
     [switch]$SkipGuard,
     [string]$Python = '',
+    [string]$CurrentDate = '',
     [Parameter(ValueFromRemainingArguments = $true)] [string[]]$Extra
 )
 $ErrorActionPreference = 'Stop'
@@ -80,11 +83,15 @@ $env:SPEC_TREE_GROW = if ($env:SPEC_TREE_GROW) { $env:SPEC_TREE_GROW } else { '0
 $env:LLAMA_ARG_BATCH = if ($env:LLAMA_ARG_BATCH) { $env:LLAMA_ARG_BATCH } else { '1536' }
 $env:PATH = "$Bin;$env:PATH"
 
+if (-not $CurrentDate) { $CurrentDate = (Get-Date).ToString('yyyy-MM-dd') }
+if ($CurrentDate -notmatch '^\d{4}-\d{2}-\d{2}$') { throw '-CurrentDate must be YYYY-MM-DD' }
+$templateKwargs = @{ current_date = $CurrentDate } | ConvertTo-Json -Compress
+
 $serverArgs = @(
     '-m', $Target, '--mmproj', $Mmproj, '--image-max-tokens', '4096',
     '-ngl', '999', '-fa', 'on', '-np', "$Np", '-c', "$Ctx", '-ctk', $ctk, '-ctv', $ctv, '-ctks', $ctks, '-ctvs', $ctvs,
     '--model-draft', $Draft, '-ngld', '999', '--spec-type', 'draft-dflash', '--spec-draft-n-max', '15',
-    '--jinja', '--chat-template-file', $Template,
+    '--jinja', '--chat-template-file', $Template, '--chat-template-kwargs', $templateKwargs,
     '--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0',
     '--host', '127.0.0.1', '--port', "$Port", '--alias', 'muse-glimmer-1.5-30b'
 )

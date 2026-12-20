@@ -7,6 +7,7 @@
 {%- set no_think = (no_think_in is sameas true) or (no_think_in is string and no_think_in | lower in ['true','1']) or ((reasoning_effort is string) and (reasoning_effort in ['none','off','minimal','disabled','0'])) or (enable_thinking is sameas false) or (enable_thinking is string and enable_thinking | lower == 'false') -%}
 {%- if no_think -%}{%- set reasoning_effort = 'low' -%}{%- endif -%}
 {%- set cutoff_date = cutoff_date | default('2026-02-28') -%}
+{# current_date sits in the system prefix, so changing it drops llama-server's prompt cache. start.ps1 pins it at launch (or pass chat_template_kwargs.current_date). #}
 {%- set current_date = current_date | default(strftime_now('%Y-%m-%d') if strftime_now is defined else none) -%}
 {%- set reasoning_effort_map = {'low': 8, 'medium': 32, 'high': 256, 'xhigh': 512} -%}
 {%- if not (reasoning_effort is string and reasoning_effort in reasoning_effort_map) -%}

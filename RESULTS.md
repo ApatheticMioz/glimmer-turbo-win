@@ -44,6 +44,10 @@ Config (v0.3.0 512K default): `-c 524288 -ctk q8_0 -ctv q8_0 -ctks q8_0 -ctvs q8
 `SPEC_TREE_GROW=0.01,0.5,0.8`, `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, CPU-offloaded vision.
 1M modes: `-c 1048576 -ctk q4_1 -ctv q4_1 -ctks q8_0 -ctvs q8_0` (`-Mode 1m`, `SPEC_TREE_N=16`)
 or `-ctk q8_0 -ctv q4_1 -ctks q8_0 -ctvs q8_0` (`-Mode 1m-q8k`, `SPEC_TREE_N=16`).
+The template inserts `Current date: 2026-12-20.` into the system prompt for every run in this
+file. That date is part of the cached prefix, so `scripts/start.ps1` now pins `current_date`
+at launch through `--chat-template-kwargs` (pass `-CurrentDate 2026-12-20` to reproduce these
+prompts, or send `chat_template_kwargs: {"current_date": "..."}` on a raw API request).
 Load 17.7-23.7 s; 512K idle GPU 18,796-20,284 MiB used depending on KV combo/mask-free; 1M
 q4_1/q4_1 idle 20,922 MiB used / 3,401 MiB free; 1M q8_0/q4_1 idle 22,318 MiB used / 2,005 MiB free.
 Some older result files record `"model": "qwen4-35b-a3b"`. That was a leftover alias from the Qwen4

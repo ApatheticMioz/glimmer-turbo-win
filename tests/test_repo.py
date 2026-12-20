@@ -262,6 +262,9 @@ class RepoTests(unittest.TestCase):
         self.assertIn("GLIMMER_Q8_ATTN", s)
         self.assertIn("GLIMMER_MASK_FREE", s)
         self.assertIn("'-ctks', $ctks, '-ctvs', $ctvs", s)
+        self.assertIn("[string]$CurrentDate = ''", s)
+        self.assertIn("'--chat-template-kwargs', $templateKwargs", s)
+        self.assertIn("current_date = $CurrentDate", s)
 
     def test_docs_no_stale_strings_and_v030_values(self):
         docs = {name: (ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "RESULTS.md")}
