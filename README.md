@@ -51,7 +51,22 @@ Quality (real harnesses, strict visible-content grading, production sampling):
 - 512,997-token needle: the secret appeared verbatim in the reasoning trace, but the 64-token budget
   was exhausted before final content (reported as reasoning-trace retrieval, not final-answer recall).
 
-See `RESULTS.md` and `results/` for raw JSON evidence. **Tradeoffs vs Qwen4-35B-A3B** (also measured
+See `RESULTS.md` and `results/` for raw JSON evidence.
+
+**v0.2.0 accepted long-context optimization (bit-identical):** `patches/glimmer-w8-attn.patch`
+(SHA-256 `01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`) dispatches
+`smallops_attn<8>` when the context is long enough to fill the original 160-block schedule
+(`n_rows % 8 == 0`, `n_batches >= 120`, `ref_groups*n_batches >= 480`), halving duplicated K/V cache
+loads, copies and shared-tile unpack per output row while keeping the original W=4 chunk boundaries
+and per-row arithmetic (bit-identical outputs; short and SWA regimes keep W=4). On the same
+~119,387-token prompt / 256 output tokens, LPROF server step time fell **33,886 -> 32,581 us
+(-3.85%)**, server decode rose **359.41 -> 373.95 tok/s (+4.05%)**, and response hash / draft counts
+were identical (20 steps); on ~31,409-token prompts / 512 output tokens, opposite-order paired runs
+improved **+0.36% / +2.01%**. Nsight at ~32K: global long-attention kernel 14.774 -> 14.095 ms
+(-4.6%), prefill attention -2.30%. Full evidence `results/w8_attn_attempt.json`,
+`results/w8_attn_nsys.json`; 512K decode was not re-benchmarked end-to-end after this patch.
+
+**Tradeoffs vs Qwen4-35B-A3B** (also measured
 locally on the same rig; raw JSONs in `results/comparison_*`): Qwen4 is **1.7-2.7x faster on
 identical short effort-high prompts** (400-token wall time) and **5.9x at ~33K / 7.1x at ~126-130K
 cold prefill**, while Glimmer has the higher external
@@ -80,9 +95,10 @@ streams). One RTX 3090 / 24 GB card is the tested target hardware. Vision on CPU
 ## Quick start
 
 **Prebuilt binary (optional):** download `glimmer-turbo-win-cu131-sm86.zip` from the
-[latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (SHA-256
-`57df637911f73feffa19b83aecabcd7a04375878821632d467b14dd89a0c445c`; contains the exact binaries
-measured for `RESULTS.md`, per-file hashes in `README-release.txt`), extract it into this repo's root
+[latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (v0.2.0, SHA-256
+`7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`; contains the exact binaries
+measured for `RESULTS.md` with the accepted long-context W=8 attention patch applied, per-file hashes
+in `README-release.txt`), extract it into this repo's root
 (creates `llama.cpp\build\bin\`), then skip `build.ps1` (`scripts/setup.ps1 -SkipBuild`). You still
 need the CUDA Toolkit installed; `start.ps1` copies its runtime DLLs beside the binary.
 
@@ -135,7 +151,9 @@ single-request; `-Np 2` uses standard DFlash-2 drafting (~113-125 tok/s single s
 ## Manual build / files
 
 - `patches/glimmer-turbo.patch` - upstream patch (SHA-256 `8c469cf8...db43`), applied to llama.cpp
-  commit `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`).
+  commit `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`);
+  `scripts/build.ps1` then verifies and applies `patches/glimmer-w8-attn.patch` (SHA-256
+  `01fa09db...9ead`, accepted long-context W=8 attention optimization).
 - `scripts/build.ps1` - extracts pinned source, applies patch, builds `llama-server` with CUDA/Ninja,
   copies CUDA runtime DLLs beside the executable. Output: `llama.cpp\build\bin\llama-server.exe`.
 - `scripts/download_models.ps1` + `scripts/fetch_file.py` - parallel ranged download + SHA-256 check of

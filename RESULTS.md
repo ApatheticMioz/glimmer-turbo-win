@@ -13,7 +13,9 @@ labelled explicitly below.
 
 **Build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp
-`e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`); compiled natively
+`e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`) plus the
+accepted bit-identical long-context patch `patches/glimmer-w8-attn.patch` (SHA-256
+`01fa09db...9ead`, v0.2.0; v0.1.0 results were measured before it); compiled natively
 with MSVC 19.44 + CUDA 13.1 (375 targets, sm_86). Models: official Meta
 `meta-models/Muse-Glimmer-1.5-30B-GGUF` revision `916bf4e6737f6e99751310a7d4c569f21da516aa` - INT4
 Q4_K target 15,686,273,440 B (`ded20b3b...deb91`), DFlash-2 drafter 1,883,980,192 B
@@ -218,10 +220,37 @@ grows, mean reported):
   **+0.59% slower** in warmed 8-run sustained A/B (24195.2→24338.5 µs); rejected and `u4-kernels.cuh`
   restored byte-exact (`246105b1…`), DLL release-exact.
 
+## v0.2.0 accepted long-context W=8 attention patch (bit-identical)
+
+`patches/glimmer-w8-attn.patch` changes only `ggml/src/ggml-cuda/smallops.cu` to dispatch
+`smallops_attn<8>` when `n_rows % 8 == 0 && n_batches >= 120 && ref_groups*n_batches >= 480`, keeping
+`n_chunks` from the W=4 layout. Each block handles 8 query rows instead of 4 (half the duplicated
+K/V loads/raw copies/shared-tile unpack) with unchanged per-row arithmetic; short (<~7.7K) and SWA
+regimes keep W=4 (all-context W=8 regressed SWA grids because they would use half the SMs).
+- Parity: identical full response SHA-256 and draft counts old/new at 649-token/128-out, two
+  31K-token/512-out prompts, and a 119,387-token/256-out prompt (20 steps, draft_n=315,
+  accepted=234).
+- LPROF end-to-end (~119,387 prompt tokens, 256 output tokens, 262.5 W): step mean
+  **33,886.2 -> 32,581.0 us (-3.85%)**, target inject 29,378.3 -> 28,181.2 us (-4.08%), server
+  decode **359.41 -> 373.95 tok/s (+4.05%)**, predicted decode 709.50 -> 681.91 ms; prefill
+  103.19 -> 100.72 s (includes run-order/clock variance).
+- ~31,409 prompt tokens, 512 output tokens, opposite-order old/new pairs: step 26,906.3 -> 26,808.1
+  us (-0.36%) and 27,285.4 -> 26,752.9 us (-1.95%), average -315 us (-1.16%); decode +0.36% /
+  +2.01%.
+- Nsight 32K prompt/64 output (one capture, raw artifacts deleted): global long-attention kernel grid
+  `[20,4,2]` 14.774 ms -> `[20,2,2]` 14.095 ms (-4.6%, 96 calls); SWA `[10,4,2]` kept W=4
+  (6.241 -> 6.500 ms capture noise); prefill smallops_attn total 3121.5 -> 3049.8 ms (-2.30%).
+- Prebuilt release v0.2.0 zip SHA-256 `7757ebea629498a3ff85b49c67dd8ab272b7b208a9345c36b420435ad4e7b24b`
+  (63,708,402 B); new `ggml-cuda.dll` SHA-256 `ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977`
+  (70,227,456 B), other 8 files unchanged. 512K decode was not re-benchmarked end-to-end after the
+  patch; ~126K is the primary long-context measurement. The ~1.5 ms short-context profile residual
+  (~6.4%) is unchanged; short and SWA paths use the original kernel instantiations.
+Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`.
+
 ## Raw evidence
 
 All JSON files are under `results/`: Glimmer throughput/prefill/needle/concurrency/vision/tool/tree/
 batch/draft sweeps; strict GPQA base/resolved/retries16k for Glimmer, Qwen4, ExLlama, Cascade;
 regraded HumanEval; GSM8K; roofline; `profiling.json` (LPROF/nsys breakdown + negative sweeps);
 `comparison_*` JSONs for Qwen4, ExLlama, Cascade and llama.cpp baseline speed; sanitized
-`legacy_fixture_replay.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.
+`legacy_fixture_replay.json`; v0.2.0 `w8_attn_attempt.json` and `w8_attn_nsys.json`. Local benchmark timestamps 2026-12-19 23:18 - 2026-12-20 09:30.

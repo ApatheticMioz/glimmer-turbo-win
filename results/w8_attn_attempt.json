@@ -1,0 +1,214 @@
+{
+  "title": "Long-context smallops_attn W=8 query-row grouping (bit-identical, accepted/deployed)",
+  "date": "2026-12-20",
+  "change": {
+    "file": "ggml/src/ggml-cuda/smallops.cu",
+    "only_file_changed": true,
+    "summary": "Dispatch smallops_attn<8> instead of smallops_attn<4> when n_rows % 8 == 0, n_batches >= 120 and the original grouping would fill 160 blocks (2*ceil(n_rows/4)*n_batches >= 480); keep n_chunks from the SO_W=4 layout unchanged. Short and SWA regimes keep W=4 because W=8 would use only half the SMs there.",
+    "effect": "Each W=8 block covers 8 query rows instead of 4, halving duplicated K/V cache loads, raw cp.async copies and shared-tile unpack work per output row. Chunk boundaries, per-row MMA/softmax/accumulation order and output layout are unchanged, so results are bit-identical.",
+    "patch_file": "patches/glimmer-w8-attn.patch",
+    "patch_sha256": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
+    "source_hashes": {
+      "smallops.cu_pristine": "04293d1084fa22c7d6e4e128d9bdfbad327aac7c61e904a063bd351b91880aec",
+      "smallops.cu_patched": "e1ff053d0ff108f1dbd1a891b79e6319d90a14cfc54717d6ee25331f2a818c12",
+      "smallops-fattn.cuh_pristine_and_patched": "d78e0ee95ed96bafeb9fbd32c71ffbfdb8c95944128892d2ce45c34f58ff9181",
+      "u4.cu_pristine_and_patched": "81f694ab85c0c4f7a216fc2970772b508b18c96e1ec2d5c35cdbf76db88bebbf",
+      "u4-kernels.cuh_pristine_and_patched": "246105b1ef531f19b88245c162aa01e8895a2f54fd6fa42d7984ca79aa237275"
+    },
+    "build": "MSVC 19.44 / CUDA 13.1 sm_86, ninja ggml-cuda target; no other source per-file hash changed",
+    "dll_hashes": {
+      "old_release_v0_1_0": "4e06354c737522437febf014ba3ec561e86ad549762fa7074b4bdeadd12ae361a",
+      "new_w8": "ecd92e7416f4d71c963fa9a97c62545bfdda3333b20af67400d43148a84a1977",
+      "new_bytes": 70227456
+    }
+  },
+  "numerical_parity": {
+    "method": "Same deterministic prompt, fixed seed=2026, production sampling T=1.0/top_p=0.95/top_k=64/min_p=0, old vs new DLL in alternating server processes; compare full assistant message hash, completion length, draft_n and draft_n_accepted.",
+    "short_649tok_128out": {
+      "w8_path_active": false,
+      "response_sha256_equal": true,
+      "response_sha256": "22b691d4e09fac5fe5cd284f573f3fc511a0bb937ef85b79be5dc71904fb851b",
+      "reasoning_len": 501,
+      "draft_n_accepted": [
+        137,
+        120
+      ]
+    },
+    "32k_prompt_512out_salt0": {
+      "w8_path_active": true,
+      "old_tag": "w8_ab32k_0_old",
+      "new_tag": "w8_ab32k_2_new",
+      "response_sha256_prefix16": "008ec9fbbbfb",
+      "response_sha256_equal": true,
+      "draft_n": 2235,
+      "draft_n_accepted": 362,
+      "completion_tokens": 512
+    },
+    "32k_prompt_512out_salt1": {
+      "w8_path_active": true,
+      "old_tag": "w8_ab32k_3_old",
+      "new_tag": "w8_ab32k_1_new",
+      "response_sha256_prefix16": "d44ed6eedf40",
+      "response_sha256_equal": true,
+      "draft_n": 1417,
+      "draft_n_accepted": 416,
+      "completion_tokens": 512
+    },
+    "126k_prompt_256out": {
+      "w8_path_active": true,
+      "old_tag": "w8_ab126k_old",
+      "new_tag": "w8_ab126k_new",
+      "response_sha256_prefix16": "f7b45c60ce861a06",
+      "response_sha256_equal": true,
+      "draft_n": 315,
+      "draft_n_accepted": 234,
+      "completion_tokens": 256
+    },
+    "verdict": "Bit-identical outputs and draft counts at 649, ~31K and ~119K prompt contexts, including 512-token and 256-token generations."
+  },
+  "sustained_server_ab": {
+    "note": "LPROF=1 server timings, single request per fresh process, 262.5 W cap, same deterministic prompt/seed within each pair; pairs balanced in opposite order. prompt_ms includes the cold prompt; decode predicted_ms/TPS are server-reported.",
+    "32k_prompt_max512": {
+      "target_tokens": 32768,
+      "prompt_tokens": 31409,
+      "salt0_pair_old_then_new": {
+        "old": {
+          "tag": "w8_ab32k_0_old",
+          "step_mean_us": 26906.3,
+          "step_p50_us": 26131.0,
+          "step_p95_us": 29500.0,
+          "steps": 148,
+          "inject_us_per_step": 23302.3,
+          "predicted_ms": 4009.91,
+          "decode_tps": 127.434,
+          "prompt_ms": 21488.73
+        },
+        "new": {
+          "tag": "w8_ab32k_2_new",
+          "step_mean_us": 26808.1,
+          "step_p50_us": 25997.0,
+          "step_p95_us": 28957.0,
+          "steps": 148,
+          "inject_us_per_step": 23226.6,
+          "predicted_ms": 3995.358,
+          "decode_tps": 127.898,
+          "prompt_ms": 21209.52
+        },
+        "delta_step_mean_us": -98.2,
+        "delta_step_mean_pct": -0.365,
+        "delta_predicted_ms": -14.552,
+        "delta_predicted_pct": -0.363,
+        "delta_decode_tps_pct": 0.364,
+        "delta_prompt_ms": -279.21,
+        "delta_prompt_pct": -1.3
+      },
+      "salt1_pair_new_then_old": {
+        "old": {
+          "tag": "w8_ab32k_3_old",
+          "step_mean_us": 27285.4,
+          "step_p50_us": 26140.0,
+          "step_p95_us": 30383.0,
+          "steps": 94,
+          "inject_us_per_step": 23489.5,
+          "predicted_ms": 2592.967,
+          "decode_tps": 197.072,
+          "prompt_ms": 21410.0
+        },
+        "new": {
+          "tag": "w8_ab32k_1_new",
+          "step_mean_us": 26752.9,
+          "step_p50_us": 25650.0,
+          "step_p95_us": 29809.0,
+          "steps": 94,
+          "inject_us_per_step": 23029.4,
+          "predicted_ms": 2541.99,
+          "decode_tps": 201.024,
+          "prompt_ms": 21277.0
+        },
+        "delta_step_mean_us": -532.5,
+        "delta_step_mean_pct": -1.952,
+        "delta_predicted_ms": -50.977,
+        "delta_predicted_pct": -1.966,
+        "delta_decode_tps_pct": 2.005,
+        "delta_prompt_ms": -133.0,
+        "delta_prompt_pct": -0.62
+      },
+      "average_pair_delta_step_mean_us": -315.35,
+      "average_pair_delta_step_mean_pct": -1.158,
+      "average_pair_delta_predicted_pct": -1.165,
+      "notes": "Two different salt prompts have different acceptance/tree sizes (148 vs 94 steps for 512 output tokens); within each salt old/new accept identical draft counts and response hash. Both pairs improve old->new."
+    },
+    "126k_prompt_max256": {
+      "target_tokens": 126000,
+      "prompt_tokens": 119387,
+      "pair_old_then_new": {
+        "old": {
+          "tag": "w8_ab126k_old",
+          "step_mean_us": 33886.2,
+          "step_p50_us": 31799.0,
+          "step_p95_us": 76189.0,
+          "steps": 20,
+          "inject_us_per_step": 29378.3,
+          "inject_us_mean": 27979.4,
+          "inject_p50_us": 28354.0,
+          "predicted_ms": 709.501,
+          "decode_tps": 359.4075,
+          "prompt_ms": 103191.97
+        },
+        "new": {
+          "tag": "w8_ab126k_new",
+          "step_mean_us": 32581.0,
+          "step_p50_us": 30496.0,
+          "step_p95_us": 74226.0,
+          "steps": 20,
+          "inject_us_per_step": 28181.2,
+          "inject_us_mean": 26839.2,
+          "inject_p50_us": 27096.0,
+          "predicted_ms": 681.911,
+          "decode_tps": 373.9491,
+          "prompt_ms": 100722.76
+        },
+        "delta_step_mean_us": -1305.2,
+        "delta_step_mean_pct": -3.852,
+        "delta_inject_us_per_step": -1197.1,
+        "delta_inject_pct": -4.075,
+        "delta_predicted_ms": -27.59,
+        "delta_predicted_pct": -3.889,
+        "delta_decode_tps_pct": 4.046,
+        "delta_prompt_ms": -2469.21,
+        "delta_prompt_pct": -2.393
+      },
+      "notes": "Same old/new response hash, draft_n=315 and accepted=234 over 20 steps. Decode gain +4.05% and target inject -4.08% are consistent with attention scaling with context; prompt delta includes run-order/clock variance and the small prefill attention reduction measured below."
+    }
+  },
+  "nsys_kernel_evidence": {
+    "file": "glimmer_w8_attn_nsys.json",
+    "method": "Nsight Systems 2025.5.2 --trace=cuda --cuda-graph-trace=node, one 32K-ish prompt request max_tokens=64, 262.5W, same prompt; raw sqlite/rep deleted after extraction.",
+    "prefill_smallops_attn_ms": {
+      "old": 3121.451,
+      "new_w8_plus_w4": 3049.754,
+      "delta_ms": -71.697,
+      "delta_pct": -2.297
+    },
+    "decode_global_grid_ms": {
+      "old_grid_20_4_2": 14.774,
+      "new_grid_20_2_2": 14.095,
+      "delta_ms": -0.679,
+      "delta_pct": -4.596,
+      "kernel_calls_each": 96
+    },
+    "decode_swa_grid_ms": {
+      "old_grid_10_4_2": 6.241,
+      "new_grid_10_4_2_fallback": 6.5,
+      "note": "W=4 retained; 4% capture noise, avoids the +29% regression of all-path W=8 in the earlier all-context capture"
+    },
+    "note": "Smallops_attn_prefill uses a mixture of W8 (624 calls, 1937.583ms) and W4 for early batches (2548 calls, 1112.171ms); total is 2.3% below old prefill attention."
+  },
+  "decision": "Accepted and deployed: bit-identical outputs, short-context behavior unchanged (conditional false when context < ~7.7K), long-context decode improved -3.85% step time / +4.05% decode TPS at ~119K prompt; 32K paired improved -0.36% and -1.95% across two prompts. Canonical server runs the patched ggml-cuda.dll.",
+  "caveats": [
+    "512K-context decode was not re-benchmarked end-to-end after the patch (prefill takes ~15 minutes); attention time scales with context and the measured 119K gain is the primary evidence; extrapolation to 512K is not claimed as a measurement.",
+    "First-call/clock variance remains; 32K pair benefit depends on tree size/acceptance (148 vs 94 steps).",
+    "Residual short-context profile (~1.5 ms over unchanged-kernel floor) is untouched; this optimization targets long-context attention where smallops_attn dominates.",
+    "All paths for n_rows not divisible by 8 and contexts below the threshold keep the upstream W=4 schedule unchanged."
+  ]
+}

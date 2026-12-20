@@ -17,6 +17,8 @@ $LlamaCommit = 'e922afc6eaafefa3aafe1ef5a806643171b46841'
 $TarballUrl = "https://github.com/ggml-org/llama.cpp/archive/$LlamaCommit.tar.gz"
 $TarballSha = 'f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89'
 $Patch = Join-Path $Root 'patches\glimmer-turbo.patch'
+$W8Patch = Join-Path $Root 'patches\glimmer-w8-attn.patch'
+$W8PatchSha = '01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -80,6 +82,10 @@ function Get-FileSha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+if (-not (Test-Path -LiteralPath $W8Patch)) { throw "missing follow-up patch: $W8Patch" }
+$gotW8 = Get-FileSha256 $W8Patch
+if ($gotW8 -ne $W8PatchSha) { throw "glimmer-w8-attn.patch SHA-256 mismatch: expected $W8PatchSha got $gotW8" }
+
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
     if (-not (Test-Path $tarball) -or (Get-FileSha256 $tarball) -ne $TarballSha) {
@@ -107,6 +113,12 @@ if ($needExtract) {
     if (-not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))) { throw 'patch did not apply (llama-q4u.h missing)' }
 } else {
     Write-Host '[build] patched source already present; skipping extract/patch'
+}
+$w8Marker = Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\smallops.cu') -Pattern 'const bool attn_w8' -Quiet
+if (-not $w8Marker) {
+    Write-Host '[build] applying glimmer-w8-attn.patch...'
+    & git -C $Source apply --whitespace=nowarn $W8Patch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-w8-attn.patch failed to apply' }
 }
 
 New-Item -ItemType Directory -Force $BuildDir | Out-Null
