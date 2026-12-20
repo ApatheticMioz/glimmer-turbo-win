@@ -19,6 +19,10 @@ python bench/serve_bench.py needle --base-url http://127.0.0.1:8080 --model muse
   --length 530000 --depths 0.5 --max-tokens 64 --temperature 1.0 --top-p 0.95 --top-k 64 `
   --extra-json '{"reasoning_effort":"low"}' --out results/needle.json
 
+# Agentic cached tool-loop (pass --transcript-file for real session text; synthetic filler otherwise)
+python bench/agentic_loop.py --base-url http://127.0.0.1:8080 --model muse-glimmer-1.5-30b `
+  --target-chars 300000 --turns 6 --max-tokens 400 --temperature 1.0 --top-p 0.95 --top-k 64 --out results/agentic.json
+
 # Asymmetric concurrency on the shared KV pool (server started with -Np 2 -Kvu)
 python bench/serve_bench.py concurrency --base-url http://127.0.0.1:8080 --model muse-glimmer-1.5-30b `
   --workers 2 --long-prompt 300000 --max-tokens 96 --temperature 1.0 --top-p 0.95 --top-k 64 `

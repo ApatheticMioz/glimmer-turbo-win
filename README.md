@@ -26,6 +26,8 @@ Metric convention: short-prompt decode ranges are **wall-derived** (`completion_
 unless marked *(server)*; long-context decode/prefill are llama.cpp server timings
 (`predicted_per_second` / `prompt_per_second`). See `RESULTS.md` and `results/` for all raw numbers.
 
+The throughput table below is the **v0.1.0 baseline** (before the accepted bit-identical W8 patch); updated W8, real agentic and profile-pair numbers are in `RESULTS.md`.
+
 | Workload (production sampling) | Decode | Prefill / notes |
 |---|---:|---|
 | Explanation prompt, 512 tokens, 3 runs warm | **142-152 wall (147-155 server)** initial; **145-175 wall (156-178 server)** final `min_p=0` | - |
@@ -181,9 +183,10 @@ single-request; `-Np 2` uses standard DFlash-2 drafting (~113-125 tok/s single s
 - `scripts/build.ps1` verifies the SHA-256 of both patches and the four pinned patched CUDA files
   (`smallops.cu`, `smallops-fattn.cuh`, `u4.cu`, `u4-kernels.cuh`) before compiling.
 - `bench/` - production-sampling benchmarks: `serve_bench.py` (long-context prefill/decode, needle,
-  asymmetric concurrency), `eval_suite.py` (GPQA/GSM8K/HumanEval; **executes model-generated Python
-  unsandboxed - run only in an isolated environment**), `effort_bench.py`, `vision_probe.py`,
-  `tool_probe.py`, `legacy_compat_replay.py`, `roofline.py`.
+  asymmetric concurrency), `agentic_loop.py` (cached multi-turn tool loop with optional user-supplied
+  transcript), `eval_suite.py` (GPQA/GSM8K/HumanEval; **executes model-generated Python unsandboxed
+  - run only in an isolated environment**), `effort_bench.py`, `vision_probe.py`, `tool_probe.py`,
+  `legacy_compat_replay.py`, `roofline.py`.
 
 **Real agentic-serving workload note (2026-12-20):** local workstation telemetry (25,447
 dispatch rows) shows median prompts ~33K-153K tokens, 97-99% prompt-cache hits, short tool-driven
@@ -235,7 +238,8 @@ cooler; for cold-session prefill the stock 350 W profile is faster.
   (vLLM/Linux, 196K max on one 3090, 1M only on two GPUs), Qwen4-35B-A3B Seppia v0.8.1 Windows builds
   (BUSL-1.1; vendor self-reported speeds/context), and llama.cpp PRs #35154/#35113 (separate SWA/global
   KV types), #31802 (draft fused-q8 KV FA, not the smallops path), #35191/#35283 (Glimmer parser/tool
-  fixes), issue #35260 (stock WSL2 DFlash-2 long-context acceptance cliff). Quantization, platform,
+  fixes), issue #35260 (stock WSL2 DFlash-2 long-context acceptance cliff), issue #35250 (Muse Glimmer
+  broken tool-call parse with upstream parser; our pinned template/proxy passed local tool loops). Quantization, platform,
   context, sampling, power/OC and task mix differ; compare raw configs, not headline tok/s. No other
   native-Windows single-3090 >500K Glimmer package with reproducible raw logs was found. Our unique
   claims are native Windows build/release, verified hashes, bit-identical W8 patch with retained

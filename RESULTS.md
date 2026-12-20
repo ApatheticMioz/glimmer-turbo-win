@@ -1,10 +1,12 @@
 # Measured results - RTX 3090 24 GB, Windows 11 native, 262.5 W cap
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
-MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. The card's power limit was
-**262.5 W** (driver default 350 W, max 365 W; not raised; community references at 365-420 W + memory
-OC are not directly comparable). All decode numbers are at the model authors' recommended sampling
-**temperature 1.0, top_p 0.95, top_k 64, min_p 0.0** unless marked low-effort/greedy.
+MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. Baseline runs used a custom
+MSI Afterburner profile at **262.5 W** (75% power limit, undervolt/V-F curve, +250 MHz memory offset,
+fan curve); a paired stock 350 W profile comparison is in "Hardware profile comparison" below.
+Community references at 365-420 W + memory OC are not directly comparable. All decode numbers are at
+the model authors' recommended sampling **temperature 1.0, top_p 0.95, top_k 64, min_p 0.0** unless
+marked low-effort/greedy.
 
 **Metric convention:** short-prompt decode ranges (512-token explain and 400-token effort prompts)
 are **wall-derived** (`completion_tokens / wall_s`); long-context 32K/126K/513K prefill and decode
@@ -310,7 +312,7 @@ not a precise per-config comparison (`results/agentic_multiturn_draft_sweep.json
 `SPEC_TREE_GROW=0.01,0.5,0.8`, effectively 16 rows most steps) gave **123.53 tok/s** mean decode
 (pooled 121.03), **4.848 tokens/step**, 39.26 ms/step, 29/30 valid tool outputs. Forced 8-node tree
 (`SPEC_TREE_N=8`) cut step time to **32.29 ms (-17.8%)** but lowered accepted output to 3.762
-tokens/step and scored **116.45 tok/s** mean (pooled 113.11), 26/30 valid tools - step savings did
+tokens/step and scored **116.45 tok/s** mean (pooled 113.11), 26/30 valid tool-JSON turns (false cases include max-token length stops, not only parse failures) - step savings did
 not repay the loss of speculative acceptance on tool-call-heavy multi-turn data. `n-max 7` was
 worse than `n-max 15` (not adopted). Defaults retained (`results/agentic_multiturn_seeds_tree.json`,
 `agentic_multiturn_tree_n8.json`, `agentic_agent_tree_sweep.json`).
