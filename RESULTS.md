@@ -253,8 +253,11 @@ regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a lar
   len 4.20). Estimated per-step ~56.0 ms new vs ~56.5 ms old despite +1.5% longer prompt, so the
   decode TPS rise is mostly acceptance/tokens-per-step, not a large per-step gain; needle was not
   surfaced in the first 64 reasoning tokens. Comparisons are not paired/same-prompt.
+- Rejected follow-up Q4U `ld.global.cs` evict-first cache-operator attempt: warmed balanced 8-run
+  sustained A/B regressed 24881.88 -> 26242.53 us (+5.47%; first balanced block +1.9%); restored;
+  `results/u4_cs_attempt.json`.
 - Rejected follow-up Q4U intra-warp next-unit `prefetch.global.L2` attempt: warmed balanced 8-run
-  sustained A/B regressed 23976.7 -> 29120.68 us (+21.45%); restored; `results/u4_unitprefetch_attempt.json`.
+  sustained A/B regressed 23976.7 -> 29120.68 us (+21.45%); restored; `results/u4_unitprefetch_attempt.json`, `results/u4_cs_attempt.json`.
 - Rejected follow-up small-grid Q4U schedule `nt=1,nw=3,nv=1`: warmed balanced 8-run sustained A/B
   regressed +227.98 us (+0.95%) per step (old mean 24119.95 vs new 24347.93 us); restored.
   `results/u4_nt1nw3nv1_attempt.json`, `results/u4_nt1nw3nv1_dll_ab2.json`.
@@ -264,7 +267,7 @@ regimes keep W=4 (an unarchived exploratory all-context W=8 capture showed a lar
   `SPEC_TREE_MODEL` has no alternate model artifact. The ~1.5 ms short-context profile residual is
   unchanged; short and SWA paths use the original kernel instantiations.
 Raw: `results/w8_attn_attempt.json`, `results/w8_attn_nsys.json`, `results/w8_parity_full.json`,
-`results/w8_512k_needle.json`, `results/knob_sweep.json`, `results/u4_nt1nw3nv1_attempt.json`, `results/u4_unitprefetch_attempt.json`.
+`results/w8_512k_needle.json`, `results/knob_sweep.json`, `results/u4_nt1nw3nv1_attempt.json`, `results/u4_unitprefetch_attempt.json`, `results/u4_cs_attempt.json`.
 
 ## Raw evidence
 

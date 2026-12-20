@@ -1,0 +1,21 @@
+{
+  "attempt": "u4_load cache operator ld.global.cg -> ld.global.cs (evict-first streaming) in u4-kernels.cuh (bit-identical hint)",
+  "ab_file": "glimmer_u4_cs_dll_ab.json",
+  "old_runs_us": [
+    23850.1,
+    24135.5,
+    24142.4,
+    27399.5
+  ],
+  "new_runs_us": [
+    24388.3,
+    24511.1,
+    28114.0,
+    27956.7
+  ],
+  "old_mean": 24881.88,
+  "new_mean": 26242.53,
+  "delta_us": 1360.65,
+  "delta_pct": 5.47,
+  "verdict": "REJECTED: sustained A/B slower (first balanced block old23989 vs new24449 +1.9%; overall means distorted by late clock drift but both blocks new slower). u4-kernels.cuh restored246105b1..., DLL restored v0.2.0 ecd92e74...."
+}
