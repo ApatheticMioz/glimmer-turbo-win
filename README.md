@@ -18,9 +18,11 @@ curve, +250 MHz memory offset and fan curve; a paired stock 350 W profile compar
 Tested configuration: **ctx 524,288**, `q8_0` K/V, `SPEC_TREE_N=32`, `SPEC_TREE_GROW=0.01,0.5,0.8`,
 `LLAMA_ARG_BATCH=1536`, `--spec-draft-n-max 15`, author-recommended sampling
 **temperature 1.0 / top_p 0.95 / top_k 64 / min_p 0** (template default reasoning effort xhigh unless
-noted). The GPU was kept at its **262.5 W** limit (not raised; community references at 365-420 W and
-memory OC are not directly comparable). Idle GPU memory: **20,836-21,096 MiB used (~20.4-20.6 GiB),
-~3.4 GiB free** including the Windows desktop; no OOM across 512K-context runs.
+noted). Baseline runs kept the GPU at a **262.5 W** custom profile (75% power limit, undervolt/V-F
+curve, +250 MHz memory offset, fan curve); a paired **stock 350 W** profile run is reported in
+`RESULTS.md` (+8.4% cold prefill, -3.4% to -3.8% decode, 326 W vs 247 W). Community references at
+365-420 W and memory OC are not directly comparable. Idle GPU memory: **20,836-21,096 MiB used
+(~20.4-20.6 GiB), ~3.4 GiB free** including the Windows desktop; no OOM across 512K-context runs.
 
 Metric convention: short-prompt decode ranges are **wall-derived** (`completion_tokens / wall_s`)
 unless marked *(server)*; long-context decode/prefill are llama.cpp server timings
