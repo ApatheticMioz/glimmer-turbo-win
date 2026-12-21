@@ -1,4 +1,4 @@
-# Measured Results — RTX 3090 24 GB, Windows 11 Native (v0.4.0 + Historical Archive)
+# Measured Results — RTX 3090 24 GB, Windows 11 Native (v0.4.1 / v0.4.0 + Historical Archive)
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
 MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. All native Windows speed
@@ -7,15 +7,18 @@ undervolt curve, `+250 MHz` memory, fan curve) with CPU-offloaded vision (`--no-
 unless explicitly marked stock 350 W. Exact unquantized `f16/f16` KV KLD and paired single-binary
 GPQA-100 runs executed on a **Colab A100 40 GB Linux VM** and are strictly separated below.
 
-**v0.4.0 Build:** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 5 incremental
+**v0.4.1 Build (hotfix over v0.4.0):** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 6 incremental
 patches (`glimmer-turbo.patch`, `glimmer-w8-attn.patch`, `glimmer-v030-longctx.patch`,
-`glimmer-nothink-parser.patch`, and `glimmer-v040-1m-concurrency-sm86.patch` SHA-256
-`e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`, 193,501 B). Portable non-AVX-512
+`glimmer-nothink-parser.patch`, `glimmer-v040-1m-concurrency-sm86.patch` SHA-256
+`e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`, 193,501 B, and
+`glimmer-v041-compact-mask-guards.patch` SHA-256
+`14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d` — credit `@NevermindNilas` / upstream `fa64e65` for identifying the `-ngl`/`-nkvo` host-KV crash). Portable non-AVX-512
 CPU build (`-DGGML_NATIVE=OFF`; `dumpbin /disasm ggml-cpu.dll`: `0` `zmm`, `0` `k0..k7` across 253,074 lines).
-Release asset `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.4.0.zip`, `64,603,642 B`,
-SHA-256 `4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673`):
-`ggml-cuda.dll` SHA-256 `868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848` (`71,075,840 B`),
-`ggml-cpu.dll` SHA-256 `8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349` (`1,147,392 B`),
+Release asset `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.4.1.zip`, `64,603,895 B`,
+SHA-256 `f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3`):
+`ggml-cuda.dll` SHA-256 `868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848` (`71,075,840 B`, byte-identical to v0.4.0),
+`ggml-cpu.dll` SHA-256 `8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349` (`1,147,392 B`, byte-identical to v0.4.0),
+`llama.dll` SHA-256 `377f5146410b57d560846125f7572b24d6abd1c304bf175284e2c11735a12958` (`3,876,864 B`, compact-mask host-KV + Q8_0/Q4_1 KV-type guards; verified 4/4 on `-ngl 45`, `-nkvo`, `-ctk f16 -ctv f16`, and hybrid `q4_1`/`q8_0` with default `GLIMMER_MASK_FREE=1`),
 `llama-server.exe` SHA-256 `86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897`.
 Main v0.4.4 tables below ran on the identical-CUDA-source native build (`ggml-cuda.dll` `8a6b1053…`) before rebuilding with `-DGGML_NATIVE=OFF` portable AVX2 (`ggml-cuda.dll` `868c9ec7…`, `ggml-cpu.dll` `8c455df7…`); the shipped portable build was re-verified on 32K single-stream (`1,628.8` prefill / `324.8` cached decode), `N=64` `262K -kvu` (`1,126.4` overlap), and the full 520K 5-turn agentic loop.
 

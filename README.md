@@ -6,7 +6,7 @@ Native Windows 11 (`sm_86`) build of [glimmer-turbo](https://github.com/Nevermin
 [![release](https://img.shields.io/github/v/release/ApatheticMioz/glimmer-turbo-win?label=release)](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Upstream `glimmer-turbo` is a Linux-targeted patch against a pinned `llama.cpp` commit (`e922afc6`) adding Q4_U INT4 tensor-core kernels, DFlash-2 draft-tree speculation, and Muse Glimmer 1.5 support. This repository builds that stack natively on Windows 11 with MSVC 19.44 and CUDA 13.1 (`sm_86`), layers five incremental patches in `patches/`, ships a prebuilt Windows zip (portable AVX2 `ggml-cpu.dll` verified with zero AVX-512 instructions), and provides PowerShell setup/launch scripts, machine-checked kernel proofs, and sanitized benchmark JSONs.
+Upstream `glimmer-turbo` is a Linux-targeted patch against a pinned `llama.cpp` commit (`e922afc6`) adding Q4_U INT4 tensor-core kernels, DFlash-2 draft-tree speculation, and Muse Glimmer 1.5 support. This repository builds that stack natively on Windows 11 with MSVC 19.44 and CUDA 13.1 (`sm_86`), layers six incremental patches in `patches/`, ships a prebuilt Windows zip (portable AVX2 `ggml-cpu.dll` verified with zero AVX-512 instructions), and provides PowerShell setup/launch scripts, machine-checked kernel proofs, and sanitized benchmark JSONs.
 
 ```
 OpenAI client   ->  http://127.0.0.1:18020/v1   (llama-server, default 1M -np 8 -kvu)
@@ -17,8 +17,9 @@ llama-server loads the Meta INT4 Q4_K target, the DFlash-2 drafter, and the INT4
 vision projector. Vision runs on the CPU by default (--no-mmproj-offload).
 ```
 
-## What v0.4.0 Ships
+## What v0.4.1 Ships
 
+- **Compact-mask host-KV and KV-type safety guards (`v0.4.1` hotfix over `v0.4.0`, credit `@NevermindNilas` / upstream `fa64e65`):** `llama_kv_cache::can_use_compact_mask()` now falls back cleanly to the dense F16 mask when any layer's K/V cache is in host memory (partial `-ngl` offload or `-nkvo`) or uses a KV cache type other than `q8_0`/`q4_1` (e.g. `-ctk f16 -ctv f16`), instead of tripping the compact-mask abort in `fattn.cu`. Only `llama.dll` changed; `ggml-cuda.dll` and `ggml-cpu.dll` are byte-identical to `v0.4.0`.
 - **True 1M (`1,048,576`) unified-pool default (`-Mode 1m`):** `-c 1048576 -np 8 -kvu`, hybrid global `q4_1/q4_1` + SWA `q8_0/q8_0` KV cache, `SPEC_TREE_N=16`, `--spec-draft-n-parallel 4`, `--spec-busy-max 2`, CPU-offloaded vision, and Meta's recommended sampling (`temp=1.0`, `top_p=0.95`, `top_k=64`, `min_p=0.0`).
 - **Sparse per-sequence decode attention (`smallops_attn_q8blk_s1_maskfree`):** 1 warp/CTA with a 3-pass cell-compaction prep (`0.11 ms/step`) and zero `__syncthreads` in the loop (`REG:168, STACK:0`). Under `-kvu` at `N=64`, Nsight Systems measures attention kernel time dropping from `15.99 ms` to **`2.08 ms/step` (`-87.0%`)**.
 - **`IMMA.16832.S8` on existing `Q4_U` weights (`u4_mul_mat_s8`):** 4-warp cooperative `cp.async` shared-memory activation tiling (`STACK:0` across all variants, SwiGLU `mb=4` `REG:124` running all 312 blocks in one wave on 82 SMs), active at `ncol >= 64` for `+3.0–10.2%` prefill (`+10.2%` @ 32K, `+7.2%` @ 131K, `+3.0%` @ 505K) and `+16–27%` at `N=64/128` vs P=3 with zero extra weight VRAM.
@@ -98,14 +99,15 @@ Every rejected kernel and serving experiment is logged with exact `cuobjdump`/`n
 
 ## Install
 
-### Prebuilt Binaries (v0.4.0)
+### Prebuilt Binaries (v0.4.1)
 
 Download `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest):
 
-- **Asset:** `glimmer-turbo-win-cu131-sm86.zip` (local build `glimmer-turbo-win-cu131-sm86-v0.4.0.zip`), **64,603,642 B**, SHA-256 `4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673`
+- **Asset:** `glimmer-turbo-win-cu131-sm86.zip` (local build `glimmer-turbo-win-cu131-sm86-v0.4.1.zip`), **64,603,895 B**, SHA-256 `f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3`
 - **Key binaries inside `llama.cpp\build\bin\` (11 files, no NVIDIA runtime DLLs):**
   - `ggml-cuda.dll`: `71,075,840 B`, SHA-256 `868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848`
   - `ggml-cpu.dll` (portable AVX2, `0` AVX-512 `zmm`): `1,147,392 B`, SHA-256 `8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349`
+  - `llama.dll` (updated in v0.4.1): `3,876,864 B`, SHA-256 `377f5146410b57d560846125f7572b24d6abd1c304bf175284e2c11735a12958`
   - `llama-server.exe`: `11,264 B`, SHA-256 `86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897`
   - `llama-common.dll`: `9,859,584 B`, SHA-256 `0b960374af37d6e68342fa53358eb5b51604242885bca263748c7ff64f6b2854`
   - Full 11-file manifest in `README-release.txt` inside the zip and `results/MANIFEST.json`.
@@ -127,7 +129,7 @@ Requires Windows 11 x64, an RTX 3090 24 GB (`sm_86`), CUDA Toolkit 12.8+, Visual
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
-`build.ps1` fetches pinned `llama.cpp` (`e922afc6eaafefa3aafe1ef5a806643171b46841`), verifies all 5 patch SHA-256s and patched CUDA source hashes, configures portable non-AVX-512 CPU flags (`-DGGML_NATIVE=OFF -DGGML_AVX512=OFF ...`), and compiles `llama-server`, `ggml-cuda`, and `llama-perplexity`.
+`build.ps1` fetches pinned `llama.cpp` (`e922afc6eaafefa3aafe1ef5a806643171b46841`), verifies all 6 patch SHA-256s and patched CUDA source hashes, configures portable non-AVX-512 CPU flags (`-DGGML_NATIVE=OFF -DGGML_AVX512=OFF ...`), and compiles `llama-server`, `ggml-cuda`, and `llama-perplexity`.
 
 ### Starting the Server
 
@@ -193,12 +195,13 @@ For clients sending Anthropic-style fields (`system`, `input_schema`, `tool_use`
 
 ## Files
 
-- `patches/`: five incremental patches verified to apply cleanly with `git apply --check --whitespace=error-all`:
+- `patches/`: six incremental patches verified to apply cleanly with `git apply --check --whitespace=error-all`:
   - `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
   - `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
   - `glimmer-v030-longctx.patch` (`c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35`)
   - `glimmer-nothink-parser.patch` (`512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0`)
   - `glimmer-v040-1m-concurrency-sm86.patch` (`e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`, 193,501 B)
+  - `glimmer-v041-compact-mask-guards.patch` (`14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d`)
 - `proofs/verify_kernel_proofs.py`: CPU-only NumPy proofs covering Q4_1/Q8_blk bounds, exhaustive `16^4` `Q4_U -> s8` sign extension, `IMMA.16832.S8` 82-SM wave fill, `(seq_id << 23) | pos` packing, `topk` `786×` D2H reduction, and exact 24 GB VRAM capacity for `N=1..128`.
 - `scripts/`: `setup.ps1`, `build.ps1`, `download_models.ps1`, `start.ps1`, and parallel model downloader.
 - `results/`: 104 sanitized JSON files + `MANIFEST.json` (SHA-256 verified for every result, patch, and v0.4.0 binary).

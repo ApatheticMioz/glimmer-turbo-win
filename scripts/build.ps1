@@ -26,6 +26,8 @@ $NoThinkPatch = Join-Path $Root 'patches\glimmer-nothink-parser.patch'
 $NoThinkPatchSha = '512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0'
 $V040Patch = Join-Path $Root 'patches\glimmer-v040-1m-concurrency-sm86.patch'
 $V040PatchSha = 'e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33'
+$V041Patch = Join-Path $Root 'patches\glimmer-v041-compact-mask-guards.patch'
+$V041PatchSha = '14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -104,6 +106,9 @@ if ($gotNoThink -ne $NoThinkPatchSha) { throw "glimmer-nothink-parser.patch SHA-
 if (-not (Test-Path -LiteralPath $V040Patch)) { throw "missing v0.4.0 patch: $V040Patch" }
 $gotV040 = Get-FileSha256 $V040Patch
 if ($gotV040 -ne $V040PatchSha) { throw "glimmer-v040-1m-concurrency-sm86.patch SHA-256 mismatch: expected $V040PatchSha got $gotV040" }
+if (-not (Test-Path -LiteralPath $V041Patch)) { throw "missing v0.4.1 patch: $V041Patch" }
+$gotV041 = Get-FileSha256 $V041Patch
+if ($gotV041 -ne $V041PatchSha) { throw "glimmer-v041-compact-mask-guards.patch SHA-256 mismatch: expected $V041PatchSha got $gotV041" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -164,6 +169,15 @@ if (-not $v040Marker) {
     Write-Host '[build] applying glimmer-v040-1m-concurrency-sm86.patch...'
     & git -C $Source apply --whitespace=nowarn $V040Patch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v040-1m-concurrency-sm86.patch failed to apply' }
+}
+$v041Marker = Select-String -LiteralPath (Join-Path $Source 'src\llama-kv-cache.cpp') -Pattern 'ggml_backend_buffer_is_host\(layer\.k->buffer\)' -Quiet
+if (-not $v041Marker) {
+    Write-Host '[build] applying glimmer-v041-compact-mask-guards.patch...'
+    & git -C $Source apply --whitespace=nowarn $V041Patch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v041-compact-mask-guards.patch failed to apply' }
+}
+if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-kv-cache.cpp') -Pattern 'ggml_backend_buffer_is_host\(layer\.k->buffer\)' -Quiet)) {
+    throw 'v0.4.1 compact-mask host/type guard missing after patch: src\llama-kv-cache.cpp'
 }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'common\parsers\muse.cpp') -Pattern 'no_think_gen' -Quiet)) {
     throw 'no-think parser fix missing after patch: common\parsers\muse.cpp'

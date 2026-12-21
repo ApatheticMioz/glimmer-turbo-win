@@ -13,13 +13,14 @@ EXPECTED = {
     "patches/glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
     "patches/glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
     "patches/glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33",
+    "patches/glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.4.0",
+    "release": "v0.4.1",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.4.0.zip",
-    "bytes": 64603642,
-    "sha256": "4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.4.1.zip",
+    "bytes": 64603895,
+    "sha256": "f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3",
 }
 EXPECTED_BINARIES = {
     "ggml-base.dll": (745984, "bebc2c5cd7986d86cbce61fa5bfd1d92f091bac9a4ccf24b0d5d2d32af6cee22"),
@@ -31,7 +32,7 @@ EXPECTED_BINARIES = {
     "llama-perplexity.exe": (11264, "86487d76035f9b2c0fe78ca46bd5e3ec0b11455d774f9d8c7a1ade4b826a9f88"),
     "llama-server-impl.dll": (7795712, "234cfbb6a82cf5747dad095087bdda0ed0e27c76167b851113a2f96b29beb867"),
     "llama-server.exe": (11264, "86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897"),
-    "llama.dll": (3876864, "59c16a015d73ec2c83652755d6ed253f74c6d85913ed775ede49262da0222b9a"),
+    "llama.dll": (3876864, "377f5146410b57d560846125f7572b24d6abd1c304bf175284e2c11735a12958"),
     "mtmd.dll": (4306432, "529408f69335d12a83fc1547d7f3cca8aeab5df357d1945867d6673891a33311"),
 }
 
@@ -107,11 +108,15 @@ class RepoTests(unittest.TestCase):
         self.assertIn("glimmer-v030-longctx.patch", s)
         self.assertIn("glimmer-nothink-parser.patch", s)
         self.assertIn("glimmer-v040-1m-concurrency-sm86.patch", s)
+        self.assertIn("glimmer-v041-compact-mask-guards.patch", s)
         self.assertLess(s.index("glimmer-v030-longctx.patch"), s.index("glimmer-nothink-parser.patch"))
         self.assertLess(s.index("glimmer-nothink-parser.patch"), s.index("glimmer-v040-1m-concurrency-sm86.patch"))
+        self.assertLess(s.index("glimmer-v040-1m-concurrency-sm86.patch"), s.index("glimmer-v041-compact-mask-guards.patch"))
         self.assertIn(EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"], s)
+        self.assertIn(EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"], s)
         self.assertIn("common\\parsers\\muse.cpp", s)
         self.assertIn("max_rows = 256", s)
+        self.assertIn("ggml_backend_buffer_is_host", s)
 
     def test_no_think_template_and_parser_patch(self):
         template = (ROOT / "config/glimmer-compat.jinja").read_text(encoding="utf-8")
@@ -698,11 +703,13 @@ class RepoTests(unittest.TestCase):
             "91/100", "92/100", "24/24", "960,230", "520,000",
             "262.5 W", "-87.0%", "2.08 ms/step",
             EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
+            EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"],
             EXPECTED_RELEASE["sha256"],
             EXPECTED_BINARIES["ggml-cuda.dll"][1],
             EXPECTED_BINARIES["ggml-cpu.dll"][1],
+            EXPECTED_BINARIES["llama.dll"][1],
         ):
-            self.assertIn(token, readme, f"README missing v0.4.0 fact {token!r}")
+            self.assertIn(token, readme, f"README missing v0.4.1 fact {token!r}")
         for token in (
             "1,616.2", "1,262.3", "702.8",
             "1,059.2", "1,108.9", "1,243.4", "850.7",
@@ -711,6 +718,7 @@ class RepoTests(unittest.TestCase):
             "83/100", "83/88", "94.32%", "56.92 ms new against 60.79 ms old (-6.37%)",
             EXPECTED["patches/glimmer-v030-longctx.patch"],
             EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
+            EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"],
             EXPECTED_RELEASE["sha256"],
         ):
             self.assertIn(token, results, f"RESULTS missing v0.4.0/archive fact {token!r}")

@@ -1,10 +1,10 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.4.0",
+  "release": "v0.4.1",
   "binaries_release_asset": "glimmer-turbo-win-cu131-sm86.zip",
-  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.4.0.zip",
-  "binary_asset_bytes": 64603642,
-  "binary_asset_sha256": "4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673",
+  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.4.1.zip",
+  "binary_asset_bytes": 64603895,
+  "binary_asset_sha256": "f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3",
   "binaries": {
     "ggml-base.dll": {
       "bytes": 745984,
@@ -44,7 +44,7 @@
     },
     "llama.dll": {
       "bytes": 3876864,
-      "sha256": "59c16a015d73ec2c83652755d6ed253f74c6d85913ed775ede49262da0222b9a"
+      "sha256": "377f5146410b57d560846125f7572b24d6abd1c304bf175284e2c11735a12958"
     },
     "mtmd.dll": {
       "bytes": 4306432,
@@ -56,7 +56,8 @@
     "glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
     "glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
     "glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
-    "glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33"
+    "glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33",
+    "glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d"
   },
   "patch_details": [
     {
@@ -83,6 +84,11 @@
       "file": "glimmer-v040-1m-concurrency-sm86.patch",
       "bytes": 193501,
       "sha256": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33"
+    },
+    {
+      "file": "glimmer-v041-compact-mask-guards.patch",
+      "bytes": 1393,
+      "sha256": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d"
     }
   ],
   "results": [
