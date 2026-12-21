@@ -155,6 +155,30 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
 
 `start.ps1` exposes `-Mode` (`1m` default, `512k`, `batch64`, `batch128`, `1m-q8k`), `-Ctx`, `-Np`, `-DraftNp`, `-SpecBusyMax`, `-Kvu`, `-Port` (default `18020`), `-GpuVision`, `-MinFreeMiB` (default `1024`), `-ModelsDir`, `-BuildDir`, `-SkipGuard`, `-CurrentDate`, `-Gpu`, and `-Lora` / `-LoraScale`. It pins `current_date` via `LLAMA_ARG_CHAT_TEMPLATE_KWARGS` (safe under PowerShell 5.1 and restored on exit) so prefix caches survive midnight. The server binds `127.0.0.1` only with no API key and serves model alias `muse-glimmer-1.5-30b`.
 
+### Using local Muse Glimmer GGUF files
+
+After building or unpacking the server, use `-ModelPath` to launch an existing
+Muse Glimmer 1.5 30B GGUF in place, without running the model downloader.
+Start with a short text-only session:
+
+```powershell
+$dir = 'D:\Local Models\Muse Glimmer'
+$target = Join-Path $dir 'Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf'
+.\scripts\start.ps1 -ModelPath $target -Mode 512k -Ctx 8192 -Np 1
+```
+
+Stop the server before trying another configuration. Add either or both
+of these parameters to the same command for compatible companion files:
+
+- `-MmprojPath "$dir\mmproj-Muse-Glimmer-1.5-30B-BF16.gguf"` enables vision (CPU by default).
+- `-DraftPath "$dir\dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"` enables DFlash, except in `batch128`.
+
+Without `-ModelPath`, the original Meta filenames and mode defaults under
+`-ModelsDir` still apply. Custom files are user-supplied. Verify their hashes
+before use. The launcher checks paths and rejects empty files and partial
+download extensions. Other quantizations may miss the Q4_U fast path, so
+measure memory and throughput before increasing context.
+
 ### Multi-GPU Selection
 
 `-Gpu 1` (index or GPU UUID) sets `CUDA_VISIBLE_DEVICES`, sets `CUDA_DEVICE_ORDER=PCI_BUS_ID` for numeric indices so CUDA and `nvidia-smi` match, and directs the free-VRAM guard to that card (tested by `@GeneralEtho` with an RTX 3090 alongside an RTX 4080).

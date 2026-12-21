@@ -16,6 +16,8 @@
     1m-q8k   - 1,048,576 ctx, -np 1, global q8_0/q4_1 + SWA q8_0/q8_0,
                SPEC_TREE_N=16
   Overrides: -Np, -DraftNp, -SpecBusyMax, -Kvu, -Port, -Ctx.
+  -ModelPath selects a local Muse Glimmer target. Add -DraftPath and/or
+  -MmprojPath explicitly to enable DFlash and vision with this target.
   Optionally starts the mixed OpenAI/Anthropic compatibility proxy.
   -CurrentDate pins the template's current_date (default: launch date) so the
   prompt cache survives midnight; pass a fixed value for reproducible hashes.
@@ -45,6 +47,9 @@ param(
     [string]$Gpu = '',
     [string]$Lora = '',
     [double]$LoraScale = 1.0,
+    [ValidateNotNullOrEmpty()] [string]$ModelPath,
+    [ValidateNotNullOrEmpty()] [string]$DraftPath,
+    [ValidateNotNullOrEmpty()] [string]$MmprojPath,
     [Parameter(ValueFromRemainingArguments = $true)] [string[]]$Extra
 )
 $ErrorActionPreference = 'Stop'
@@ -89,14 +94,34 @@ if ($PSBoundParameters.ContainsKey('Kvu')) { $useKvu = [bool]$Kvu }
 if ($DraftNp -lt 0) { $DraftNp = $preset.DraftNp }
 if ($SpecBusyMax -lt 0) { $SpecBusyMax = $preset.Busy }
 
-$required = @($Exe, $Target, $Mmproj, $Template)
+if ($ModelPath) {
+    if ($DraftPath -and -not $preset.Draft) { throw '-Mode batch128 does not support -DraftPath' }
+    if ($GpuVision -and -not $MmprojPath) { throw 'Supply -MmprojPath to use -GpuVision with -ModelPath' }
+    $Target = $ModelPath
+    $Draft = $DraftPath
+    $Mmproj = $MmprojPath
+    $hasDraft = [bool]$Draft
+} elseif ($DraftPath -or $MmprojPath) {
+    throw 'Supply -ModelPath when using -DraftPath or -MmprojPath'
+}
+
+$required = @($Exe, $Target, $Template)
+if ($Mmproj) { $required += $Mmproj }
 if ($hasDraft) { $required += $Draft }
 foreach ($f in $required) {
-    if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { throw "missing required file: $f (run scripts\build.ps1 and scripts\download_models.ps1)" }
+    if ($ModelPath -and $f -in @($Target, $Draft, $Mmproj)) {
+        $item = Get-Item -LiteralPath $f -ErrorAction SilentlyContinue
+        if (-not $item -or $item.PSIsContainer -or $item.Extension -ne '.gguf' -or $item.Length -eq 0) {
+            throw "Expected a non-empty .gguf file: $f (check the path and download)"
+        }
+    } elseif (-not (Test-Path -LiteralPath $f -PathType Leaf)) {
+        throw "missing required file: $f (run scripts\build.ps1 and scripts\download_models.ps1)"
+    }
 }
 # Absolute paths, so changing into the LoRA folder below cannot break them.
 # $Draft is resolved only when the selected mode uses a drafter (batch128 has none).
-$Exe, $Target, $Mmproj, $Template = @($Exe, $Target, $Mmproj, $Template) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }
+$Exe, $Target, $Template = @($Exe, $Target, $Template) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }
+if ($Mmproj) { $Mmproj = (Resolve-Path -LiteralPath $Mmproj).Path }
 if ($hasDraft) { $Draft = (Resolve-Path -LiteralPath $Draft).Path }
 if ([double]::IsNaN($LoraScale) -or [double]::IsInfinity($LoraScale) -or $LoraScale -le 0) {
     throw '-LoraScale must be a finite positive number'
@@ -157,7 +182,7 @@ $env:GLIMMER_MASKFREE_SKIP = if ($env:GLIMMER_MASKFREE_SKIP) { $env:GLIMMER_MASK
 $env:GLIMMER_U4_S8 = if ($env:GLIMMER_U4_S8) { $env:GLIMMER_U4_S8 } else { '1' }
 $env:GLIMMER_S1_ATTN = if ($env:GLIMMER_S1_ATTN) { $env:GLIMMER_S1_ATTN } else { '1' }
 $env:GLIMMER_W16_DBUF = if ($env:GLIMMER_W16_DBUF) { $env:GLIMMER_W16_DBUF } else { '0' }
-if ($preset.TreeN) {
+if ($hasDraft -and $preset.TreeN) {
     $env:SPEC_TREE_N = if ($env:SPEC_TREE_N) { $env:SPEC_TREE_N } else { $preset.TreeN }
 }
 $env:SPEC_TREE_GROW = if ($env:SPEC_TREE_GROW) { $env:SPEC_TREE_GROW } else { '0.01,0.5,0.8' }
@@ -174,8 +199,9 @@ $hadTemplateKwargs = Test-Path Env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS
 $prevTemplateKwargs = $env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS
 $env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS = $templateKwargs
 
-$serverArgs = @(
-    '-m', $Target, '--mmproj', $Mmproj, '--image-max-tokens', '4096',
+$serverArgs = @('-m', $Target)
+if ($Mmproj) { $serverArgs += @('--mmproj', $Mmproj, '--image-max-tokens', '4096') }
+$serverArgs += @(
     '-ngl', '999', '-fa', 'on', '-np', "$Np", '-c', "$Ctx", '-ctk', $ctk, '-ctv', $ctv,
     '--cache-type-k-swa', $ctks, '--cache-type-v-swa', $ctvs
 )
@@ -189,7 +215,7 @@ $serverArgs += @(
     '--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0',
     '--host', '127.0.0.1', '--port', "$Port", '--alias', 'muse-glimmer-1.5-30b'
 )
-if (-not $GpuVision) { $serverArgs += '--no-mmproj-offload' }
+if ($Mmproj -and -not $GpuVision) { $serverArgs += '--no-mmproj-offload' }
 if ($useKvu) { $serverArgs += '-kvu' }
 if ($Np -gt 1 -and -not $useKvu) { Write-Warning 'Np > 1 without -kvu splits context per slot and disables fast tree drafting; pass -Kvu for a shared pool.' }
 if ($Lora) {

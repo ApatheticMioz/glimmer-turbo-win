@@ -654,7 +654,8 @@ class RepoTests(unittest.TestCase):
                            s.rindex("} finally {"))
         # follow-up: batch128 has no drafter, so $Draft is required/resolved only when $hasDraft
         self.assertIn("if ($hasDraft) { $required += $Draft }", s)
-        self.assertIn("$Exe, $Target, $Mmproj, $Template = @($Exe, $Target, $Mmproj, $Template)", s)
+        self.assertIn("$Exe, $Target, $Template = @($Exe, $Target, $Template)", s)
+        self.assertIn("if ($Mmproj) { $Mmproj = (Resolve-Path -LiteralPath $Mmproj).Path }", s)
         self.assertIn("if ($hasDraft) { $Draft = (Resolve-Path -LiteralPath $Draft).Path }", s)
         self.assertNotIn("$Exe, $Target, $Draft, $Mmproj, $Template", s)
 
