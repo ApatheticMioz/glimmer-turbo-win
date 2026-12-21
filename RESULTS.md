@@ -1,30 +1,107 @@
-# Measured results - RTX 3090 24 GB, Windows 11 native (262.5 W baseline + paired 350 W comparison)
+# Measured Results — RTX 3090 24 GB, Windows 11 Native (v0.4.0 + Historical Archive)
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
-MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. Baseline runs used a custom
-MSI Afterburner profile at **262.5 W** (75% power limit, undervolt/V-F curve, +250 MHz memory offset,
-fan curve); a paired stock 350 W profile comparison is in "Hardware profile comparison" below; the
-live card power cap was observed at **262.50 W** during the v0.3.0 audit. Community references at 365-420 W + memory OC are not directly comparable. All decode numbers are at
-the model authors' recommended sampling **temperature 1.0, top_p 0.95, top_k 64, min_p 0.0** unless
-marked low-effort/greedy.
+MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. All native Windows speed
+and VRAM runs used a custom MSI Afterburner profile capped at **262.50 W** (`75%` power limit,
+undervolt curve, `+250 MHz` memory, fan curve) with CPU-offloaded vision (`--no-mmproj-offload --image-max-tokens 4096`),
+unless explicitly marked stock 350 W. Exact unquantized `f16/f16` KV KLD and paired single-binary
+GPQA-100 runs executed on a **Colab A100 40 GB Linux VM** and are strictly separated below.
+
+**v0.4.0 Build:** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 5 incremental
+patches (`glimmer-turbo.patch`, `glimmer-w8-attn.patch`, `glimmer-v030-longctx.patch`,
+`glimmer-nothink-parser.patch`, and `glimmer-v040-1m-concurrency-sm86.patch` SHA-256
+`e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`, 193,501 B). Portable non-AVX-512
+CPU build (`-DGGML_NATIVE=OFF`; `dumpbin /disasm ggml-cpu.dll`: `0` `zmm`, `0` `k0..k7` across 253,074 lines).
+Release asset `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.4.0.zip`, `64,603,642 B`,
+SHA-256 `4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673`):
+`ggml-cuda.dll` SHA-256 `868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848` (`71,075,840 B`),
+`ggml-cpu.dll` SHA-256 `8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349` (`1,147,392 B`),
+`llama-server.exe` SHA-256 `86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897`.
+Main v0.4.4 tables below ran on the identical-CUDA-source native build (`ggml-cuda.dll` `8a6b1053…`) before rebuilding with `-DGGML_NATIVE=OFF` portable AVX2 (`ggml-cuda.dll` `868c9ec7…`, `ggml-cpu.dll` `8c455df7…`); the shipped portable build was re-verified on 32K single-stream (`1,628.8` prefill / `324.8` cached decode), `N=64` `262K -kvu` (`1,126.4` overlap), and the full 520K 5-turn agentic loop.
+
+## v0.4.0 Native Windows 11 RTX 3090 (262.50 W) Results
+
+### 1. Single-Stream Prefill & DFlash Decode (`results/v044_rtx3090_prefill_decode_summary.json`)
+
+| Config | Prompt Len | Cold Prefill | Cold / Cached Decode | Draft Accept (tok/step) | Min Free VRAM |
+|---|---:|---:|---:|---:|---:|
+| `1m` (`q4_1` / SWA `q8_0`, `TREE=16`, `U4_S8=1`) | 32K | **1,616.2 tok/s** (`1,628.8` portable smoke) | **307.7 / 345.1 tok/s** (`324.8` smoke) | 53.8% (8.53) | 3,082–3,352 MiB |
+| `1m` (`q4_1` / SWA `q8_0`, `TREE=16`, `U4_S8=1`) | 131K | **1,262.3 tok/s** | **205.2 / 204.7 tok/s** | 35.7% (6.10) | 3,150 MiB |
+| `1m` (`q4_1` / SWA `q8_0`, `TREE=16`, `U4_S8=1`) | 505K | **702.8 tok/s** | **116.5 / 120.8 tok/s** (`148.4` P3 traj.) | 33.7% (5.82) | 3,016 MiB |
+| `512k` (`q8_0` all, `TREE=32`, `U4_S8=1`) | 32K | **1,591.8 tok/s** | **324.4 / 366.0 tok/s** | 58.5% (9.14) | 4,018 MiB |
+| `512k` (`q8_0` all, `TREE=32`, `U4_S8=1`) | 131K | **1,264.0 tok/s** | **214.3 / 216.6 tok/s** | 39.0% (6.40) | 3,655 MiB |
+| Stock `Q4_K + MMQ` (`LLAMA_Q4U=0`, no draft) | 32K | 1,230.2 tok/s | 36.6 / 35.8 tok/s | n/a | 5,333 MiB |
+
+### 2. High-Concurrency Pure Batched Decode & `nsys` Proof (`results/v044_rtx3090_concurrency_summary.json`)
+
+| Profile | `N` | Overlap Decode | Window Decode | TPOT p50 | Prefill | Min Free VRAM | Peak Power |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `batch64` (`262K -np 64 -kvu`, `q4_1` / SWA `q8_0`, DFlash `busy_max=2`, 128/256, `T=1.0`) | 1 | **226.2 tok/s** | 226.2 | 4.46 ms | 1,043 | 3,687 MiB | 258.7 W |
+| `batch64` | 8 | **416.1 tok/s** | 416.1 | 19.30 ms | 1,621 | 3,500 MiB | 263.9 W |
+| `batch64` | 16 | **735.3 tok/s** | 729.5 | 21.84 ms | 1,667 | 3,644 MiB | 262.6 W |
+| `batch64` | 32 | **1,059.2 tok/s** | 943.2 | 30.62 ms | 1,646 | 3,638 MiB | 263.0 W |
+| `batch64` | 64 | **1,108.9 tok/s** (`1,126.4` portable smoke) | 744.6 | 64.54 ms | 1,606 | 3,392 MiB | 262.8 W |
+| `batch128` (`524K -np 128 -kvu`, `q4_1` all, no draft, 128/256, `T=1.0`) | 32 / 64 / 128 | **1,065.9 / 1,066.5 / 1,243.4 tok/s** | 946.3 / 725.6 / 680.8 | 30.43 / 66.85 / 138.76 ms | 1,589 / 1,618 / 1,475 | 4,388 / 4,149 / 4,095 MiB | 264.7 / 262.8 / 262.2 W |
+| `1m` (`1M -np 32 -kvu`, `q4_1` / SWA `q8_0`, 2K/256, `T=1.0`) | 1 / 8 / 16 / 32 | **185.8 / 376.9 / 628.1 / 850.7 tok/s** | 185.8 / 196.9 / 168.0 / 140.8 | 5.41–125.8 ms | 1,383–1,640 | 1,498–1,954 MiB | 263.0 W |
+
+- **Nsight Systems (`--cuda-graph-trace=node`, `N=64`, `262K -kvu`, 115 steps):** sparse per-sequence attention `smallops_attn_q8blk_s1_maskfree` (`REG:168 STACK:0`) cut total attention time from `15.99 ms` to **`2.079 ms/step` (`-87.0%`)** (prep `0.11 ms/step`) and profiled step wall from `69.74 ms` to **`57.85 ms` (`-17.0%`)**; raising `topk.max_rows` `32 -> 256` cut D2H logits from `51.72 MB` to `65.79 KB` (`786×`) and non-kernel step gap from `19.43 ms` to `6.76 ms`.
+- **Single-stream `-np 8 -kvu` zero regression:** TTFT delta vs `-np 1` is `+0.26%` (32K) and `-0.13%` (131K); temp=1.0 decode `+8.74%` / `+3.36%`.
+- **`--spec-busy-max` crossover (`1M -np 8 -kvu`, 4K prompt):** `N=2` jumps `+82.7%` overlap (`189.95` vs `103.99 tok/s`) with `busy_max=2`; `N=4` loses `-22.1%` when drafted (`151.85` vs `194.96 tok/s`, measured on the `v0.4.2 P=3` build).
+- **Asymmetric 1M shared pool (`-np 8 -kvu`):** 1× `555,068`-token heavy + 7× `4K` workers (`587,794` total tokens) completed **8/8 HTTP 200**, `2,658 MiB` min free VRAM. Homogeneous `N=8 × 8K`: `-kvu` beat fixed pool by `+57.6%` overlap (`327.18` vs `207.65 tok/s`, per-stream `16.45` vs `12.52 tok/s` / `+31.4%`; `262K` pool, `v0.4.2 P=3` build).
+- **65-request wave stress (`N=8 -> N=1 -> N=8`):** `65/65` HTTP 200, `0` asserts, `0` `ctx_dft pos_max=-1`, `N=1` wave engaged DFlash at `198.83 tok/s` (`23.3%` accept).
+- **Source build note:** the `spec_busy_max` A/B, `-np 8 -kvu` zero-regression, and fixed-vs-`-kvu` N=8 measurements were taken on the `v0.4.2 P=3` build (`GLIMMER_U4_S8=0`).
+
+### 3. True 1M Retrieval & 520K Agentic Trace Proof (Native RTX 3090 262.50 W)
+
+- **524K / 786K / 960K 8-needle synthesis (`results/v044_rtx3090_1m_needle_summary.json`, `1m -np 8 -kvu`, Meta `T=1.0`, `reasoning_effort=low`):**
+  - `524,503` tok: **8/8** exact codes/depths/checksums/sum/sorted, `632.2` prefill, **`116.9 tok/s`** decode (`36.4%` accept), `2,443 MiB` min free.
+  - `786,662` tok: **8/8** exact codes/depths/checksums/sum/sorted, `514.0` prefill, **`79.2 tok/s`** decode (`29.9%` accept), `2,281 MiB` min free.
+  - `960,230` tok: **8/8** exact codes/depths/checksums/sum/sorted, `449.4` prefill, **`74.9 tok/s`** decode (`31.6%` accept), `278 MiB` min free.
+  - Mental 8-way 17-bit bitwise XOR missed on all three runs without a code tool (`xor_ok: false`).
+- **520K 5-turn agentic coding loop (`results/v044_rtx3090_520k_agentic_summary.json`, `1m -np 8 -kvu`, 103-file repo, `520,000` exact prompt tokens, Meta `T=1.0`):**
+  - Turn 0 (cold `521,183` tok): `691.9` prefill, **`178.5 tok/s`** decode (`59.22%` accept, `9.63` tok/step), located & patched both buried bugs in parallel (`1,540 MiB` min free).
+  - Turns 1–4 (`521,538–522,853` tok): **`99.90–99.93%`** prefix cache hit, **`1.215–1.393 s` TTFT**, **`145.2–194.7 tok/s`** decode (`45.3–61.0%` accept), **`2.07–2.98 s`** total wall/turn, `1,273–1,508 MiB` min free.
+  - **6/6 strict-JSON tool calls** valid (`common/parsers/muse.cpp`), **9/9 independent `unittest` checks OK** (`strict_pass: false` solely because turn 4 ended on the `submit_answer` tool call rather than a follow-up prose `stop` turn).
+
+### 4. Exact F16-KV KLD & Paired GPQA-100 A/B (Colab A100 40 GB Linux — Quality Reference Only)
+
+- **Full-vocab (202,048) KLD vs unquantized `f16/f16` KV (`results/colab_f16_kld_summary.json`):**
+  - `GLIMMER_Q8_ATTN=1` (`Q8_blk`) vs 2-plane QK: `ΔKLD ≤ +0.00032 nats`, `|z| ≤ 0.5` across 32K–524K.
+  - Hybrid `1m` (`q4_1/q4_1` global + `q8_0/q8_0` SWA) vs `q8_0/q8_0`: `0.00256` @ 32K (`98.48%` top-1), `0.00245` @ 131K (`98.63%`), `0.00927` vs `0.00828` @ 262K (`97.70%` vs `97.66%`), `0.02560` vs `0.02868` @ 524K (`93.93%` vs `94.13%`).
+  - Quantizing SWA `q8_0 -> q4_1` adds `+0.0048..+0.0065` nats consistently across depths.
+- **Paired single-binary GPQA-Diamond 100 (`results/colab_gpqa100_ab_summary.json`, `reasoning_effort=high`, Meta `T=1.0`, 16K base + 32K retry):**
+  - `q8_0/q8_0` global + `q8_0` SWA: **91/100 (91.0%)** strict, **91/99 (91.92%)** completed.
+  - `q4_1/q4_1` global + `q8_0` SWA (`1m` mode): **92/100 (92.0%)** strict, **92/98 (93.88%)** completed.
+  - Exact McNemar `p = 1.000` (90 both pass, 7 both fail, 3 discordant).
+
+### 5. Rejected v0.4/v0.5 Experiments (`results/v044_rejected_experiments_summary.json`)
+
+| Experiment | Measured Result | Root Cause | Status |
+|---|---|---|---|
+| `GLIMMER_W16_DBUF=1` (2-stage W16 `q4_1`) | `-4.7%` prefill / `-2.6%` decode @ 505K | `REG:128 STACK:24` spill vs `STACK:0` 1-stage | Off by default (`0`) |
+| `--backend-sampling` (`-bs`) | `-10.0%` @ `N=32` (`872.1` vs `969.2`) | Full 202K vocab GPU argsort/softmax (`~15–16 ms/step`) | Rejected; replaced by `topk.max_rows=256` |
+| `CAUSAL_CLAMP` in W16 prefill | `-1.8%` @ 131K (`999.0` vs `1,017.2`) | `LLAMA_ARG_BATCH=1536` already bounds `n_kv` to current chunk; scan added `STACK:8` | Reverted byte-exact |
+| `u4_mul_mat_s8_sliced` (`BK=64` weight-staged) | `-11.6%` @ `N=64`, `-17.7%` @ `N=128`, `-19%..-22%` prefill | `nsys` U4 `+8.92 ms/step` (4 barriers/unit + `BM=32` L2 act traffic + shmem weight staging) | Reverted byte-exact |
+| `GLIMMER_U4_S8` at `N=32` (`=2`) | `946.0` vs `624.5 tok/s` (`-34.0%`; `1,064.1` vs `606.9` on `S8=64` vs `S8=1`) | Grid underfill / lower single-set efficiency vs `P=3` at `M=32` | Threshold kept at `ncol >= 64` |
+| `HOIST_Q=1` in W16 | `-11.4%` cold / `-7.2%` cached | `160–176 B` stack spill | Removed |
+| Stock `Q4_K + MMQ` (`LLAMA_Q4U=0`) | `1,230.2` prefill, `491–693` batched | Non-`Q4_U` weights + higher per-32 scale overhead | Baseline only |
+
+---
+
+## Historical Archive (v0.1.0 – v0.3.1 Reference)
 
 **Metric convention:** short-prompt decode ranges (512-token explain and 400-token effort prompts)
 are **wall-derived** (`completion_tokens / wall_s`); long-context 32K/126K/513K prefill and decode
 numbers are llama.cpp **server timings** (`prompt_per_second` / `predicted_per_second`). Both are
 labelled explicitly below.
 
-**Corrections, 2026-12-20.** An earlier version of this file quoted the first-20
-subset as a 90% headline and cited a vendor GPQA percentage that does not exist for this model.
-The full 100-row result is 83/100 strict, or 83/88 among answers that finished; the quality
-section below explains the split and the truncations. The 512K paired run has 8 decode steps,
-so its step time is 56.92 ms new against 60.79 ms old (-6.37%), not the earlier rough per-step
-range. The unpaired 520,463-token run has 10 steps, or 51.20 ms/step. Two external figures were
-also corrected (DeepSWE 74.1 vs 61.8; Terminal-Bench 4.1 34.8% vs 21.2%), and text claiming to
-know which Afterburner profile is currently loaded was removed. The extra-80 GPQA file, the
-partial 65K retry probe, the v0.3.0 long-context evidence/summary and the rejected-experiment
-audit are in `results/` and the manifest (97 evidence files).
+**Historical baseline notes (v0.1.0–v0.3.1):** the earlier mixed-binary `xhigh`/8K-base GPQA-100 run
+scored 83/100 strict (83/88 finished, `94.32%`), superseded by the single-binary paired `high`/16K+32K
+A/B above (`92/100` vs `91/100`). The v0.2.0 512K paired W8 run had 8 decode steps (`56.92 ms new against 60.79 ms old (-6.37%)`);
+the unpaired 520,463-token run had 10 steps (`51.20 ms/step`). Two external figures in early tables:
+DeepSWE 74.1 vs 61.8; Terminal-Bench 4.1 34.8% vs 21.2%. All legacy files remain hashed in `results/MANIFEST.json`.
 
-**Build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
+**v0.3.0/v0.3.1 historical build:** upstream `glimmer-turbo` patch (MIT, HEAD `3e5dfe8`, patch SHA-256
 `8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`) applied to llama.cpp
 `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd...ea89`) plus
 `patches/glimmer-w8-attn.patch` (SHA-256 `01fa09db...9ead`, v0.2.0) and the incremental

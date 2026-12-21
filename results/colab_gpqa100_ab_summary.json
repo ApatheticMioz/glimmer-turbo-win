@@ -1,0 +1,193 @@
+{
+  "schema": "glimmer-turbo-win/colab-gpqa100-ab-summary/v1",
+  "hardware": "Colab A100 40 GB Linux — paired 100-item GPQA A/B quality only",
+  "provenance": {
+    "environment": "Google Colab Pro, Linux x86_64, CUDA sm_80",
+    "gpu": "NVIDIA A100-SXM4-40GB, 40,960 MiB, driver 580.82.07",
+    "llama_cpp_commit": "e922afc6eaafefa3aafe1ef5a806643171b46841",
+    "patches": [
+      "glimmer-turbo.patch",
+      "glimmer-w8-attn.patch",
+      "glimmer-v030-longctx.patch",
+      "glimmer-nothink-parser.patch"
+    ],
+    "target_model_sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+    "draft_model_sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2",
+    "note": "A100/Linux quality provenance only, not local RTX 3090 Windows performance; single binary, same flags except global KV types between arms; independent stochastic runs at T=1.0 paired by identical question index."
+  },
+  "benchmark": "GPQA-Diamond first 100 (fingertap/GPQA-Diamond test offset 0..99)",
+  "created_at": "2026-12-21T01:06:51Z",
+  "total_eval_wall_s": 5706.5,
+  "protocol": {
+    "prompt": "eval_suite.make_messages(gpqa) exact",
+    "grading": "eval_suite.grade_gpqa strict visible content only",
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 64,
+      "min_p": 0.0
+    },
+    "reasoning_effort": "high",
+    "max_tokens": 16384,
+    "retry_max_tokens": 32768,
+    "retry_policy": "one automatic retry iff base finish_reason == 'length'",
+    "base_workers": 4,
+    "retry_workers_note": "retries use <=3 concurrent workers so 4x32K+prompt cannot exceed the 131072-token unified KV pool"
+  },
+  "arms": {
+    "q8_global": {
+      "label": "Arm Q8 (global q8_0/q8_0 + SWA q8_0/q8_0)",
+      "ctk": "q8_0",
+      "ctv": "q8_0",
+      "ctks": "q8_0",
+      "ctvs": "q8_0",
+      "env": {
+        "GLIMMER_Q8_ATTN": "1",
+        "GLIMMER_MASK_FREE": "1"
+      },
+      "summary": {
+        "total": 100,
+        "passed": 91,
+        "strict_accuracy": 0.91,
+        "strict_accuracy_pct": 91.0,
+        "strict_wilson_95ci": [
+          0.837738,
+          0.951927
+        ],
+        "completed": 99,
+        "completed_passed": 91,
+        "completed_only_accuracy": 0.9191919191919192,
+        "completed_only_accuracy_pct": 91.919,
+        "completed_only_wilson_95ci": [
+          0.848582,
+          0.958486
+        ],
+        "base_truncations": 7,
+        "final_truncations": 1,
+        "errors": 0,
+        "retried_count": 7,
+        "retry_resolved_count": 6,
+        "still_truncated_after_retry": 1,
+        "failed_indices": [
+          10,
+          18,
+          28,
+          42,
+          43,
+          69,
+          70,
+          86,
+          87
+        ],
+        "truncated_indices_base": [
+          28,
+          30,
+          41,
+          46,
+          69,
+          71,
+          97
+        ],
+        "truncated_indices_final": [
+          28
+        ],
+        "mean_latency_s": 85.844,
+        "median_latency_s": 47.811,
+        "mean_total_latency_s": 102.289,
+        "mean_completion_tokens": 5274.3,
+        "mean_reasoning_tokens": 5040.8,
+        "mean_content_tokens": 223.6,
+        "total_completion_tokens": 527434,
+        "total_reasoning_tokens": 504075,
+        "total_content_tokens": 22364
+      }
+    },
+    "q4_1_global": {
+      "label": "Arm Q4_1 (global q4_1/q4_1 + SWA q8_0/q8_0)",
+      "ctk": "q4_1",
+      "ctv": "q4_1",
+      "ctks": "q8_0",
+      "ctvs": "q8_0",
+      "env": {
+        "GLIMMER_Q8_ATTN": "1",
+        "GLIMMER_MASK_FREE": "1"
+      },
+      "summary": {
+        "total": 100,
+        "passed": 92,
+        "strict_accuracy": 0.92,
+        "strict_accuracy_pct": 92.0,
+        "strict_wilson_95ci": [
+          0.850019,
+          0.958907
+        ],
+        "completed": 98,
+        "completed_passed": 92,
+        "completed_only_accuracy": 0.9387755102040817,
+        "completed_only_accuracy_pct": 93.878,
+        "completed_only_wilson_95ci": [
+          0.872809,
+          0.971641
+        ],
+        "base_truncations": 6,
+        "final_truncations": 2,
+        "errors": 0,
+        "retried_count": 6,
+        "retry_resolved_count": 4,
+        "still_truncated_after_retry": 2,
+        "failed_indices": [
+          10,
+          28,
+          42,
+          43,
+          69,
+          70,
+          87,
+          88
+        ],
+        "truncated_indices_base": [
+          28,
+          69,
+          71,
+          77,
+          88,
+          97
+        ],
+        "truncated_indices_final": [
+          28,
+          88
+        ],
+        "mean_latency_s": 87.454,
+        "median_latency_s": 49.043,
+        "mean_total_latency_s": 103.704,
+        "mean_completion_tokens": 5382.3,
+        "mean_reasoning_tokens": 5149.9,
+        "mean_content_tokens": 222.5,
+        "total_completion_tokens": 538230,
+        "total_reasoning_tokens": 514991,
+        "total_content_tokens": 22251
+      }
+    }
+  },
+  "paired_mcnemar": {
+    "paired_items": 100,
+    "mcnemar": {
+      "table": {
+        "both_pass": 90,
+        "q8_only_pass": 1,
+        "q41_only_pass": 2,
+        "both_fail": 7
+      },
+      "discordant": 3,
+      "exact_two_sided_p": 1.0,
+      "method": "exact two-sided binomial test on discordant pairs (round-half cap at 1.0)"
+    },
+    "strict_accuracy_diff_q8_minus_q41": -0.010000000000000009,
+    "completed_only_accuracy_diff_q8_minus_q41": -0.01958359101216245
+  },
+  "caveats": [
+    "Quality comparison only; A100 Linux timings are not RTX 3090 Windows throughput.",
+    "N=100 is small and near saturation (91-92%); no detectable degradation does not prove equivalence.",
+    "Strict accuracy requires a visible final Answer: X in content; truncated responses fail."
+  ]
+}

@@ -1,42 +1,50 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.3.1",
+  "release": "v0.4.0",
   "binaries_release_asset": "glimmer-turbo-win-cu131-sm86.zip",
-  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.3.1.zip",
-  "binary_asset_bytes": 64243228,
-  "binary_asset_sha256": "7f4f86617cc8c6dbd5b02d9d3049e3e6c132ae8c05dac1a4bb874fdc0613248c",
+  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.4.0.zip",
+  "binary_asset_bytes": 64603642,
+  "binary_asset_sha256": "4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673",
   "binaries": {
     "ggml-base.dll": {
       "bytes": 745984,
-      "sha256": "48bb57b875d332ba8df5709c9014752e67642982bbf61bd88d0570f0d5f0331f"
+      "sha256": "bebc2c5cd7986d86cbce61fa5bfd1d92f091bac9a4ccf24b0d5d2d32af6cee22"
     },
     "ggml-cpu.dll": {
-      "bytes": 1265152,
-      "sha256": "f98a52290bbb77277e377b4c122d7406e183fd7e2996350f47a48fead845761e"
+      "bytes": 1147392,
+      "sha256": "8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349"
     },
     "ggml-cuda.dll": {
-      "bytes": 70793216,
-      "sha256": "f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71"
+      "bytes": 71075840,
+      "sha256": "868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848"
     },
     "ggml.dll": {
       "bytes": 61440,
       "sha256": "d18b992ac9aeac82d3349b97131465a747e852e076b4b09a44df33340e663117"
     },
     "llama-common.dll": {
-      "bytes": 9851392,
-      "sha256": "de62e6634bba2e94618032fc95d3b28ac267be24695cafaaff14e51f35aad125"
+      "bytes": 9859584,
+      "sha256": "0b960374af37d6e68342fa53358eb5b51604242885bca263748c7ff64f6b2854"
+    },
+    "llama-perplexity-impl.dll": {
+      "bytes": 346112,
+      "sha256": "0224d691b9c04da11c13ed89f277a45840d431d263f7b32c8a6a784efa9f22d1"
+    },
+    "llama-perplexity.exe": {
+      "bytes": 11264,
+      "sha256": "86487d76035f9b2c0fe78ca46bd5e3ec0b11455d774f9d8c7a1ade4b826a9f88"
     },
     "llama-server-impl.dll": {
-      "bytes": 7791104,
-      "sha256": "59614127289b968b118be65d987fea0ad02ee47164f96bf7e03bbf5870eba9d7"
+      "bytes": 7795712,
+      "sha256": "234cfbb6a82cf5747dad095087bdda0ed0e27c76167b851113a2f96b29beb867"
     },
     "llama-server.exe": {
       "bytes": 11264,
-      "sha256": "e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a"
+      "sha256": "86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897"
     },
     "llama.dll": {
-      "bytes": 3875328,
-      "sha256": "4861d6b5ff2fa18d7ef6ca0ab92ac977ccf00e1d7326516ce25c4ec3d514f8fe"
+      "bytes": 3876864,
+      "sha256": "59c16a015d73ec2c83652755d6ed253f74c6d85913ed775ede49262da0222b9a"
     },
     "mtmd.dll": {
       "bytes": 4306432,
@@ -47,7 +55,8 @@
     "glimmer-turbo.patch": "8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43",
     "glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
     "glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
-    "glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0"
+    "glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
+    "glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33"
   },
   "patch_details": [
     {
@@ -69,6 +78,11 @@
       "file": "glimmer-nothink-parser.patch",
       "bytes": 1536,
       "sha256": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0"
+    },
+    {
+      "file": "glimmer-v040-1m-concurrency-sm86.patch",
+      "bytes": 193501,
+      "sha256": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33"
     }
   ],
   "results": [
@@ -121,6 +135,16 @@
       "file": "cascade3_q4nl_512k_humaneval40.json",
       "bytes": 115585,
       "sha256": "096a16ca69af70816a844e38c8dafe4827ed1211520db89c48f3da561c00caae"
+    },
+    {
+      "file": "colab_f16_kld_summary.json",
+      "bytes": 15525,
+      "sha256": "80e79cd8e0873dbfa623757ad050cf854adc67d7b77b1ff17648f7d1a97f8a7e"
+    },
+    {
+      "file": "colab_gpqa100_ab_summary.json",
+      "bytes": 5756,
+      "sha256": "96a58d4ecb5100ba98d6099d1e7b9b4ff79069d998dfb8ac7109c001b5e5a097"
     },
     {
       "file": "comparison_cascade3_bench.json",
@@ -199,13 +223,13 @@
     },
     {
       "file": "exl3_sm86_tree16_512k_gpqa20_xhigh.json",
-      "bytes": 58867,
-      "sha256": "380f5835137f14695fbf39ae7b7d328f6780898044b17aa48ab8bc625bfd0f0e"
+      "bytes": 58861,
+      "sha256": "5084ccc60198ca3d2ed48bf2cf9688d2088987b30b0915943d5f58bd7e2a4532"
     },
     {
       "file": "exl3_sm86_tree16_512k_humaneval40_low.json",
-      "bytes": 117182,
-      "sha256": "a26341044ac3dcc1e72234615de829fb5a6363af000113dc0b203016c4da5de3"
+      "bytes": 117169,
+      "sha256": "95fb64a2f09db431b3c0393a86d8b5fd5de78bf94c02b95a0befabaefb972f09"
     },
     {
       "file": "glimmer_gpqa_extra80_release.json",
@@ -354,8 +378,8 @@
     },
     {
       "file": "quality_exl3_gpqa20_base.json",
-      "bytes": 59629,
-      "sha256": "7aee2be5f3a3ac8d4e75ffbe8d9faaf0920c01963ff8a6674eb9bea6bdd7a500"
+      "bytes": 59623,
+      "sha256": "db0544ae5720c723cca1a5cb536a40dec4c6512df533cf7ae61481a8f54d2921"
     },
     {
       "file": "quality_exl3_gpqa20_resolved.json",
@@ -369,13 +393,13 @@
     },
     {
       "file": "quality_exl3_gsm8k40_low.json",
-      "bytes": 74646,
-      "sha256": "33d14c6d94b542a6faa7d6e96fd12c3f80f6cee7f9c5fabd94155c2b420d2d6d"
+      "bytes": 74640,
+      "sha256": "423f76854898a69ae0a78486f9e3e4780056a21965df6ad2e76678c1f8f1efc3"
     },
     {
       "file": "quality_exl3_humaneval40_low.json",
-      "bytes": 156939,
-      "sha256": "5437e40321d281b78d061aacd912b73eefaca17ea48eb8efa67e115b5f81de17"
+      "bytes": 156926,
+      "sha256": "b20a37771b7f97f233695157e7cbff31c6090caf5d63e2469598cb965f065365"
     },
     {
       "file": "quality_gpqa20_base.json",
@@ -523,6 +547,31 @@
       "sha256": "568038927370b3fe2f5cc6377a3240469b3e2bf09d9ba3ccb5f87fde7eebe6fd"
     },
     {
+      "file": "v044_rejected_experiments_summary.json",
+      "bytes": 7314,
+      "sha256": "a0ddf3f3e33d6d1ec046c31822eccd52f93e3e84d269b804d31b6c66f418b0fd"
+    },
+    {
+      "file": "v044_rtx3090_1m_needle_summary.json",
+      "bytes": 5539,
+      "sha256": "6c16d835051af79157192c0bebc1461e0dbb6c568c1cc5ec335331cbc9de105a"
+    },
+    {
+      "file": "v044_rtx3090_520k_agentic_summary.json",
+      "bytes": 9194,
+      "sha256": "faea7fff43908e1b54a08923d7d028caec81b6967fc4ef4d96191ad86c9f1f06"
+    },
+    {
+      "file": "v044_rtx3090_concurrency_summary.json",
+      "bytes": 26569,
+      "sha256": "4b1b7fd3704d929dff7ec9ed63f7dc34fc55c97a6c2ed3c55eb75713a6f3c1b0"
+    },
+    {
+      "file": "v044_rtx3090_prefill_decode_summary.json",
+      "bytes": 13316,
+      "sha256": "a7128fb1e106cf998741794c46807f54ab9ce98f1a31e6e1f74439105326b509"
+    },
+    {
       "file": "vision_cpu_mmproj.json",
       "bytes": 961,
       "sha256": "e35dfd15724ce96c80180760a93d0b3b1c5c08fb9c2570735e82ea9359101180"
@@ -558,5 +607,5 @@
       "sha256": "b78abd8e0bda7aaaebae14612a12adf52580f324f7b3f95fe12d355a5f0449ff"
     }
   ],
-  "notes": "All result JSONs are derived/sanitized evidence; no prompts or private payloads are redistributed. v0.3.0 adds glimmer_v030_512k_1m.json (cuobjdump, parity, RAM/VRAM, 505K, -np 2, true 1M needle, GPQA rows 0..9 spot, UD-Q4_K_XL probe), glimmer_w16_occ2_rejected.json (rejected occupancy-2/W16 + INT8-PV/resident-Q SASS audits), and glimmer_gpqa_extra80_summary.json (N=100 strict summary; raw extra-80 remains in glimmer_gpqa_extra80_release.json). N=100 GPQA provenance mixes pre-W8 first-20 and release-W8 extra-80; see summary caveats. Scripts are under bench/, proofs/ and proxy/; all four patch hashes (including the two-file no-think parser fix), JSON validity, release metadata and focused arithmetic/count checks are verified by tests/test_repo.py. v0.3.1 keeps the v0.3.0 GPU binary and rebuilds llama-common.dll for patches/glimmer-nothink-parser.patch."
+  "notes": "All result JSONs are derived/sanitized evidence; no prompts or private payloads are redistributed. v0.3.0 adds glimmer_v030_512k_1m.json (cuobjdump, parity, RAM/VRAM, 505K, -np 2, true 1M needle, GPQA rows 0..9 spot, UD-Q4_K_XL probe), glimmer_w16_occ2_rejected.json (rejected occupancy-2/W16 + INT8-PV/resident-Q SASS audits), and glimmer_gpqa_extra80_summary.json (N=100 strict summary; raw extra-80 remains in glimmer_gpqa_extra80_release.json). N=100 GPQA provenance mixes pre-W8 first-20 and release-W8 extra-80; see summary caveats. Scripts are under bench/, proofs/ and proxy/; all four patch hashes (including the two-file no-think parser fix), JSON validity, release metadata and focused arithmetic/count checks are verified by tests/test_repo.py. v0.3.1 keeps the v0.3.0 GPU binary and rebuilds llama-common.dll for patches/glimmer-nothink-parser.patch. v0.4.0 adds patches/glimmer-v040-1m-concurrency-sm86.patch (sm_86 U4->S8 IMMA, S1 sparse per-sequence attention, 256-row in-graph top-k, decoupled draft concurrency) and four condensed evidence JSONs: colab_f16_kld_summary.json and colab_gpqa100_ab_summary.json (A100 Linux quality references only), v044_rtx3090_concurrency_summary.json and v044_rtx3090_prefill_decode_summary.json (native Windows 11 RTX 3090 262.5 W). Legacy EXL3 test records were sanitized to remove the local proxy port reference and one overflowing timing-float substring; their re-hashed bytes are updated here. v0.4.0 rebase adds v044_rtx3090_1m_needle_summary.json (524,503 / 786,662 / 960,230 token needle runs, 24/24 exact records/sum/sorted, honest xor_ok=false under reasoning_effort=low) and v044_rejected_experiments_summary.json (measured and rejected W16_DBUF, --backend-sampling, CAUSAL_CLAMP, u4_mul_mat_s8_sliced, LLAMA_Q4U=0 stock MMQ, GLIMMER_U4_S8=2, and HOIST_Q experiments). v0.4.0 release asset glimmer-turbo-win-cu131-sm86.zip (local file glimmer-turbo-win-cu131-sm86-v0.4.0.zip, 64,603,642 B, SHA-256 4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673) packages all 11 prebuilt Windows x64 binaries under llama.cpp/build/bin/ plus README-release.txt (MSVC 19.44, CUDA 13.1.80 sm_86, portable -DGGML_NATIVE=OFF AVX2 build with zero AVX-512 zmm/k-mask encodings verified by dumpbin; no NVIDIA runtime DLLs); results/v044_rtx3090_520k_agentic_summary.json records the native Windows 11 RTX 3090 262.50 W 520,000-token agentic run (6/6 strict-JSON tool calls, independent final unittest 9/9 OK, strict_pass=false solely because final_turn_stop=false, zero assertions and zero ctx_dft pos_max=-1) plus portable zero-regression smoke numbers."
 }

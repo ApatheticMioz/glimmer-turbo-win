@@ -1,0 +1,160 @@
+{
+  "schema": "glimmer-turbo-win/v044-rtx3090-1m-needle-summary/v1",
+  "hardware": "Native Windows 11, NVIDIA RTX 3090 24 GB (sm_86, 82 SM), 262.5 W cap",
+  "provenance": "v0.4.4 Windows llama-server, 1M q4_1 global + SWA q8_0, -np 8 -kvu, DFlash draft, vision CPU-offloaded; bench_1m_needle_synth at reasoning_effort=low (temp 1.0, seed 20261221, max_tokens 8192). Sanitized summary of results_1m_proof/needle_1m.json; no prompt text or assistant traces are redistributed.",
+  "config": {
+    "target_tokens": [524288, 786432, 960000],
+    "reasoning_effort": "low",
+    "temp": 1.0,
+    "seed": 20261221,
+    "max_tokens": 8192,
+    "needles_per_run": 8,
+    "needle_depths_percent": [3, 12, 25, 40, 55, 70, 82, 94]
+  },
+  "corpus": {
+    "files_used": 260,
+    "corpus_chars": 5460920,
+    "corpus_sha256": "7388cdda79be83176a5d049193abf2e8ca8871c4adc2c6c22673755b3ffe1cde",
+    "file_hash_count": 260
+  },
+  "summary": {
+    "runs": 3,
+    "needles_checked": 24,
+    "all_codes_exact": 24,
+    "all_depths_exact": 24,
+    "all_checksums_exact": 24,
+    "all_sums_exact": 24,
+    "all_sorted_codes_exact": 24,
+    "all_exact_token_hit": true,
+    "xor_ok_runs": 0,
+    "strict_passed": 0,
+    "note": "All 24/24 needles matched exact codes, depths, checksums, sum and sorted_codes at 524K/786K/960K. The only failing field was xor under reasoning_effort=low: the model's hand-computed XOR disagreed with truth in all 3 runs (truth_xor 33284/78170/24494 vs reported 1634086/77696/31822), while sum and all eight records were exact. This is recorded honestly as xor_ok=false, not a retrieval failure."
+  },
+  "runs": [
+    {
+      "target_tokens": 524288,
+      "tokenized_prompt_tokens": 524288,
+      "prompt_tokens": 524503,
+      "completion_tokens": 1241,
+      "finish_reason": "stop",
+      "exact_token_hit": true,
+      "needles_exact": 8,
+      "strict_pass": false,
+      "grade": {
+        "parsed": true,
+        "all_codes": true,
+        "depths_ok": true,
+        "checksums_ok": true,
+        "sum_ok": true,
+        "xor_ok": false,
+        "sorted_codes_ok": true,
+        "exact_json": false,
+        "ordered_by_depth": true,
+        "reason": "field_mismatch"
+      },
+      "truth_summary": {"num_needles": 8, "sum": 503996, "xor": 33284},
+      "reported": {"sum": 503996, "xor": 1634086},
+      "timings": {
+        "prefill_ms": 829696.32,
+        "prefill_tps": 632.163,
+        "predicted_ms": 10609.776,
+        "decode_tps": 116.873,
+        "draft_n": 2880,
+        "draft_n_accepted": 1048,
+        "draft_accept_pct": 36.4
+      },
+      "vram": {
+        "idle_free_mib": 2935.0,
+        "peak_used_mib": 21880.0,
+        "min_free_mib": 2443.0,
+        "max_power_w": 262.77,
+        "max_temp_c": 62.0
+      }
+    },
+    {
+      "target_tokens": 786432,
+      "tokenized_prompt_tokens": 786432,
+      "prompt_tokens": 786662,
+      "completion_tokens": 1531,
+      "finish_reason": "stop",
+      "exact_token_hit": true,
+      "needles_exact": 8,
+      "strict_pass": false,
+      "grade": {
+        "parsed": true,
+        "all_codes": true,
+        "depths_ok": true,
+        "checksums_ok": true,
+        "sum_ok": true,
+        "xor_ok": false,
+        "sorted_codes_ok": true,
+        "exact_json": false,
+        "ordered_by_depth": true,
+        "reason": "field_mismatch"
+      },
+      "truth_summary": {"num_needles": 8, "sum": 446228, "xor": 78170},
+      "reported": {"sum": 446228, "xor": 77696},
+      "timings": {
+        "prefill_ms": 1530344.346,
+        "prefill_tps": 514.042,
+        "predicted_ms": 19309.41,
+        "decode_tps": 79.236,
+        "draft_n": 4185,
+        "draft_n_accepted": 1251,
+        "draft_accept_pct": 29.9
+      },
+      "vram": {
+        "idle_free_mib": 2774.0,
+        "peak_used_mib": 22042.0,
+        "min_free_mib": 2281.0,
+        "max_power_w": 262.74,
+        "max_temp_c": 63.0
+      }
+    },
+    {
+      "target_tokens": 960000,
+      "tokenized_prompt_tokens": 960000,
+      "prompt_tokens": 960230,
+      "completion_tokens": 1941,
+      "finish_reason": "stop",
+      "exact_token_hit": true,
+      "needles_exact": 8,
+      "strict_pass": false,
+      "grade": {
+        "parsed": true,
+        "all_codes": true,
+        "depths_ok": true,
+        "checksums_ok": true,
+        "sum_ok": true,
+        "xor_ok": false,
+        "sorted_codes_ok": true,
+        "exact_json": false,
+        "ordered_by_depth": true,
+        "reason": "field_mismatch"
+      },
+      "truth_summary": {"num_needles": 8, "sum": 378264, "xor": 24494},
+      "reported": {"sum": 378264, "xor": 31822},
+      "timings": {
+        "prefill_ms": 2136504.414,
+        "prefill_tps": 449.44,
+        "predicted_ms": 25888.422,
+        "decode_tps": 74.937,
+        "draft_n": 5070,
+        "draft_n_accepted": 1602,
+        "draft_accept_pct": 31.6
+      },
+      "vram": {
+        "idle_free_mib": 2570.0,
+        "peak_used_mib": 24045.0,
+        "min_free_mib": 278.0,
+        "max_power_w": 262.84,
+        "max_temp_c": 63.0
+      }
+    }
+  ],
+  "caveats": [
+    "reasoning_effort=low was used for all three runs; XOR arithmetic was the only mismatch and was not corrected in the answer.",
+    "960K prompt left only 278 MiB free at peak VRAM (peak used 24,045 MiB); 524K/786K retained 2,443/2,281 MiB free.",
+    "Single seed (20261221), temp 1.0, three lengths; not a multi-seed distribution."
+  ]
+}

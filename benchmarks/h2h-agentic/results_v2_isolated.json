@@ -11,7 +11,7 @@
     "os": "Windows 11"
   },
   "harness": {
-    "name": "Castor",
+    "name": "h2h-agentic",
     "reasoning_effort": "high",
     "workspace": "isolated non-git temp directory per task, one candidate on disk at a time",
     "tasks": {

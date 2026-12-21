@@ -24,6 +24,8 @@ $V030Patch = Join-Path $Root 'patches\glimmer-v030-longctx.patch'
 $V030PatchSha = 'c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35'
 $NoThinkPatch = Join-Path $Root 'patches\glimmer-nothink-parser.patch'
 $NoThinkPatchSha = '512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0'
+$V040Patch = Join-Path $Root 'patches\glimmer-v040-1m-concurrency-sm86.patch'
+$V040PatchSha = 'e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -99,6 +101,9 @@ if ($gotV030 -ne $V030PatchSha) { throw "glimmer-v030-longctx.patch SHA-256 mism
 if (-not (Test-Path -LiteralPath $NoThinkPatch)) { throw "missing no-think parser patch: $NoThinkPatch" }
 $gotNoThink = Get-FileSha256 $NoThinkPatch
 if ($gotNoThink -ne $NoThinkPatchSha) { throw "glimmer-nothink-parser.patch SHA-256 mismatch: expected $NoThinkPatchSha got $gotNoThink" }
+if (-not (Test-Path -LiteralPath $V040Patch)) { throw "missing v0.4.0 patch: $V040Patch" }
+$gotV040 = Get-FileSha256 $V040Patch
+if ($gotV040 -ne $V040PatchSha) { throw "glimmer-v040-1m-concurrency-sm86.patch SHA-256 mismatch: expected $V040PatchSha got $gotV040" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -140,24 +145,39 @@ if (-not $v030Marker) {
     & git -C $Source apply --whitespace=nowarn $V030Patch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v030-longctx.patch failed to apply' }
 }
-$noThinkMarker = Select-String -LiteralPath (Join-Path $Source 'common\parsers\muse-glimmer.cpp') -Pattern 'no_think_gen' -Quiet
+$noThinkMarker = $false
+foreach ($parser in @('common\parsers\muse.cpp', 'common\parsers\muse-glimmer.cpp')) {
+    $parserPath = Join-Path $Source $parser
+    if ((Test-Path -LiteralPath $parserPath) -and (Select-String -LiteralPath $parserPath -Pattern 'no_think_gen' -Quiet)) {
+        $noThinkMarker = $true
+    }
+}
 if (-not $noThinkMarker) {
     Write-Host '[build] applying glimmer-nothink-parser.patch...'
     & git -C $Source apply --whitespace=nowarn $NoThinkPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-nothink-parser.patch failed to apply' }
 }
-foreach ($parser in @('common\parsers\muse-glimmer.cpp', 'common\parsers\muse-spark.cpp')) {
-    if (-not (Select-String -LiteralPath (Join-Path $Source $parser) -Pattern 'no_think_gen' -Quiet)) {
-        throw "no-think parser fix missing after patch: $parser"
-    }
+$v040Marker = (Test-Path -LiteralPath (Join-Path $Source 'common\parsers\muse.cpp')) -and
+    (Select-String -LiteralPath (Join-Path $Source 'common\arg.cpp') -Pattern 'spec-busy-max' -Quiet) -and
+    (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\u4.cu') -Pattern 'u4_mul_mat_s8' -Quiet)
+if (-not $v040Marker) {
+    Write-Host '[build] applying glimmer-v040-1m-concurrency-sm86.patch...'
+    & git -C $Source apply --whitespace=nowarn $V040Patch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v040-1m-concurrency-sm86.patch failed to apply' }
+}
+if (-not (Select-String -LiteralPath (Join-Path $Source 'common\parsers\muse.cpp') -Pattern 'no_think_gen' -Quiet)) {
+    throw 'no-think parser fix missing after patch: common\parsers\muse.cpp'
+}
+if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-context.h') -Pattern 'max_rows = 256' -Quiet)) {
+    throw 'v0.4.0 topk.max_rows=256 fix missing after patch'
 }
 # Verify the patched CUDA files before an incremental build (prevents silently building an experimental tree).
 $expectedCuda = @{
-    'smallops.cu'         = '713725b95c0b14e78479f719b0d36663db4217e4a253142d28a34ae239204204'
-    'smallops-fattn.cuh'  = '1a58428f18b33e665f55bbe8de7809cc62636bd693a3b11097f8a621fa5b128c'
+    'smallops.cu'         = 'dd98ae7ed4ff125b87f0ceb0db58d66489b33d1127f9bbf8eddc70e6f3a3ff64'
+    'smallops-fattn.cuh'  = '1624d850db16f83f002b9c1f8a495dac756bbdb8f283ff98f0272a005581f792'
     'smallops-kernels.cuh' = '304e227aecee92e77e5cd1d148987a539cfb6715f18c8af9c0573e386be8b662'
-    'u4.cu'               = '81f694ab85c0c4f7a216fc2970772b508b18c96e1ec2d5c35cdbf76db88bebbf'
-    'u4-kernels.cuh'      = '246105b1ef531f19b88245c162aa01e8895a2f54fd6fa42d7984ca79aa237275'
+    'u4.cu'               = '01591c450151daa38a1bb8f3631ebcffd6c3edbfe5c1f0d438f6adb28c978623'
+    'u4-kernels.cuh'      = 'e83539e9a5850f86c6084c2cc9e3e2b100f39bea973d1fb624d0c2a686ea9099'
 }
 foreach ($name in $expectedCuda.Keys) {
     $fp = Join-Path $Source "ggml\src\ggml-cuda\$name"
@@ -179,14 +199,15 @@ set "CUDA_HOME=$CudaHome"
 set "PATH=$CudaHome\bin;$($vs.CMake | Split-Path -Parent);$($vs.Ninja | Split-Path -Parent);%PATH%"
 rem GGML_NATIVE=OFF: the CPU backend uses AVX2/FMA/F16C/BMI2 instead of every instruction the build machine has.
 rem With the default (native) an AVX-512 build machine makes a ggml-cpu.dll that dies with 0xc000001d on CPUs without AVX-512.
-"$($vs.CMake)" -S "$Source" -B "$BuildDir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=$Arch -DCMAKE_CUDA_COMPILER="$CudaHome\bin\nvcc.exe"
+rem Explicit AVX-512/AVX-VNNI=OFF is defense-in-depth so a cached CMake tree or future default change cannot re-enable them.
+"$($vs.CMake)" -S "$Source" -B "$BuildDir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX_VNNI=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=$Arch -DCMAKE_CUDA_COMPILER="$CudaHome\bin\nvcc.exe"
 if errorlevel 1 exit /b 1
-"$($vs.CMake)" --build "$BuildDir" --target llama-server -j $Jobs
+"$($vs.CMake)" --build "$BuildDir" --target llama-server ggml-cuda llama-perplexity -j $Jobs
 if errorlevel 1 exit /b 1
 exit /b 0
 "@
 Set-Content -LiteralPath $bat -Value $batBody -Encoding ASCII
-Write-Host "[build] compiling llama-server (log: $log)..."
+Write-Host "[build] compiling llama-server, ggml-cuda, llama-perplexity (log: $log)..."
 & cmd.exe /d /c "`"$bat`" > `"$log`" 2>&1"
 $rc = $LASTEXITCODE
 if ($rc -ne 0) {

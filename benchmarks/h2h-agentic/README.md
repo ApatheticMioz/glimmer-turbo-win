@@ -1,6 +1,6 @@
 # Head-to-head agentic benchmark (v2 isolated)
 
-Two coding tasks, run head to head by two models through the Castor harness with `reasoning_effort=high`.
+Two coding tasks, run head to head by two models through the benchmark harness with `reasoning_effort=high`.
 
 - `task1_scheduler`: SQLite-backed lease store and DAG scheduler with fencing, aging, tenant quota, idempotent submission, retry backoff and transitive cancellation.
 - `task2_ssi_mvcc`: serializable snapshot isolation MVCC key-value store with savepoints, GC and a binary WAL.
@@ -10,7 +10,7 @@ Each candidate ran in its own clean non-git temporary directory containing only 
 ## Setup
 
 - Machine: single RTX 3090 24 GB (`sm_86`) at a 262.5 W power limit (75% MSI Afterburner profile, live cap observed at 262.50 W), Ryzen 7 7700, 31.1 GiB usable RAM, Windows 11.
-- Harness: Castor, `reasoning_effort=high`.
+- Harness: h2h-agentic benchmark harness, `reasoning_effort=high`.
 - Sampling: author-recommended settings per model, listed below.
 
 | Model | Engine | Quant | Context | Sampling |

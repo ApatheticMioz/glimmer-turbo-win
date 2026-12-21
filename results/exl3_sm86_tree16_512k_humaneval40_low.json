@@ -1,6 +1,6 @@
 {
   "config": {
-    "base_url": "http://127.0.0.1:18050",
+    "base_url": "http://127.0.0.1",
     "model": "target-4.0bpw",
     "datasets": "humaneval",
     "limit": 40,
@@ -1518,7 +1518,7 @@
             "prompt_n": 259,
             "prompt_ms": 2770.0,
             "prompt_per_token_ms": 10.694980694980694,
-            "prompt_per_second": 93.50180505415163,
+            "prompt_per_second": 93.5018051,
             "predicted_n": 174,
             "predicted_ms": 1140.0,
             "predicted_per_token_ms": 6.551724137931035,

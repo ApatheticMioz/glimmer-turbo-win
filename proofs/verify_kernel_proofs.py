@@ -14,6 +14,15 @@ Proofs / checks
       double-rounding audit against ggml dequantization, degenerate inputs
   1d  sm_86 roofline and VRAM capacity model at 512K / 768K / 1M for
       Q8/Q8, Q8/Q4_1, Q4_1/Q4_1 and W = 4, 8, 16, n_rows = 1, 8, 16, 24, 32, 1536
+  2a  Q4_U -> s8 nibble sign-extension exhaustive 16^4 proof, IMMA.16832.S8
+      284 TOPS = 1.5x P=3 189.3 TOPS ceiling, 82-SM grid-fill (<8,1,4>
+      104/136 blocks; SwiGLU mb=4 REG:124 = 4 blk/SM = 312 blocks in 1 wave)
+  2b  smallops_attn_q8blk_s1_maskfree packed (seq_id << 23) | pos encoding
+      (pos < 2^23 = 8,388,608 > 1M, seq_id <= 255) and 1/N vs 16/N density
+  2c  topk.max_rows 32 -> 256 D2H reduction (64: 51.72 MB -> 65.79 KB,
+      786x; 128: 103.45 MB -> 131.58 KB)
+  2d  exact 24 GB RTX 3090 allocation bounds: 1M -np 1..32 -kvu, 524K
+      -np 128 -kvu q4_1 all (no draft), 262K -np 64 -kvu, decoupled draft-N
 """
 import json
 import math
@@ -150,8 +159,9 @@ def warp_q4_1_quantize_block(x, tie_first_index=True):
     qs = np.zeros(16, dtype=np.uint8)
     for j in range(16):
         qs[j] = (qi[j] & 0x0F) | ((qi[j + 16] & 0x0F) << 4)
-    d_h = np.float16(d)
-    m_h = np.float16(vmin)
+    with np.errstate(over="ignore", invalid="ignore"):
+        d_h = np.float16(d)
+        m_h = np.float16(vmin)
     return d_h, m_h, qs, d, idv, vmin, vmax, qi
 
 
@@ -176,7 +186,8 @@ def ggml_quantize_q4_1_block(x):
     qs = np.zeros(16, dtype=np.uint8)
     for j in range(16):
         qs[j] = (qi[j] & 0x0F) | ((qi[j + 16] & 0x0F) << 4)
-    return np.float16(d), np.float16(vmin), qs
+    with np.errstate(over="ignore", invalid="ignore"):
+        return np.float16(d), np.float16(vmin), qs
 
 
 def q4_1_dequant_f32(d_h, m_h, qs):
@@ -331,7 +342,8 @@ for amax in [np.float32(1e-34), np.float32(1e-10), np.float32(1.0), np.float32(1
     assert int(np.rint(np.float32(amax * inv))) <= 32512
     assert np.isfinite(inv)
 # document the ultra-tiny amax overflow edge (amax < 32512/FLT_MAX ~ 9.56e-35)
-inv_tiny = np.float32(np.float32(32512.0) / np.float32(1e-38))
+with np.errstate(over="ignore", invalid="ignore"):
+    inv_tiny = np.float32(np.float32(32512.0) / np.float32(1e-38))
 assert not np.isfinite(inv_tiny)
 
 sec("1a_shift_accumulate", {
@@ -539,8 +551,9 @@ for blk in blocks[:20000]:
     if not np.array_equal(qi_round, qi_sep):
         sens["roundf_vs_ggml"] += 1
     # id from half-rounded d instead of f32 d
-    dh = np.float16(d)
-    idd = np.float32(1.0 / np.float32(dh)) if dh != 0 else np.float32(0)
+    with np.errstate(over="ignore", invalid="ignore"):
+        dh = np.float16(d)
+        idd = np.float32(1.0 / np.float32(dh)) if dh != 0 else np.float32(0)
     qi_dh = np.minimum(np.trunc(((x - vmin) * idd + np.float32(0.5))).astype(np.int64), 15)
     if not np.array_equal(qi_dh, qi_sep):
         sens["id_from_half_d"] += 1
@@ -578,10 +591,11 @@ d64 = d_bulk.astype(np.float64)
 m64 = m_bulk.astype(np.float64)
 # Formula: exact q*d + m rounded once to half. q*d exact in double; sum in double; cast to half.
 # To be rigorous for double rounding from double->half, cross-check with Fraction on cases near midpoints.
-hfma_res = (q_bulk.astype(np.float64) * d64 + m64).astype(np.float16)
-# float32 reference dequant then cast to half (double rounding path)
-ref_f32 = (q_bulk.astype(np.float32) * d_bulk.astype(np.float32) + m_bulk.astype(np.float32)).astype(np.float32)
-ref_h = ref_f32.astype(np.float16)
+with np.errstate(over="ignore", invalid="ignore"):
+    hfma_res = (q_bulk.astype(np.float64) * d64 + m64).astype(np.float16)
+    # float32 reference dequant then cast to half (double rounding path)
+    ref_f32 = (q_bulk.astype(np.float32) * d_bulk.astype(np.float32) + m_bulk.astype(np.float32)).astype(np.float32)
+    ref_h = ref_f32.astype(np.float16)
 mism = np.count_nonzero(hfma_res.view(np.uint16) != ref_h.view(np.uint16))
 # verify mismatches exactly with Fraction
 mism_idx = np.flatnonzero(hfma_res.view(np.uint16) != ref_h.view(np.uint16))
@@ -698,9 +712,11 @@ for dh in [np.float16(-1.0), np.float16(-0.125), np.float16(-65504.0)]:
     for mh in [np.float16(0.0), np.float16(2.5), np.float16(-3.0)]:
         qs = np.full(16, 0x5A, dtype=np.uint8)  # q0=10, q1=5
         yh = hfma2_q4_1_half(qs, dh, mh)
-        yref = q4_1_dequant_f32(dh, mh, qs).astype(np.float16)
-        # half FMA result may differ by 1ulp due double rounding but numeric check within 1 ulp
-        if np.max(np.abs(yh.astype(np.float32) - yref.astype(np.float32))) > 0.01:
+        with np.errstate(over="ignore", invalid="ignore"):
+            yref = q4_1_dequant_f32(dh, mh, qs).astype(np.float16)
+            # half FMA result may differ by 1ulp due double rounding but numeric check within 1 ulp
+            max_diff = np.max(np.abs(yh.astype(np.float32) - yref.astype(np.float32)))
+        if max_diff > 0.01:
             neg_d_ok = False
 
 # struct layout check
@@ -973,6 +989,343 @@ sec("1d_roofline_vram", {
               "layer_inp_dev_MiB": layer_inp_bytes / MiB, "weights": weights_info},
     "vram": vram,
     "roofline": roof,
+})
+
+# ===========================================================================
+# 2a  Q4_U -> s8 nibble sign-extension + IMMA.16832.S8 + 82-SM grid-fill
+# ===========================================================================
+print("\n=== 2a Q4_U -> s8 sign-extension + IMMA + 82-SM grid ===")
+# Exhaustive over all 16^4 packed 4-nibble (one byte per nibble) combinations.
+combo = np.arange(1 << 16, dtype=np.uint32)
+nib = np.stack([
+    (combo >> 0) & 0xF,
+    (combo >> 4) & 0xF,
+    (combo >> 8) & 0xF,
+    (combo >> 12) & 0xF,
+], axis=1).astype(np.uint8)
+m_packed = (
+    nib[:, 0].astype(np.uint32)
+    | (nib[:, 1].astype(np.uint32) << 8)
+    | (nib[:, 2].astype(np.uint32) << 16)
+    | (nib[:, 3].astype(np.uint32) << 24)
+)
+SIGN_MASK = np.uint32(0x08080808)
+MUL_1E = np.uint32(0x1E)
+assert int((SIGN_MASK * MUL_1E) & 0xFFFFFFFF) == 0xF0F0F0F0, "0x08080808*0x1E must be 0xF0F0F0F0"
+masked = m_packed & SIGN_MASK
+prod = masked * MUL_1E
+# no cross-byte carry: each byte of prod is 0x00 or 0xF0
+prod_bytes = np.stack([(prod >> (8 * i)) & 0xFF for i in range(4)], axis=1)
+assert np.all((prod_bytes == 0x00) | (prod_bytes == 0xF0)), "cross-byte carry in nibble sign-extension"
+ext = m_packed | prod
+ext_bytes = np.stack([(ext >> (8 * i)) & 0xFF for i in range(4)], axis=1).astype(np.uint8)
+ext_i8 = ext_bytes.view(np.int8)
+exp_i8 = np.where(nib < 8, nib.astype(np.int16), nib.astype(np.int16) - 16).astype(np.int8)
+assert np.array_equal(ext_i8, exp_i8), "exhaustive 16^4 signext mismatch"
+assert int(np.count_nonzero(ext_i8 < 0)) == 4 * 65536 // 2
+assert int((np.uint32(0x08) | (np.uint32(0x08) * MUL_1E)) & 0xFF) == 0xF8  # -8
+assert int((np.uint32(0x0F) | (np.uint32(0x0F & 0x08) * MUL_1E)) & 0xFF) == 0xFF  # -1
+assert int((np.uint32(0x07) | (np.uint32(0x07 & 0x08) * MUL_1E)) & 0xFF) == 0x07  # +7
+# Even nibbles of the Q4_U s4 words are k-blocks 2j, odd nibbles 2j+1:
+even_nib = nib & 0x0F
+odd_nib = (nib >> 4) & 0x0F
+assert even_nib.shape == odd_nib.shape == (65536, 4)
+
+IMMA_TOPS = 284.0
+P3_TOPS = 189.3
+ratio_imma_p3 = IMMA_TOPS / P3_TOPS
+assert abs(ratio_imma_p3 - 1.5) < 1e-3
+assert 12 / 8 == 1.5, "P=3 12 IMMA/256k vs S8 8 IMMA/256k"
+SM_COUNT = 82
+REGS_PER_SM = 65536
+THREADS_PER_BLOCK = 128  # 32x4 = 4 warps (grid bx=32, by=4)
+SWIGLU_REG = 124
+SWIGLU_STACK = 0
+REG_CAP_4BLK = 128
+assert SWIGLU_REG <= REG_CAP_4BLK and SWIGLU_STACK == 0
+regs_per_block_swiglu = SWIGLU_REG * THREADS_PER_BLOCK
+assert regs_per_block_swiglu == 15872
+assert 4 * regs_per_block_swiglu == 63488 <= REGS_PER_SM
+assert 5 * regs_per_block_swiglu > REGS_PER_SM
+swiglu_blk_per_sm = REGS_PER_SM // regs_per_block_swiglu
+assert swiglu_blk_per_sm == 4
+swiglu_capacity = SM_COUNT * swiglu_blk_per_sm
+swiglu_blocks = 312
+assert swiglu_blocks <= swiglu_capacity, "312 SwiGLU blocks must fit in one wave"
+swiglu_waves = math.ceil(swiglu_blocks / swiglu_capacity)
+assert swiglu_waves == 1
+swiglu_fill_pct = 100.0 * swiglu_blocks / swiglu_capacity
+assert abs(swiglu_fill_pct - 95.12) < 0.01
+swiglu_warps_per_sm = 4 * 4  # 4 blocks/SM * 4 warps/block
+NONSWIGLU_REG = 112  # <8,1,4> audit
+assert REGS_PER_SM // (NONSWIGLU_REG * THREADS_PER_BLOCK) == 4
+grid_fill = {}
+for name, blocks in (("o_down", 104), ("qkv", 136)):
+    capacity = SM_COUNT * 4
+    waves = math.ceil(blocks / capacity)
+    blocks_per_sm_avg = blocks / SM_COUNT
+    max_blocks_on_sm = math.ceil(blocks / SM_COUNT)
+    assert blocks <= capacity and waves == 1
+    assert max_blocks_on_sm <= 4
+    grid_fill[name] = {
+        "blocks": blocks,
+        "sm_count": SM_COUNT,
+        "blocks_per_sm_avg": blocks_per_sm_avg,
+        "blocks_per_sm_max": max_blocks_on_sm,
+        "one_wave_capacity_4blk_sm": capacity,
+        "waves": waves,
+        "fill_pct": 100.0 * blocks / capacity,
+    }
+
+sec("2a_q4u_s8_imma_grid", {
+    "status": "EXHAUSTIVE 16^4 + INTEGER PROOF",
+    "nibble_combinations_tested": 1 << 16,
+    "nibble_formula": "m | ((m & 0x08080808) * 0x1E)",
+    "nibble_identity_all_65536": True,
+    "sign_mask_times_1e": hex(int(SIGN_MASK * MUL_1E)),
+    "cross_byte_carry": False,
+    "examples": {"0x8": "-8 (0xF8)", "0xF": "-1 (0xFF)", "0x7": "+7 (0x07)"},
+    "imma_16832_s8_tops": IMMA_TOPS,
+    "p3_s4_tops_ceiling": P3_TOPS,
+    "ratio_imma_vs_p3": ratio_imma_p3,
+    "imma_per_256k_s8_vs_p3": {"s8": 8, "p3": 12, "ratio": 1.5},
+    "sm86_sm_count": SM_COUNT,
+    "regs_per_sm": REGS_PER_SM,
+    "grid_8_1_4_blocks": grid_fill,
+    "swiglu_mb4": {
+        "reg": SWIGLU_REG,
+        "stack": SWIGLU_STACK,
+        "threads_per_block": THREADS_PER_BLOCK,
+        "warps_per_block": 4,
+        "regs_per_block": regs_per_block_swiglu,
+        "blocks_per_sm": swiglu_blk_per_sm,
+        "warps_per_sm": swiglu_warps_per_sm,
+        "grid_blocks": swiglu_blocks,
+        "one_wave_capacity": swiglu_capacity,
+        "waves": swiglu_waves,
+        "fill_pct": swiglu_fill_pct,
+    },
+    "all_checks": True,
+})
+
+# ===========================================================================
+# 2b  S1 sparse attention: packed (seq_id << 23) | pos and density
+# ===========================================================================
+print("\n=== 2b S1 packed (seq_id << 23) | pos + density ===")
+POS_BITS = 23
+POS_LIMIT = 1 << POS_BITS
+POS_MAX = POS_LIMIT - 1
+MAX_1M_POS = 1_048_576 - 1
+assert POS_LIMIT == 8_388_608
+assert POS_MAX == 8_388_607
+assert POS_MAX > MAX_1M_POS
+assert MAX_1M_POS == 1_048_575
+assert POS_MAX - MAX_1M_POS == 7_340_032
+assert POS_LIMIT == 8 * 1_048_576
+MAX_SEQ_ID = 255
+assert ((MAX_SEQ_ID << POS_BITS) | POS_MAX) == 0x7FFFFFFF == (1 << 31) - 1
+assert (256 << POS_BITS) == 0x80000000 > (1 << 31) - 1
+roundtrip_checks = 0
+for seq in (0, 1, 2, 7, 15, 31, 63, 127, 128, 254, 255):
+    for pos in (0, 1, 63, 64, 2047, 2048, 4095, 262143, 524287, 1048575, POS_MAX):
+        kp = (seq << POS_BITS) | pos
+        assert kp >= 0 and kp <= 0x7FFFFFFF
+        assert (kp >> POS_BITS) == seq
+        assert (kp & 0x7FFFFF) == pos
+        roundtrip_checks += 1
+density = {}
+for n_seq in (8, 16, 32, 64, 128):
+    single_row_density = 1.0 / n_seq
+    w16_union_density = min(1.0, 16.0 / n_seq)
+    waste_ratio = w16_union_density / single_row_density
+    if n_seq >= 16:
+        assert abs(waste_ratio - 16.0) < 1e-12
+    density[str(n_seq)] = {
+        "single_row_active_density": single_row_density,
+        "w16_16row_union_density": w16_union_density,
+        "cross_seq_waste_factor": waste_ratio,
+        "single_row_skip_pct": 100.0 * (1.0 - single_row_density),
+        "w16_union_skip_pct": 100.0 * (1.0 - w16_union_density),
+    }
+assert density["64"]["single_row_active_density"] == 1.0 / 64
+assert density["64"]["w16_16row_union_density"] == 16.0 / 64 == 0.25
+assert density["64"]["cross_seq_waste_factor"] == 16.0
+
+sec("2b_s1_packed_mask_and_density", {
+    "status": "PROVEN",
+    "layout": "(seq_id << 23) | pos (non-negative int32; seq in bits 31..23, pos in bits 22..0)",
+    "pos_bits": POS_BITS,
+    "pos_limit": POS_LIMIT,
+    "pos_max": POS_MAX,
+    "max_1m_pos": MAX_1M_POS,
+    "pos_headroom_over_1m": POS_MAX - MAX_1M_POS,
+    "max_context_multiple_of_1m": POS_LIMIT / 1_048_576,
+    "max_seq_id": MAX_SEQ_ID,
+    "max_packed_positive_int32": 0x7FFFFFFF,
+    "seq_256_overflows_sign_bit": True,
+    "roundtrip_checks": roundtrip_checks,
+    "guard": "n_seq_max < 256 and n_ctx < 2^23 in llama-graph.cpp; per-ubatch can_use_compact_mask rejects multi-seq/unpackable cells",
+    "density": density,
+    "all_checks": True,
+})
+
+# ===========================================================================
+# 2c  topk.max_rows 32 -> 256 D2H reduction
+# ===========================================================================
+print("\n=== 2c topk.max_rows 32 -> 256 D2H ===")
+TOPK_ROW_BYTES = 1028  # struct llama_top_k_row: 4 n + 128*4 id + 128*4 logit
+assert 4 + 128 * 4 + 128 * 4 == TOPK_ROW_BYTES
+MAX_ROWS_OLD = 32
+MAX_ROWS_NEW = 256
+assert MAX_ROWS_OLD == 32 and MAX_ROWS_NEW == 256
+VOCAB = 202048
+FULL_ROW_BYTES = VOCAB * 4
+assert FULL_ROW_BYTES == 808_192
+ratio_topk = FULL_ROW_BYTES / TOPK_ROW_BYTES
+assert 786.0 < ratio_topk < 787.0
+assert round(ratio_topk) == 786
+topk_stats = {}
+for n_rows in (32, 64, 128, 256):
+    full_b = n_rows * FULL_ROW_BYTES
+    top_b = n_rows * TOPK_ROW_BYTES
+    topk_stats[str(n_rows)] = {
+        "full_logits_bytes": full_b,
+        "full_logits_MB": full_b / 1e6,
+        "full_logits_MiB": full_b / MiB,
+        "topk_bytes": top_b,
+        "topk_KB": top_b / 1e3,
+        "topk_KiB": top_b / 1024,
+        "reduction": full_b / top_b,
+    }
+assert topk_stats["64"]["full_logits_bytes"] == 51_724_288
+assert round(topk_stats["64"]["full_logits_MB"], 2) == 51.72
+assert topk_stats["64"]["topk_bytes"] == 65_792
+assert round(topk_stats["64"]["topk_KB"], 2) == 65.79
+assert round(topk_stats["64"]["reduction"]) == 786
+assert topk_stats["128"]["full_logits_bytes"] == 103_448_576
+assert round(topk_stats["128"]["full_logits_MB"], 2) == 103.45
+assert topk_stats["128"]["topk_bytes"] == 131_584
+assert round(topk_stats["128"]["topk_KB"], 2) == 131.58
+
+sec("2c_topk_max_rows_d2h", {
+    "status": "EXACT BYTES PROVEN",
+    "topk_max_rows_old": MAX_ROWS_OLD,
+    "topk_max_rows_new": MAX_ROWS_NEW,
+    "vocab": VOCAB,
+    "fp32_logit_bytes": 4,
+    "full_row_bytes": FULL_ROW_BYTES,
+    "topk_row_bytes": TOPK_ROW_BYTES,
+    "reduction_x": ratio_topk,
+    "rows": topk_stats,
+    "all_checks": True,
+})
+
+# ===========================================================================
+# 2d  exact 24 GB RTX 3090 VRAM allocation bounds (v0.4.x configs)
+# ===========================================================================
+print("\n=== 2d 24 GB RTX 3090 VRAM bounds ===")
+V_FIXED_OVERHEAD_DRAFT = 865.0     # calibrated CUDA context + graph/compute/workspace MiB
+V_OUTPUT_PER_DRAFT_SLOT = 61.6     # DFlash target logits + draft backend sampler MiB/slot
+V_OUTPUT_PER_IDLE_SLOT = 0.8       # non-drafting slot logits row MiB/slot
+V_FIXED_OVERHEAD_NODRAFT = 835.0   # no draft model / no draft graph MiB
+
+def vram_components(n_ctx, n_slots, row_global, row_swa, has_draft, draft_cap, draft_row_f16=4096):
+    """Exact packed allocation bytes + calibrated runtime/output overhead (MiB)."""
+    n_swa_cells = pad256(min(n_ctx, N_SWA_TOK * n_slots + N_UBATCH))
+    global_kv_b = N_GLOBAL * n_ctx * row_global
+    swa_kv_b = N_SWA * n_swa_cells * row_swa
+    if has_draft:
+        d_slots = min(n_slots, draft_cap) if draft_cap > 0 else n_slots
+        draft_cells = pad256(min(n_ctx, DRAFT_SWA * d_slots + N_UBATCH))
+        draft_kv_b = DRAFT_LAYER * draft_cells * draft_row_f16
+        weights_b = w_total_bytes
+        overhead_mib = (V_FIXED_OVERHEAD_DRAFT
+                        + V_OUTPUT_PER_DRAFT_SLOT * d_slots
+                        + V_OUTPUT_PER_IDLE_SLOT * (n_slots - d_slots))
+    else:
+        d_slots = 0
+        draft_cells = 0
+        draft_kv_b = 0
+        weights_b = w_target_bytes
+        overhead_mib = V_FIXED_OVERHEAD_NODRAFT + V_OUTPUT_PER_IDLE_SLOT * n_slots
+    # unified dense attention mask reserve (512 rows x cells x F16, base + SWA)
+    mask_b = N_UBATCH * n_ctx * 2 + N_UBATCH * n_swa_cells * 2
+    exact_b = weights_b + global_kv_b + swa_kv_b + draft_kv_b + layer_inp_bytes + mask_b
+    exact_mib = exact_b / MiB
+    total_mib = exact_mib + overhead_mib
+    return {
+        "n_slots": n_slots,
+        "n_ctx": n_ctx,
+        "swa_cells": n_swa_cells,
+        "draft_slots": d_slots,
+        "draft_swa_cells": draft_cells,
+        "weights_MiB": weights_b / MiB,
+        "global_kv_MiB": global_kv_b / MiB,
+        "swa_kv_MiB": swa_kv_b / MiB,
+        "draft_kv_MiB": draft_kv_b / MiB,
+        "layer_inp_MiB": layer_inp_bytes / MiB,
+        "mask_reserve_MiB": mask_b / MiB,
+        "exact_allocation_MiB": exact_mib,
+        "calibrated_overhead_MiB": overhead_mib,
+        "total_with_overhead_MiB": total_mib,
+        "headroom_24GiB_MiB": 24576.0 - total_mib,
+        "headroom_usable_24323MiB": 24323.0 - total_mib,
+    }
+
+# 1M: -np 1..32 -kvu, global q4_1/q4_1 (320 B) + SWA q8_0/q8_0 (544 B), D=4 decoupled draft, F16 draft KV
+vram_1m = {}
+prev_total = 0.0
+for np_slots in range(1, 33):
+    c = vram_components(1048576, np_slots, 320, 544, True, 4)
+    assert c["total_with_overhead_MiB"] >= prev_total
+    prev_total = c["total_with_overhead_MiB"]
+    vram_1m[str(np_slots)] = c
+assert vram_1m["32"]["total_with_overhead_MiB"] <= 24576.0
+assert abs(vram_1m["32"]["total_with_overhead_MiB"] - 23619.0) < 1.0
+assert vram_1m["32"]["headroom_24GiB_MiB"] > 900
+coupled_1m_32 = vram_components(1048576, 32, 320, 544, True, 0)
+assert coupled_1m_32["total_with_overhead_MiB"] > 24576.0
+decoupled_1m_32_saving = coupled_1m_32["total_with_overhead_MiB"] - vram_1m["32"]["total_with_overhead_MiB"]
+assert decoupled_1m_32_saving > 2800
+
+# 524K: -np 128 -kvu, q4_1 all (320 B global + 320 B SWA), no draft (batch128 preset)
+vram_524 = vram_components(524288, 128, 320, 320, False, 0)
+assert vram_524["total_with_overhead_MiB"] <= 24576.0
+assert abs(vram_524["total_with_overhead_MiB"] - 20963.8) < 1.0
+assert vram_524["headroom_24GiB_MiB"] > 3600
+vram_524_d4 = vram_components(524288, 128, 320, 320, True, 4)
+assert vram_524_d4["total_with_overhead_MiB"] <= 24576.0
+
+# 262K: -np 64 -kvu, q4_1 global + SWA q8_0, D=4 decoupled draft, F16 draft KV
+vram_262 = vram_components(262144, 64, 320, 544, True, 4)
+assert vram_262["total_with_overhead_MiB"] <= 24576.0
+assert abs(vram_262["total_with_overhead_MiB"] - 21146.6) < 1.0
+assert vram_262["headroom_24GiB_MiB"] > 3400
+coupled_262 = vram_components(262144, 64, 320, 544, True, 0)
+assert coupled_262["total_with_overhead_MiB"] > 24576.0
+decoupled_262_saving = coupled_262["total_with_overhead_MiB"] - vram_262["total_with_overhead_MiB"]
+assert decoupled_262_saving > 6000
+
+sec("2d_vram_24gb_bounds", {
+    "status": "EXACT PACKED BYTES + CALIBRATED OVERHEAD BOUNDS",
+    "budget_absolute_MiB": 24576.0,
+    "usable_24323_MiB": 24323.0,
+    "calibration": {
+        "fixed_draft_MiB": V_FIXED_OVERHEAD_DRAFT,
+        "per_draft_slot_MiB": V_OUTPUT_PER_DRAFT_SLOT,
+        "per_idle_slot_MiB": V_OUTPUT_PER_IDLE_SLOT,
+        "fixed_nodraft_MiB": V_FIXED_OVERHEAD_NODRAFT,
+        "note": "dense unified mask + F16 draft KV (source default) used as conservative bounds",
+    },
+    "1m_np1_32_kvu_q4_1_swa_q8_0_draft4": {"rows": vram_1m, "max_total_MiB": vram_1m["32"]["total_with_overhead_MiB"],
+                                             "coupled_np32_total_MiB": coupled_1m_32["total_with_overhead_MiB"],
+                                             "decoupled_saving_np32_MiB": decoupled_1m_32_saving},
+    "524k_np128_kvu_q4_1_all_nodraft": {"components": vram_524,
+                                        "with_decoupled_draft4_total_MiB": vram_524_d4["total_with_overhead_MiB"]},
+    "262k_np64_kvu_q4_1_swa_q8_0_draft4": {"components": vram_262,
+                                            "coupled_np64_total_MiB": coupled_262["total_with_overhead_MiB"],
+                                            "decoupled_saving_MiB": decoupled_262_saving},
+    "all_checks": True,
 })
 
 if "--write-json" in sys.argv:

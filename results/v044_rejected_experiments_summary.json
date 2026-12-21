@@ -1,0 +1,140 @@
+{
+  "schema": "glimmer-turbo-win/v044-rejected-experiments-summary/v1",
+  "hardware": "Native Windows 11, NVIDIA RTX 3090 24 GB (sm_86, 82 SM), 262.5 W cap",
+  "provenance": "Sanitized scientific record of measured and rejected v0.4.2/v0.4.3/v0.4.4/v0.5.0/v0.5.0b experiments; no private paths, prompts, or traces.",
+  "experiments": [
+    {
+      "id": "W16_DBUF",
+      "status": "rejected",
+      "configuration": "Kernel variant GLIMMER_W16_DBUF=1 vs 0 (smallops_attn_q8blk_w16_maskfree double-buffered raw/tile); 1M -np 1 q4_1 global + SWA q8_0, P=3 build.",
+      "resource_usage_sm86": {
+        "smallops_attn_q8blk_w16_maskfree<true,true,false>": {"REG": 128, "STACK": 0, "SHARED": 47104},
+        "smallops_attn_q8blk_w16_maskfree<true,true,true>": {"REG": 128, "STACK": 24, "SHARED": 47104}
+      },
+      "measurements": {
+        "505k": {
+          "dbuf1_prefill_tps": 651.918,
+          "dbuf0_prefill_tps": 682.483,
+          "dbuf0_vs_dbuf1_pct": 4.69,
+          "summary": "W16_DBUF=1 is about -4.7% at 505K and adds STACK:24"
+        },
+        "131k": {
+          "dbuf1_prefill_tps": 1165.496,
+          "dbuf0_prefill_tps": 1178.096,
+          "dbuf1_cold_decode_tps": 192.203,
+          "dbuf0_cold_decode_tps": 179.788
+        },
+        "batched_n32_n64_262k": "W16_DBUF=1 N32 1033->1013, N64 991->982 in v0.4.3 A/B (~ -1%)"
+      },
+      "reason": "Adds STACK:24 to the hot q8_0-content W16 maskfree kernel and is slower at 505K (-4.7%); default kept GLIMMER_W16_DBUF=0."
+    },
+    {
+      "id": "backend_sampling",
+      "status": "rejected",
+      "configuration": "llama-server -bs / --backend-sampling A/B at 262K -kvu, 256 out tokens, repeats 2.",
+      "measurements": {
+        "N32_overlap_tps_base": 969.2,
+        "N32_overlap_tps_with_bs": 872.1,
+        "N32_delta_pct": -10.0,
+        "N64_overlap_tps_base": 750.3,
+        "N64_overlap_tps_with_bs": 791.2,
+        "N64_delta_pct": 5.4
+      },
+      "reason": "Rejected: -10.0% at N=32; the GPU sampler graph adds ~15-16 ms/step GPU work (full 202K argsort/softmax), outweighing the N=64 gain. Default remains in-graph CPU sampling."
+    },
+    {
+      "id": "CAUSAL_CLAMP",
+      "status": "rejected",
+      "configuration": "GLIMMER_CAUSAL_CLAMP=1 vs 0 in v0.5.0b; 1M q4_1 global + SWA q8_0, LLAMA_ARG_BATCH=1536; causal triangular skip in W16 attention.",
+      "resource_usage_sm86": {
+        "smallops_attn_q8blk_w16_maskfree<1,1,0>": {"REG": 128, "STACK": 8, "SHARED": 128}
+      },
+      "measurements": {
+        "131k_clamp1_prefill_tps": 999.0,
+        "131k_clamp0_prefill_tps": 1017.2,
+        "131k_delta_pct": -1.8,
+        "32k_delta_pct": 0.5,
+        "bit_exact": true
+      },
+      "reason": "Bit-exact but -1.8% at 131K and STACK:8. With LLAMA_ARG_BATCH=1536 prefill ubatches, K already contains only current+past tokens; the clamp only removes the within-ubatch triangular tail, not half of full attention, while scan/call overhead remains."
+    },
+    {
+      "id": "u4_mul_mat_s8_sliced",
+      "status": "rejected",
+      "configuration": "BK=64 double-buffered 2D-tiled IMMA.S8 Q4_U kernel with 4-barrier weight-staged schedule (u4_mul_mat_s8_sliced), v0.5.0/v0.5.0b.",
+      "resource_usage_sm86": "All 8 sliced instantiations STACK:0/LOCAL:0 after m_idx fix; BN32/64/128/256 verified against CPU reference.",
+      "measurements": {
+        "32k_prefill_tps": 1258.0,
+        "32k_v044_reference_tps": 1616.0,
+        "32k_delta_pct": -22.2,
+        "505k_prefill_tps": 567.3,
+        "505k_v044_reference_tps": 703.0,
+        "505k_delta_pct": -19.3,
+        "262k_n64_overlap_tps": 980.6,
+        "262k_n64_v044_reference_tps": 1108.9,
+        "262k_n64_delta_pct": -11.6,
+        "524k_n128_overlap_tps": 1023.9,
+        "524k_n128_v044_reference_tps": 1243.4,
+        "524k_n128_delta_pct": -17.7,
+        "524k_n64_delta_pct": -11.5,
+        "nsys_n64_262k_u4_total_ms": {"v044": 46.60, "v050b": 55.52, "delta_pct": 19.1},
+        "range_summary": "-11.6% to -22% regression across batched N=64/128 and prefill 32K/505K"
+      },
+      "correctness_history": "v0.5.0 initially failed the correctness gate due to multi-matrix fusion indexing mats.w[0] for im>=1; fixed in v0.5.0b (m_idx bit-exact clamp/S8=64, P=3 98.44%/100% token match). Even after the fix the kernel was a net performance regression.",
+      "reason": "The 4-barrier weight-staged BK=64 schedule loses 11.6%-22% versus v0.4.4; rejected despite correctness parity."
+    },
+    {
+      "id": "LLAMA_Q4U_0_stock_mmq",
+      "status": "rejected",
+      "configuration": "LLAMA_Q4U=0 stock Q4_K + MMQ (IMMA.16832.S8) ground truth; 1M -kvu -np 64 q4_1 + SWA q8_0, no draft.",
+      "measurements": {
+        "prefill_32k_n1_greedy_tps": 1230.202,
+        "decode_32k_n1_greedy_tps": 36.644,
+        "pure_decode_128prompt_256out": [
+          {"N": 32, "overlap_tps": 617.046, "window_tps": 563.723, "prefill_tps": 1184.56},
+          {"N": 64, "overlap_tps": 692.707, "window_tps": 490.572, "prefill_tps": 1195.13}
+        ],
+        "batched_range_tps": "491-693 t/s (window 490.6-563.7 / overlap 617.0-692.7)"
+      },
+      "reason": "Stock Q4_K+MMQ remains far below the v0.4.4 Q4_U path (prefill ~1230 t/s and single-stream 36.6 t/s; batched 491-693 t/s), so stock MMQ is kept only as a reference/fallback, not the default."
+    },
+    {
+      "id": "GLIMMER_U4_S8_2_at_N32",
+      "status": "rejected",
+      "configuration": "GLIMMER_U4_S8=2 (threshold ncol>=32) vs S8=1 (threshold ncol>=64) / S8=0 P=3 at N=32; 262K -kvu -np 64 q4_1 + SWA q8_0, busy-max 2, DFlash.",
+      "measurements": {
+        "S8_2_n32_overlap_tps": 624.5,
+        "S8_2_n32_window_tps": 578.4,
+        "P3_n32_overlap_tps": 946.0,
+        "S8_2_n32_delta_vs_P3_pct": -34.0,
+        "S8_64_n32_overlap_tps": 1064.1,
+        "S8_64_n32_delta_vs_S8_1_pct": 75.3,
+        "S8_1_n32_overlap_tps": 956.1
+      },
+      "reason": "S8=2 triggers the 8-bit kernel at ncol=32 where ncg=4/nt=4 gives 256 rows/block and underfills 82 SMs; N=32 loses -34.0% vs P=3. Rejected: keep default GLIMMER_U4_S8=1 so S8 activates only at ncol>=64."
+    },
+    {
+      "id": "HOIST_Q",
+      "status": "rejected",
+      "configuration": "HOIST_Q=1 hoisting all 4 query blocks in so_attn_q8blk_w16; 131K decode A/B (arm D vs C).",
+      "resource_usage_sm86": {
+        "hoist0_stack_bytes_range": [16, 32],
+        "hoist1_stack_bytes_range": [112, 176],
+        "example_maskfree_kq4_vq4_hoist1": {"REG": 128, "STACK": 160, "SHARED": 39936}
+      },
+      "measurements": {
+        "hoist1_cold_decode_tps": 291.3,
+        "hoist0_cold_decode_tps": 328.7,
+        "cold_delta_pct": -11.4,
+        "hoist1_cached_decode_tps": 310.6,
+        "hoist0_cached_decode_tps": 334.6,
+        "cached_delta_pct": -7.2
+      },
+      "reason": "Keeping all query fragments live raises ptxas spills from STACK 16/32 to 112-176 B and regresses decode -11.4% cold / -7.2% cached; HOIST_Q was removed entirely from the shipped attention templates."
+    }
+  ],
+  "caveats": [
+    "All measurements are single-machine RTX 3090 sm_86 at native Windows 11 and the 262.5 W power cap; no power-limit or driver changes were made.",
+    "Rejected variants are not present in the shipped v0.4.0 patch; this file preserves the negative result record to avoid re-testing dead ends."
+  ]
+}

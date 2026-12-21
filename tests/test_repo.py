@@ -1,6 +1,9 @@
 import hashlib
 import json
 import pathlib
+import re
+import subprocess
+import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -9,13 +12,27 @@ EXPECTED = {
     "patches/glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
     "patches/glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
     "patches/glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
+    "patches/glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.3.1",
+    "release": "v0.4.0",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.3.1.zip",
-    "bytes": 64243228,
-    "sha256": "7f4f86617cc8c6dbd5b02d9d3049e3e6c132ae8c05dac1a4bb874fdc0613248c",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.4.0.zip",
+    "bytes": 64603642,
+    "sha256": "4e48218aa8c36202d63eb845c285c732b7d5d19daa242356d91decbf16f0a673",
+}
+EXPECTED_BINARIES = {
+    "ggml-base.dll": (745984, "bebc2c5cd7986d86cbce61fa5bfd1d92f091bac9a4ccf24b0d5d2d32af6cee22"),
+    "ggml-cpu.dll": (1147392, "8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349"),
+    "ggml-cuda.dll": (71075840, "868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848"),
+    "ggml.dll": (61440, "d18b992ac9aeac82d3349b97131465a747e852e076b4b09a44df33340e663117"),
+    "llama-common.dll": (9859584, "0b960374af37d6e68342fa53358eb5b51604242885bca263748c7ff64f6b2854"),
+    "llama-perplexity-impl.dll": (346112, "0224d691b9c04da11c13ed89f277a45840d431d263f7b32c8a6a784efa9f22d1"),
+    "llama-perplexity.exe": (11264, "86487d76035f9b2c0fe78ca46bd5e3ec0b11455d774f9d8c7a1ade4b826a9f88"),
+    "llama-server-impl.dll": (7795712, "234cfbb6a82cf5747dad095087bdda0ed0e27c76167b851113a2f96b29beb867"),
+    "llama-server.exe": (11264, "86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897"),
+    "llama.dll": (3876864, "59c16a015d73ec2c83652755d6ed253f74c6d85913ed775ede49262da0222b9a"),
+    "mtmd.dll": (4306432, "529408f69335d12a83fc1547d7f3cca8aeab5df357d1945867d6673891a33311"),
 }
 
 
@@ -37,19 +54,19 @@ class RepoTests(unittest.TestCase):
         m = load_json("results/MANIFEST.json")
         self.assertEqual(m["release"], EXPECTED_RELEASE["release"])
         self.assertEqual(m["binaries_release_asset"], EXPECTED_RELEASE["asset"])
+        self.assertEqual(m["binary_asset_file"], EXPECTED_RELEASE["local_file"])
         self.assertEqual(m["binary_asset_sha256"], EXPECTED_RELEASE["sha256"])
         self.assertEqual(m["binary_asset_bytes"], EXPECTED_RELEASE["bytes"])
-        self.assertEqual(set(m["binaries"].keys()), {
-            "ggml-base.dll", "ggml-cpu.dll", "ggml-cuda.dll", "ggml.dll",
-            "llama-common.dll", "llama-server-impl.dll", "llama-server.exe",
-            "llama.dll", "mtmd.dll",
-        })
+        self.assertEqual(set(m["binaries"].keys()), set(EXPECTED_BINARIES))
+        for name, (size, sha) in EXPECTED_BINARIES.items():
+            self.assertEqual(m["binaries"][name]["bytes"], size, name)
+            self.assertEqual(m["binaries"][name]["sha256"], sha, name)
         self.assertEqual(m["binaries"]["ggml-cuda.dll"]["sha256"],
-                         "f57e4a6407dbfb0b82bf5fa9695227849319d98f7698e3debec617d6ac059a71")
+                         "868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848")
+        self.assertEqual(m["binaries"]["ggml-cpu.dll"]["sha256"],
+                         "8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349")
         self.assertEqual(m["binaries"]["llama-common.dll"]["sha256"],
-                         "de62e6634bba2e94618032fc95d3b28ac267be24695cafaaff14e51f35aad125")
-        self.assertEqual(m["binaries"]["llama-server.exe"]["sha256"],
-                         "e21166dc88fefa2d74de6d24b1f70d2697b20b5bab1d4f97a41bb4682632d82a")
+                         "0b960374af37d6e68342fa53358eb5b51604242885bca263748c7ff64f6b2854")
         listed = set()
         entry_by_file = {}
         for e in m["results"]:
@@ -64,7 +81,10 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(listed, actual)
         for new in ("glimmer_gpqa_extra80_summary.json",
                     "glimmer_w16_occ2_rejected.json",
-                    "glimmer_v030_512k_1m.json"):
+                    "glimmer_v030_512k_1m.json",
+                    "v044_rtx3090_1m_needle_summary.json",
+                    "v044_rejected_experiments_summary.json",
+                    "v044_rtx3090_520k_agentic_summary.json"):
             self.assertIn(new, entry_by_file)
 
     def test_manifest_and_build_patches(self):
@@ -82,11 +102,16 @@ class RepoTests(unittest.TestCase):
             self.assertEqual(details[name]["bytes"], len(data))
             self.assertEqual(hashlib.sha256(data).hexdigest(), sha)
             self.assertIn(sha, s)
-        self.assertIn("smallops.cu'         = '713725b95c0b14e78479f719b0d36663db4217e4a253142d28a34ae239204204'", s)
+        self.assertIn("smallops.cu'         = 'dd98ae7ed4ff125b87f0ceb0db58d66489b33d1127f9bbf8eddc70e6f3a3ff64'", s)
         self.assertIn("cache-type-k-swa", s)
         self.assertIn("glimmer-v030-longctx.patch", s)
         self.assertIn("glimmer-nothink-parser.patch", s)
+        self.assertIn("glimmer-v040-1m-concurrency-sm86.patch", s)
         self.assertLess(s.index("glimmer-v030-longctx.patch"), s.index("glimmer-nothink-parser.patch"))
+        self.assertLess(s.index("glimmer-nothink-parser.patch"), s.index("glimmer-v040-1m-concurrency-sm86.patch"))
+        self.assertIn(EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"], s)
+        self.assertIn("common\\parsers\\muse.cpp", s)
+        self.assertIn("max_rows = 256", s)
 
     def test_no_think_template_and_parser_patch(self):
         template = (ROOT / "config/glimmer-compat.jinja").read_text(encoding="utf-8")
@@ -249,65 +274,446 @@ class RepoTests(unittest.TestCase):
         self.assertIn("1a shift-accumulate mma_s8", s)
         self.assertIn("1b Q4_1 asymmetric dot identity", s)
         self.assertIn("1c Q4_1 block format", s)
-        for bad in ("C:" + "\\Users", "D:" + "\\LLM", "Ap" + "ath", "cas" + "tor", "Cas" + "tor"):
+        self.assertIn("Q4_U -> s8 nibble sign-extension", s)
+        self.assertIn("2b S1 packed (seq_id << 23) | pos", s)
+        self.assertIn("2c topk.max_rows 32 -> 256", s)
+        self.assertIn("2d 24 GB RTX 3090 VRAM bounds", s)
+        self.assertIn("0x08080808", s)
+        self.assertIn("284.0", s)
+        self.assertIn("189.3", s)
+        self.assertIn("312", s)
+        self.assertIn("8_388_608", s)
+        self.assertIn("51_724_288", s)
+        self.assertIn("65_792", s)
+        for bad in ("C:" + "\\Users", "D:" + "\\LLM", "Ap" + "ath", "cas" + "tor", "Cas" + "tor", "180" + "50"):
             self.assertNotIn(bad, s)
+
+    def test_v040_proofs_run(self):
+        script = ROOT / "proofs/verify_kernel_proofs.py"
+        r = subprocess.run([sys.executable, str(script)], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        for marker in ("=== 2a Q4_U", "=== 2b S1", "=== 2c topk", "=== 2d 24 GB", "ALL CHECKS PASSED"):
+            self.assertIn(marker, r.stdout)
+
+    def test_v040_patch_scope(self):
+        p = ROOT / "patches/glimmer-v040-1m-concurrency-sm86.patch"
+        patch = p.read_text(encoding="utf-8")
+        self.assertIn("max_rows = 256", patch)
+        self.assertIn("op_params[6]", patch)
+        self.assertIn("spec-busy-max", patch)
+        self.assertIn("--spec-draft-n-parallel", patch)
+        self.assertIn("u4_mul_mat_s8", patch)
+        self.assertIn("smallops_attn_q8blk_s1_maskfree", patch)
+        self.assertIn("GLIMMER_S1_ATTN", patch)
+        self.assertIn("GLIMMER_U4_S8", patch)
+        self.assertIn("no_think_gen", patch)
+        self.assertIn("rename from common/parsers/muse-glimmer.cpp", patch)
+        self.assertIn("rename to common/parsers/muse.cpp", patch)
+        self.assertIn("deleted file mode", patch)
+        self.assertIn("--- a/common/parsers/muse-spark.cpp", patch)
+        paths = set()
+        for line in patch.splitlines():
+            if line.startswith("diff --git "):
+                parts = line.split()
+                for x in parts[2:4]:
+                    self.assertTrue(x.startswith(("a/", "b/")), line)
+                    paths.add(x[2:])
+        expected_paths = {
+            "common/arg.cpp", "common/chat.cpp", "common/common.cpp", "common/common.h",
+            "common/parsers/muse-glimmer.cpp", "common/parsers/muse.cpp", "common/parsers/muse-spark.cpp",
+            "common/parsers/parsers.h", "common/parsers/sources.cmake", "common/speculative.cpp",
+            "common/speculative.h", "ggml/src/ggml-cuda/smallops-fattn.cuh", "ggml/src/ggml-cuda/smallops.cu",
+            "ggml/src/ggml-cuda/u4-kernels.cuh", "ggml/src/ggml-cuda/u4.cu", "src/llama-context.cpp",
+            "src/llama-context.h", "src/llama-graph.cpp", "src/llama-kv-cache.cpp", "src/llama-kv-cells.h",
+            "tools/server/server-context.cpp", "tools/server/server-slot-sched.cpp",
+        }
+        self.assertEqual(paths, expected_paths)
+        for bad in ("v044_harness", "test_hmma", "scratch", ".exe", "C:" + "\\Users", "D:" + "\\LLM",
+                    "Ap" + "ath", "use" + "castor", "180" + "50"):
+            self.assertNotIn(bad, patch)
+        for line in patch.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                self.assertEqual(line.rstrip("\n"), line.rstrip(), "trailing whitespace in added patch line")
+
+    def test_v040_results_schema(self):
+        kld = load_json("results/colab_f16_kld_summary.json")
+        self.assertIn("Colab A100 40 GB Linux", kld["hardware"])
+        self.assertIn("exact F16-KV quality reference only", kld["hardware"])
+        self.assertEqual(set(kld["depths"].keys()), {"32k", "131k", "262k", "524k"})
+        self.assertAlmostEqual(kld["depths"]["32k"]["f16_ppl"], 3.111, places=3)
+        a1 = kld["depths"]["32k"]["arms"]["arm1_q8_q8_exact"]
+        a4 = kld["depths"]["524k"]["arms"]["arm4_q4_q4_q8blk"]
+        self.assertAlmostEqual(a1["kld_mean"], 0.000228, places=6)
+        self.assertAlmostEqual(a4["kld_mean"], 0.025597, places=6)
+        self.assertEqual(len(kld["depths"]["32k"]["arms"]), 5)
+        self.assertIn("Q8_blk", kld["depths"]["32k"]["arms"]["arm2_q8_q8_q8blk"]["label"])
+
+        gpqa = load_json("results/colab_gpqa100_ab_summary.json")
+        self.assertIn("Colab A100 40 GB Linux", gpqa["hardware"])
+        self.assertIn("paired 100-item GPQA A/B quality only", gpqa["hardware"])
+        q8 = gpqa["arms"]["q8_global"]["summary"]
+        q41 = gpqa["arms"]["q4_1_global"]["summary"]
+        self.assertEqual((q8["passed"], q8["total"]), (91, 100))
+        self.assertEqual((q41["passed"], q41["total"]), (92, 100))
+        self.assertEqual(q8["strict_wilson_95ci"], [0.837738, 0.951927])
+        self.assertEqual((q8["completed"], q41["completed"]), (99, 98))
+        self.assertEqual(gpqa["paired_mcnemar"]["paired_items"], 100)
+        self.assertEqual(gpqa["paired_mcnemar"]["mcnemar"]["discordant"], 3)
+        self.assertEqual(gpqa["paired_mcnemar"]["mcnemar"]["exact_two_sided_p"], 1.0)
+        self.assertEqual(gpqa["paired_mcnemar"]["mcnemar"]["table"],
+                         {"both_pass": 90, "q8_only_pass": 1, "q41_only_pass": 2, "both_fail": 7})
+
+        conc = load_json("results/v044_rtx3090_concurrency_summary.json")
+        self.assertIn("Native Windows 11", conc["hardware"])
+        self.assertIn("RTX 3090", conc["hardware"])
+        self.assertIn("262.5 W", conc["hardware"])
+        pd = conc["pure_decode"]
+        self.assertEqual([c["N"] for c in pd["262k_np64_q4_1_swa_q8_0_draft4_busy2"]["results"]], [1, 8, 16, 32, 64])
+        self.assertEqual([c["N"] for c in pd["524k_np128_q4_1_all_nodraft"]["results"]], [32, 64, 128])
+        self.assertEqual([c["N"] for c in pd["1m_np32_q4_1_swa_q8_0_draft4_busy2"]["results"]], [1, 8, 16, 32])
+        c262 = {c["N"]: c for c in pd["262k_np64_q4_1_swa_q8_0_draft4_busy2"]["results"]}
+        self.assertAlmostEqual(c262[64]["overlap"], 1108.852, places=3)
+        self.assertAlmostEqual(c262[32]["overlap"], 1059.18, places=2)
+        c524 = {c["N"]: c for c in pd["524k_np128_q4_1_all_nodraft"]["results"]}
+        self.assertAlmostEqual(c524[128]["overlap"], 1243.385, places=3)
+        c1m = {c["N"]: c for c in pd["1m_np32_q4_1_swa_q8_0_draft4_busy2"]["results"]}
+        self.assertAlmostEqual(c1m[32]["overlap"], 850.717, places=3)
+        self.assertEqual(set(conc["spec_busy_max_ab"]["results"].keys()), {"1", "2", "4"})
+        b1 = {r["n"]: r for r in conc["spec_busy_max_ab"]["results"]["1"]}
+        b2 = {r["n"]: r for r in conc["spec_busy_max_ab"]["results"]["2"]}
+        b4 = {r["n"]: r for r in conc["spec_busy_max_ab"]["results"]["4"]}
+        self.assertAlmostEqual(b1[4]["decode_tps_window_overlap"], 195.618, places=3)
+        self.assertAlmostEqual(b2[4]["decode_tps_window_overlap"], 194.957, places=3)
+        self.assertAlmostEqual(b4[4]["decode_tps_window_overlap"], 151.846, places=3)
+        sr = conc["np8_kvu_zero_regression"]["comparisons"]
+        self.assertAlmostEqual(sr["32k"]["client_decode_tps_median"]["delta_pct"], 8.74, places=2)
+        self.assertAlmostEqual(sr["131k"]["client_decode_tps_median"]["delta_pct"], 3.36, places=2)
+        st = conc["stress_65_requests"]["summary"]
+        self.assertEqual((st["expected_requests"], st["total_requests"], st["total_ok"], st["total_errors"]), (65, 65, 65, 0))
+        self.assertTrue(st["all_http_200"])
+        self.assertTrue(st["zero_crashes_assertions"])
+        asym = conc["asymmetric_1m_512k_plus_7_workers"]
+        self.assertEqual(asym["cell"]["k_workers"], 7)
+        self.assertEqual(asym["cell"]["heavy"]["prompt_tokens"], 555068)
+        self.assertEqual(asym["cell"]["workers"]["n_ok"], 7)
+        self.assertEqual(asym["cell"]["vram"]["peak_used_mib"], 21665.0)
+        ns = conc["nsys_before_after"]
+        self.assertEqual(ns["before_v043_w16"]["attn_ms"], 15.99)
+        self.assertEqual(ns["after_v044_s1"]["attn_ms"], 2.079)
+        self.assertEqual(ns["delta"]["attn_pct"], -87.0)
+        self.assertEqual(ns["before_v043_w16"]["d2h_logits_bytes_per_step"], 51724288)
+        self.assertEqual(ns["after_v044_s1"]["d2h_topk_bytes_per_step"], 65792)
+
+        pre = load_json("results/v044_rtx3090_prefill_decode_summary.json")
+        self.assertIn("Native Windows 11", pre["hardware"])
+        self.assertIn("RTX 3090", pre["hardware"])
+        self.assertEqual(set(pre["s8_vs_p3"]["lengths"].keys()), {"32k", "131k", "505k"})
+        self.assertAlmostEqual(pre["s8_vs_p3"]["lengths"]["32k"]["prefill_delta_pct"], 10.21, places=2)
+        self.assertAlmostEqual(pre["s8_vs_p3"]["lengths"]["131k"]["prefill_delta_pct"], 7.15, places=2)
+        self.assertAlmostEqual(pre["s8_vs_p3"]["lengths"]["505k"]["prefill_delta_pct"], 2.97, places=2)
+        self.assertAlmostEqual(pre["s8_vs_p3"]["lengths"]["505k"]["s8"]["prefill_tps"], 702.774, places=3)
+        self.assertAlmostEqual(pre["s8_vs_p3"]["lengths"]["505k"]["p3"]["prefill_tps"], 682.483, places=3)
+        self.assertIn("p3_512k_q8_vs_1m_q4_1_swa_q8", pre["512k_q8_vs_1m"])
+        self.assertEqual(len(pre["512k_q8_vs_1m"]["p3_512k_q8_vs_1m_q4_1_swa_q8"]), 3)
+        self.assertEqual(len(pre["w16_dbuf_ab"]["rows"]), 3)
+        mmq = pre["mmq_baseline_llama_q4u_0"]
+        self.assertAlmostEqual(mmq["prefill_32k_n1_greedy"]["prefill_tps"], 1230.202, places=3)
+        self.assertAlmostEqual(mmq["prefill_32k_n1_greedy"]["decode_tps"], 36.644, places=3)
+        mmq_pd = {x["n"]: x for x in mmq["pure_decode_128prompt_256out"]}
+        self.assertAlmostEqual(mmq_pd[32]["agg_decode_tps_window_overlap"], 617.046, places=3)
+        self.assertAlmostEqual(mmq_pd[64]["agg_decode_tps_window_overlap"], 692.707, places=3)
+        self.assertAlmostEqual(mmq_pd[32]["agg_decode_tps_window"], 563.723, places=3)
+        self.assertAlmostEqual(mmq_pd[64]["agg_decode_tps_window"], 490.572, places=3)
+
+    def test_v040_rebase_results(self):
+        n = load_json("results/v044_rtx3090_1m_needle_summary.json")
+        self.assertIn("Native Windows 11", n["hardware"])
+        self.assertIn("RTX 3090", n["hardware"])
+        self.assertIn("262.5 W", n["hardware"])
+        self.assertEqual([r["prompt_tokens"] for r in n["runs"]], [524503, 786662, 960230])
+        self.assertEqual([r["needles_exact"] for r in n["runs"]], [8, 8, 8])
+        self.assertEqual(n["summary"]["needles_checked"], 24)
+        self.assertEqual(n["summary"]["all_codes_exact"], 24)
+        self.assertEqual(n["summary"]["all_depths_exact"], 24)
+        self.assertEqual(n["summary"]["all_checksums_exact"], 24)
+        self.assertEqual(n["summary"]["all_sums_exact"], 24)
+        self.assertEqual(n["summary"]["all_sorted_codes_exact"], 24)
+        self.assertEqual(n["summary"]["xor_ok_runs"], 0)
+        self.assertEqual(n["summary"]["strict_passed"], 0)
+        for run in n["runs"]:
+            g = run["grade"]
+            for key in ("parsed", "all_codes", "depths_ok", "checksums_ok", "sum_ok", "sorted_codes_ok", "ordered_by_depth"):
+                self.assertTrue(g[key], key)
+            self.assertFalse(g["xor_ok"])
+            self.assertEqual(run["finish_reason"], "stop")
+            self.assertTrue(run["exact_token_hit"])
+            self.assertIn("reasoning_effort=low", n["summary"]["note"])
+        self.assertEqual([round(r["timings"]["decode_tps"], 1) for r in n["runs"]], [116.9, 79.2, 74.9])
+        self.assertEqual([r["timings"]["draft_accept_pct"] for r in n["runs"]], [36.4, 29.9, 31.6])
+        self.assertEqual([r["vram"]["min_free_mib"] for r in n["runs"]], [2443.0, 2281.0, 278.0])
+        self.assertEqual([r["vram"]["max_power_w"] for r in n["runs"]], [262.77, 262.74, 262.84])
+
+        rej = load_json("results/v044_rejected_experiments_summary.json")
+        self.assertIn("Native Windows 11", rej["hardware"])
+        self.assertIn("RTX 3090", rej["hardware"])
+        exps = {e["id"]: e for e in rej["experiments"]}
+        self.assertEqual(set(exps.keys()), {
+            "W16_DBUF", "backend_sampling", "CAUSAL_CLAMP", "u4_mul_mat_s8_sliced",
+            "LLAMA_Q4U_0_stock_mmq", "GLIMMER_U4_S8_2_at_N32", "HOIST_Q",
+        })
+        w = exps["W16_DBUF"]
+        self.assertEqual(w["resource_usage_sm86"]["smallops_attn_q8blk_w16_maskfree<true,true,true>"]["STACK"], 24)
+        self.assertAlmostEqual(w["measurements"]["505k"]["dbuf0_vs_dbuf1_pct"], 4.69, places=2)
+        self.assertIn("-4.7%", w["measurements"]["505k"]["summary"])
+        bs = exps["backend_sampling"]
+        self.assertAlmostEqual(bs["measurements"]["N32_delta_pct"], -10.0, places=1)
+        self.assertAlmostEqual(bs["measurements"]["N32_overlap_tps_base"], 969.2, places=1)
+        self.assertAlmostEqual(bs["measurements"]["N32_overlap_tps_with_bs"], 872.1, places=1)
+        clamp = exps["CAUSAL_CLAMP"]
+        self.assertEqual(clamp["resource_usage_sm86"]["smallops_attn_q8blk_w16_maskfree<1,1,0>"]["STACK"], 8)
+        self.assertAlmostEqual(clamp["measurements"]["131k_delta_pct"], -1.8, places=1)
+        self.assertAlmostEqual(clamp["measurements"]["131k_clamp1_prefill_tps"], 999.0, places=1)
+        self.assertAlmostEqual(clamp["measurements"]["131k_clamp0_prefill_tps"], 1017.2, places=1)
+        self.assertIn("LLAMA_ARG_BATCH=1536", clamp["reason"])
+        sliced = exps["u4_mul_mat_s8_sliced"]
+        self.assertIn("BK=64", sliced["configuration"])
+        self.assertIn("4-barrier", sliced["configuration"])
+        self.assertAlmostEqual(sliced["measurements"]["32k_delta_pct"], -22.2, places=1)
+        self.assertAlmostEqual(sliced["measurements"]["505k_delta_pct"], -19.3, places=1)
+        self.assertAlmostEqual(sliced["measurements"]["262k_n64_delta_pct"], -11.6, places=1)
+        self.assertAlmostEqual(sliced["measurements"]["524k_n128_delta_pct"], -17.7, places=1)
+        self.assertAlmostEqual(sliced["measurements"]["nsys_n64_262k_u4_total_ms"]["v044"], 46.60, places=2)
+        self.assertAlmostEqual(sliced["measurements"]["nsys_n64_262k_u4_total_ms"]["v050b"], 55.52, places=2)
+        mmq = exps["LLAMA_Q4U_0_stock_mmq"]
+        self.assertAlmostEqual(mmq["measurements"]["prefill_32k_n1_greedy_tps"], 1230.202, places=3)
+        self.assertIn("491-693", mmq["measurements"]["batched_range_tps"])
+        s8 = exps["GLIMMER_U4_S8_2_at_N32"]
+        self.assertAlmostEqual(s8["measurements"]["S8_2_n32_delta_vs_P3_pct"], -34.0, places=1)
+        self.assertAlmostEqual(s8["measurements"]["S8_2_n32_overlap_tps"], 624.5, places=1)
+        self.assertAlmostEqual(s8["measurements"]["P3_n32_overlap_tps"], 946.0, places=1)
+        self.assertIn("ncol=32", s8["reason"])
+        hoist = exps["HOIST_Q"]
+        self.assertAlmostEqual(hoist["measurements"]["cold_delta_pct"], -11.4, places=1)
+        self.assertAlmostEqual(hoist["measurements"]["cached_delta_pct"], -7.2, places=1)
+        self.assertEqual(hoist["resource_usage_sm86"]["hoist1_stack_bytes_range"], [112, 176])
+
+    def test_v044_520k_agentic_summary(self):
+        s = load_json("results/v044_rtx3090_520k_agentic_summary.json")
+        self.assertEqual(s["schema"], "glimmer-turbo-win/v044-rtx3090-520k-agentic-summary/v1")
+        self.assertEqual(s["hardware"], "RTX 3090 24 GB (sm_86, 262.50 W), Windows 11, native")
+        self.assertEqual(
+            s["config"],
+            "1m (-c 1048576 -np 8 -kvu, global q4_1/q4_1 + SWA q8_0/q8_0, DFlash tree16, "
+            "draft-n-parallel=4, busy-max=2, CPU vision, Meta T=1.0)",
+        )
+        self.assertEqual(s["tokenized_prompt_tokens"], 520000)
+        self.assertFalse(s["strict_pass"])
+        self.assertIn("final_turn_stop=false", s["strict_pass_note"])
+        run = s["run"]
+        self.assertEqual(run["turns"], 5)
+        self.assertEqual(run["sandbox_files"], 103)
+        self.assertTrue(run["prompt_exact_token_hit"])
+        self.assertEqual(run["token_delta"], 0)
+        self.assertEqual(run["pre_fix_tests_exit"], 1)
+        self.assertTrue(run["pre_fix_tests_failed_as_expected"])
+        self.assertEqual(run["total_wall_s"], 770.303)
+        self.assertEqual(run["vram_overall"], {"peak_used_mib": 23050.0, "min_free_mib": 1273.0})
+        turns = s["turn_by_turn"]
+        self.assertEqual([t["turn"] for t in turns], [0, 1, 2, 3, 4])
+        self.assertEqual([t["finish_reason"] for t in turns], ["tool_calls"] * 5)
+        self.assertEqual([t["wall_s"] for t in turns], [755.686, 2.07, 2.404, 2.167, 2.981])
+        self.assertEqual([t["prompt_tokens"] for t in turns], [521183, 521538, 522079, 522425, 522853])
+        self.assertEqual([t["new_tokens"] for t in turns], [521183, 354, 540, 345, 427])
+        self.assertEqual([t["cached_tokens"] for t in turns], [0, 521184, 521539, 522080, 522426])
+        self.assertEqual([t["cache_hit_ratio"] for t in turns], [0.0, 0.9993, 0.999, 0.9993, 0.9992])
+        self.assertEqual([round(t["ttft_s"], 5) for t in turns], [753.28142, 1.21462, 1.39327, 1.22886, 1.25668])
+        self.assertEqual([t["prefill_tps"] for t in turns], [691.884, 291.45, 387.579, 280.748, 339.783])
+        self.assertEqual([t["completion_tokens"] for t in turns], [337, 72, 79, 71, 178])
+        self.assertEqual([t["decode_tps"] for t in turns], [178.475, 194.684, 145.162, 183.053, 163.053])
+        self.assertEqual([t["draft_accept_rate"] for t in turns], [0.5922, 0.6095, 0.4533, 0.6, 0.5233])
+        self.assertEqual([t["tokens_per_step"] for t in turns], [9.629, 9.0, 7.182, 8.875, 8.476])
+        self.assertEqual([t["min_free_mib"] for t in turns], [1540.0, 1489.0, 1508.0, 1273.0, 1476.0])
+        tc = s["tool_calls"]
+        self.assertEqual((tc["total"], tc["strict_json_valid"], tc["args_valid"]), (6, 6, 6))
+        self.assertEqual(tc["hallucinated_paths"], [])
+        self.assertEqual([c["name"] for c in tc["calls"]],
+                         ["edit_file", "edit_file", "run_tests", "run_tests", "git_diff", "submit_answer"])
+        self.assertEqual([c["ok"] for c in tc["calls"]], [True, True, False, True, True, True])
+        self.assertTrue(all(c["args_json_valid"] for c in tc["calls"]))
+        ut = s["final_independent_unittest"]
+        self.assertEqual((ut["exit_code"], ut["tests_run"], ut["failures"], ut["errors"], ut["result"]),
+                         (0, 9, 0, 0, "OK"))
+        g = s["grading"]
+        self.assertFalse(g["strict_pass"])
+        self.assertEqual((g["gates_passed"], g["gates_total"]), (10, 11))
+        self.assertEqual(len(g["gates"]), 11)
+        self.assertEqual(g["gates"], {
+            "all_tool_json_valid": True, "used_tools": True, "no_hallucinated_paths": True,
+            "expected_files_changed": True, "no_unexpected_changes": True, "tests_pass_final": True,
+            "submit_answer_present": True, "final_turn_stop": False, "visible_summary_nonempty": True,
+            "summary_mentions_files": True, "summary_mentions_test_result": True,
+        })
+        self.assertEqual(g["final_finish_reason"], "tool_calls")
+        self.assertEqual(s["zeros"], {"ggml_assert": 0, "ctx_dft_pos_max_minus1": 0})
+        scan = s["server_log_scan"]
+        for k in ("ggml_assert", "ctx_dft_pos_max_minus1", "invalid_seq_id_agnostic",
+                  "failed_to_find_memory_slot", "failed_to_find_free_space",
+                  "failed_to_process_speculative_batch", "did_not_run_on_every_prefill_ubatch",
+                  "abort", "terminate_called", "crash"):
+            self.assertEqual(scan[k], 0, k)
+        self.assertEqual(scan["slot_tasks"], 5)
+        self.assertEqual(len(scan["draft_acceptance_logged"]), 5)
+        pc = s["portable_cpu_verification"]
+        self.assertIn("-DGGML_NATIVE=OFF", pc["build"])
+        db = pc["dumpbin_disasm_ggml_cpu_dll"]
+        self.assertEqual((db["lines"], db["zmm"], db["k_mask_k0_k7"], db["ymm"], db["xmm"]),
+                         (253074, 0, 0, 14044, 16781))
+        self.assertTrue(db["zero_avx512_verified"])
+        smoke = pc["zero_regression_smoke"]
+        s32 = smoke["single_32k_stream"]
+        self.assertEqual((s32["cold_prefill_tps"], s32["cold_decode_tps"], s32["cached_decode_tps"]),
+                         (1628.761, 260.661, 324.823))
+        self.assertEqual((s32["draft_n"], s32["draft_n_accepted"], s32["draft_accept_rate"]), (217, 112, 0.516))
+        self.assertEqual(s32["min_free_mib"], 3352.0)
+        self.assertEqual(s32["output_sha256"],
+                         "fcb8ff8b052c7b0e7074f92fc51224427ab326e6e1f75fecd43bedccbc38cc52")
+        self.assertEqual(s32["errors"], 0)
+        self.assertTrue(s32["baseline_hash_match"])
+        n64 = smoke["n64_pure_decode_262k"]
+        self.assertEqual((n64["prefill_tps"], n64["overlap_decode_tps"], n64["window_decode_tps"]),
+                         (1665.317, 1126.395, 759.56))
+        self.assertEqual((n64["per_stream_tps_mean"], n64["tpot_ms_p50"], n64["min_free_mib"]),
+                         (15.385, 63.539, 3447.0))
+        self.assertEqual((n64["n_ok"], n64["n_errors"], n64["all_ok"]), (64, 0, True))
+        self.assertEqual(smoke["server_log_scan"],
+                         {"ggml_assert": 0, "ctx_dft_pos_max_minus1": 0, "all_other_patterns": 0})
+
+    def test_v040_public_sanitized(self):
+        port_pat = "180" + "50"
+        use_pat = "use" + "castor"
+        apath_pat = "Ap" + "ath(?!etic)"
+        files = [ROOT / "README.md", ROOT / "RESULTS.md", ROOT / "proofs/verify_kernel_proofs.py",
+                 ROOT / "tests/test_repo.py"]
+        files += sorted((ROOT / "results").glob("*.json"))
+        files += sorted((ROOT / "patches").glob("*.patch"))
+        files += sorted((ROOT / "scripts").glob("*.ps1"))
+        for p in files:
+            text = p.read_text(encoding="utf-8", errors="replace")
+            self.assertNotRegex(text, port_pat, str(p))
+            self.assertNotRegex(text, use_pat, str(p))
+            self.assertNotRegex(text, apath_pat, str(p))
+        for name in ("colab_f16_kld_summary.json", "colab_gpqa100_ab_summary.json",
+                     "v044_rtx3090_concurrency_summary.json", "v044_rtx3090_prefill_decode_summary.json",
+                     "v044_rtx3090_1m_needle_summary.json", "v044_rejected_experiments_summary.json",
+                     "v044_rtx3090_520k_agentic_summary.json"):
+            m = load_json("results/MANIFEST.json")
+            self.assertIn(name, m["patches"] if name.endswith(".patch") else {e["file"] for e in m["results"]})
 
 
     def test_start_modes(self):
         s = (ROOT / "scripts/start.ps1").read_text(encoding="utf-8")
-        self.assertIn("ValidateSet('512k', '1m', '1m-q8k')", s)
-        self.assertIn("[string]$Mode = '512k'", s)
-        self.assertIn("'512k'   { $ctk = 'q8_0'; $ctv = 'q8_0'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '32' }", s)
-        self.assertIn("'1m'     { $ctk = 'q4_1'; $ctv = 'q4_1'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '16' }", s)
-        self.assertIn("'1m-q8k' { $ctk = 'q8_0'; $ctv = 'q4_1'; $ctks = 'q8_0'; $ctvs = 'q8_0'; $defaultTreeN = '16' }", s)
-        self.assertIn("if ($Ctx -le 0) { $Ctx = if ($Mode -eq '512k') { 524288 } else { 1048576 } }", s)
+        self.assertIn("ValidateSet('1m', '512k', 'batch64', 'batch128', '1m-q8k')", s)
+        self.assertIn("[string]$Mode = '1m'", s)
+        self.assertIn("[int]$Port = 18020", s)
+        self.assertIn("[int]$Np = 0", s)
+        self.assertIn("[int]$DraftNp = -1", s)
+        self.assertIn("[int]$SpecBusyMax = -1", s)
+        self.assertIn("[switch]$Kvu", s)
+        self.assertIn("Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2", s)
+        self.assertIn("Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0", s)
+        self.assertIn("Ctx = 262144; Np = 64; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2", s)
+        self.assertIn("Ctx = 524288; Np = 128; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $false", s)
+        self.assertIn("'--cache-type-k-swa', $ctks, '--cache-type-v-swa', $ctvs", s)
+        self.assertIn("'--spec-draft-n-parallel', \"$DraftNp\"", s)
+        self.assertIn("'--spec-busy-max', \"$SpecBusyMax\"", s)
+        self.assertIn("--no-mmproj-offload", s)
+        self.assertIn("--image-max-tokens', '4096'", s)
+        self.assertIn("'--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0'", s)
+        self.assertIn("$env:GLIMMER_MASKFREE_SKIP = if ($env:GLIMMER_MASKFREE_SKIP) { $env:GLIMMER_MASKFREE_SKIP } else { 'auto' }", s)
+        self.assertIn("$env:GLIMMER_U4_S8 = if ($env:GLIMMER_U4_S8) { $env:GLIMMER_U4_S8 } else { '1' }", s)
+        self.assertIn("$env:GLIMMER_S1_ATTN = if ($env:GLIMMER_S1_ATTN) { $env:GLIMMER_S1_ATTN } else { '1' }", s)
+        self.assertIn("$env:GLIMMER_W16_DBUF = if ($env:GLIMMER_W16_DBUF) { $env:GLIMMER_W16_DBUF } else { '0' }", s)
         self.assertIn("GLIMMER_Q8_ATTN", s)
         self.assertIn("GLIMMER_MASK_FREE", s)
-        self.assertIn("'-ctks', $ctks, '-ctvs', $ctvs", s)
         self.assertIn("[string]$CurrentDate = ''", s)
-        # through the environment: Windows PowerShell 5.1 strips the JSON's inner quotes from native arguments
+        # PR #2: through the environment (Windows PowerShell 5.1 strips the JSON's inner quotes from native arguments)
         self.assertIn("$env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS = $templateKwargs", s)
         self.assertNotIn("'--chat-template-kwargs', $templateKwargs", s)
         self.assertIn("current_date = $CurrentDate", s)
+        # follow-up: save/restore the caller's prior value in finally
+        self.assertIn("$hadTemplateKwargs = Test-Path Env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS", s)
+        self.assertIn("$prevTemplateKwargs = $env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS", s)
+        self.assertGreater(s.rindex("$env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS = $prevTemplateKwargs"),
+                           s.rindex("} finally {"))
+        self.assertGreater(s.rindex("Remove-Item Env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS -ErrorAction SilentlyContinue"),
+                           s.rindex("} finally {"))
+        # follow-up: batch128 has no drafter, so $Draft is required/resolved only when $hasDraft
+        self.assertIn("if ($hasDraft) { $required += $Draft }", s)
+        self.assertIn("$Exe, $Target, $Mmproj, $Template = @($Exe, $Target, $Mmproj, $Template)", s)
+        self.assertIn("if ($hasDraft) { $Draft = (Resolve-Path -LiteralPath $Draft).Path }", s)
+        self.assertNotIn("$Exe, $Target, $Draft, $Mmproj, $Template", s)
 
     def test_start_gpu_and_lora(self):
         s = (ROOT / "scripts/start.ps1").read_text(encoding="utf-8")
+        # PR #2 multi-GPU / LoRA support
         self.assertIn("[string]$Gpu = ''", s)
+        self.assertIn("if ($Gpu) { $env:CUDA_VISIBLE_DEVICES = $Gpu }", s)
         self.assertIn("$smiArgs += \"--id=$visibleGpu\"", s)
         self.assertIn("$env:CUDA_DEVICE_ORDER = 'PCI_BUS_ID'", s)
         self.assertIn("[string]$Lora = ''", s)
+        self.assertIn("[double]$LoraScale = 1.0", s)
         self.assertIn("'--lora-scaled', ((Split-Path -Leaf $Lora) + ':' + $scale)", s)
         self.assertIn("Push-Location (Split-Path -Parent $Lora)", s)
+        self.assertIn("if ($Lora) { Pop-Location }", s)
+        # follow-up guards: -1 / comma-list CUDA_VISIBLE_DEVICES, PathType Leaf, finite positive scale
+        self.assertIn("Where-Object { $_ -and $_ -ne '-1' }", s)
+        self.assertIn("if ($visibleTokens.Count -gt 1)", s)
+        self.assertIn("if ($cudaVisible -and -not $visibleGpu)", s)
+        self.assertIn("Test-Path -LiteralPath $Lora -PathType Leaf", s)
+        self.assertIn("[double]::IsNaN($LoraScale)", s)
+        self.assertIn("[double]::IsInfinity($LoraScale)", s)
+        self.assertIn("$LoraScale -le 0", s)
 
     def test_build_not_native(self):
         s = (ROOT / "scripts/build.ps1").read_text(encoding="utf-8")
         self.assertIn("-DGGML_NATIVE=OFF", s)
+        for flag in ("-DGGML_AVX512=OFF", "-DGGML_AVX512_VBMI=OFF", "-DGGML_AVX512_VNNI=OFF",
+                     "-DGGML_AVX512_BF16=OFF", "-DGGML_AVX_VNNI=OFF"):
+            self.assertIn(flag, s)
+        self.assertIn("glimmer-v040-1m-concurrency-sm86.patch", s)
+        self.assertIn("common\\parsers\\muse.cpp", s)
+        self.assertIn("max_rows = 256", s)
 
-    def test_docs_no_stale_strings_and_v030_values(self):
+    def test_docs_no_stale_strings_and_v040_values(self):
         docs = {name: (ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "RESULTS.md")}
         for name, text in docs.items():
-            for bad in ("18/20 = 90.0% strict", "vendor reference 90.91%", "~56.0 vs ~56.5"):
+            for bad in ("18/20 = 90.0% strict", "vendor reference 90.91%", "~56.0 vs ~56.5",
+                        "An earlier version of this README", "An earlier version of this file"):
                 self.assertNotIn(bad, text, f"{name}: stale string {bad!r}")
         readme = docs["README.md"]
         results = docs["RESULTS.md"]
         for token in (
-            "83/100", "83/88", "94.3%", "56.92", "60.79", "-6.37%",
-            "686.4", "223.5", "54.40", "52.88", "657.2",
-            "468.5", "58.0", "72.16", "856,289", "3,401", "2,005",
-            "1,021.7", "510.2", "9/10", "262.5 W",
-            EXPECTED["patches/glimmer-v030-longctx.patch"],
+            "1,616.2", "1,262.3", "702.8",
+            "1,059.2", "1,108.9", "1,243.4", "850.7",
+            "91/100", "92/100", "24/24", "960,230", "520,000",
+            "262.5 W", "-87.0%", "2.08 ms/step",
+            EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
             EXPECTED_RELEASE["sha256"],
+            EXPECTED_BINARIES["ggml-cuda.dll"][1],
+            EXPECTED_BINARIES["ggml-cpu.dll"][1],
         ):
-            self.assertIn(token, readme, f"README missing v0.3.0 fact {token!r}")
+            self.assertIn(token, readme, f"README missing v0.4.0 fact {token!r}")
         for token in (
+            "1,616.2", "1,262.3", "702.8",
+            "1,059.2", "1,108.9", "1,243.4", "850.7",
+            "91/100", "92/100", "960,230", "520,000",
+            "262.50 W", "-87.0%", "2.079 ms/step",
             "83/100", "83/88", "94.32%", "56.92 ms new against 60.79 ms old (-6.37%)",
-            "686.45", "223.50", "54.40 ms", "52.88 ms", "657.22",
-            "468.47", "57.96", "72.16 ms", "856,289", "3,401", "2,005", "1,021.7",
-            "9/10", "8/10", "262.50 W",
             EXPECTED["patches/glimmer-v030-longctx.patch"],
+            EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
             EXPECTED_RELEASE["sha256"],
         ):
-            self.assertIn(token, results, f"RESULTS missing v0.3.0 fact {token!r}")
+            self.assertIn(token, results, f"RESULTS missing v0.4.0/archive fact {token!r}")
 
     def test_public_files_no_forbidden_strings(self):
         path_pat = r"C:" + r"\\Users|D:" + r"\\LLM"

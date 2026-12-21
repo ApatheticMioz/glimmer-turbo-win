@@ -45,7 +45,7 @@ if (-not $SkipProxyDeps) {
 }
 Write-Host ''
 Write-Host 'Setup complete. Start the server with:'
-Write-Host '  powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 8080'
+Write-Host '  powershell -ExecutionPolicy Bypass -File scripts\start.ps1'
 Write-Host 'Mixed OpenAI/Anthropic compatibility endpoint:'
 Write-Host '  .venv-proxy\Scripts\python.exe ... automatically used with -ProxyPort 18020 (after installing proxy deps)'
 Write-Host '  powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPort 18020'

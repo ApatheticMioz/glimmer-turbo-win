@@ -1,0 +1,290 @@
+{
+  "schema": "glimmer-turbo-win/v044-rtx3090-520k-agentic-summary/v1",
+  "hardware": "RTX 3090 24 GB (sm_86, 262.50 W), Windows 11, native",
+  "config": "1m (-c 1048576 -np 8 -kvu, global q4_1/q4_1 + SWA q8_0/q8_0, DFlash tree16, draft-n-parallel=4, busy-max=2, CPU vision, Meta T=1.0)",
+  "tokenized_prompt_tokens": 520000,
+  "strict_pass": false,
+  "strict_pass_note": "strict_pass=false only because final_turn_stop=false: turn 4 ended on the submit_answer tool call (finish_reason=tool_calls) rather than a prose stop turn; all task-outcome gates passed (both expected files changed, 6/6 strict-JSON tool calls, independent final unittest 9/9 OK).",
+  "run": {
+    "turns": 5,
+    "sandbox_files": 103,
+    "prompt_exact_token_hit": true,
+    "token_delta": 0,
+    "prompt_token_sha256": "a1a3a81ebfe03d471d74db824c12c1a92c199e0f5b8e40de1bb1c24cf5f4d409",
+    "pre_fix_tests_exit": 1,
+    "pre_fix_tests_failed_as_expected": true,
+    "total_wall_s": 770.303,
+    "vram_overall": {
+      "peak_used_mib": 23050.0,
+      "min_free_mib": 1273.0
+    },
+    "max_power_w": 262.57,
+    "max_temp_c": 62.0
+  },
+  "turn_by_turn": [
+    {
+      "turn": 0,
+      "finish_reason": "tool_calls",
+      "wall_s": 755.686,
+      "prompt_tokens": 521183,
+      "new_tokens": 521183,
+      "cached_tokens": 0,
+      "cache_hit_ratio": 0.0,
+      "ttft_s": 753.28142,
+      "prefill_tps": 691.884,
+      "completion_tokens": 337,
+      "decode_tps": 178.475,
+      "server_decode_tps": 177.945,
+      "draft_accept_rate": 0.5922,
+      "draft_n": 510,
+      "draft_n_accepted": 302,
+      "tokens_per_step": 9.629,
+      "min_free_mib": 1540.0,
+      "peak_used_mib": 22783.0,
+      "max_power_w": 262.57,
+      "max_temp_c": 62.0
+    },
+    {
+      "turn": 1,
+      "finish_reason": "tool_calls",
+      "wall_s": 2.07,
+      "prompt_tokens": 521538,
+      "new_tokens": 354,
+      "cached_tokens": 521184,
+      "cache_hit_ratio": 0.9993,
+      "ttft_s": 1.21462,
+      "prefill_tps": 291.45,
+      "completion_tokens": 72,
+      "decode_tps": 194.684,
+      "server_decode_tps": 191.98,
+      "draft_accept_rate": 0.6095,
+      "draft_n": 105,
+      "draft_n_accepted": 64,
+      "tokens_per_step": 9.0,
+      "min_free_mib": 1489.0,
+      "peak_used_mib": 22834.0,
+      "max_power_w": 239.86,
+      "max_temp_c": 59.0
+    },
+    {
+      "turn": 2,
+      "finish_reason": "tool_calls",
+      "wall_s": 2.404,
+      "prompt_tokens": 522079,
+      "new_tokens": 540,
+      "cached_tokens": 521539,
+      "cache_hit_ratio": 0.999,
+      "ttft_s": 1.39327,
+      "prefill_tps": 387.579,
+      "completion_tokens": 79,
+      "decode_tps": 145.162,
+      "server_decode_tps": 143.325,
+      "draft_accept_rate": 0.4533,
+      "draft_n": 150,
+      "draft_n_accepted": 68,
+      "tokens_per_step": 7.182,
+      "min_free_mib": 1508.0,
+      "peak_used_mib": 22815.0,
+      "max_power_w": 242.26,
+      "max_temp_c": 60.0
+    },
+    {
+      "turn": 3,
+      "finish_reason": "tool_calls",
+      "wall_s": 2.167,
+      "prompt_tokens": 522425,
+      "new_tokens": 345,
+      "cached_tokens": 522080,
+      "cache_hit_ratio": 0.9993,
+      "ttft_s": 1.22886,
+      "prefill_tps": 280.748,
+      "completion_tokens": 71,
+      "decode_tps": 183.053,
+      "server_decode_tps": 180.475,
+      "draft_accept_rate": 0.6,
+      "draft_n": 105,
+      "draft_n_accepted": 63,
+      "tokens_per_step": 8.875,
+      "min_free_mib": 1273.0,
+      "peak_used_mib": 23050.0,
+      "max_power_w": 235.0,
+      "max_temp_c": 59.0
+    },
+    {
+      "turn": 4,
+      "finish_reason": "tool_calls",
+      "wall_s": 2.981,
+      "prompt_tokens": 522853,
+      "new_tokens": 427,
+      "cached_tokens": 522426,
+      "cache_hit_ratio": 0.9992,
+      "ttft_s": 1.25668,
+      "prefill_tps": 339.783,
+      "completion_tokens": 178,
+      "decode_tps": 163.053,
+      "server_decode_tps": 162.137,
+      "draft_accept_rate": 0.5233,
+      "draft_n": 300,
+      "draft_n_accepted": 157,
+      "tokens_per_step": 8.476,
+      "min_free_mib": 1476.0,
+      "peak_used_mib": 22847.0,
+      "max_power_w": 243.3,
+      "max_temp_c": 59.0
+    }
+  ],
+  "tool_calls": {
+    "total": 6,
+    "strict_json_valid": 6,
+    "args_valid": 6,
+    "hallucinated_paths": [],
+    "calls": [
+      {
+        "turn": 0,
+        "name": "edit_file",
+        "ok": true,
+        "args_json_valid": true,
+        "file": "glimmer_kv/geometry.py"
+      },
+      {
+        "turn": 0,
+        "name": "edit_file",
+        "ok": true,
+        "args_json_valid": true,
+        "file": "glimmer_kv/slot_budget.py"
+      },
+      {
+        "turn": 1,
+        "name": "run_tests",
+        "ok": false,
+        "args_json_valid": true,
+        "note": "wrong target semantic; harness prepended target to -m unittest (self-corrected at turn 2)"
+      },
+      {
+        "turn": 2,
+        "name": "run_tests",
+        "ok": true,
+        "args_json_valid": true,
+        "note": "discover -s tests -v, exit 0, 9 tests OK"
+      },
+      {
+        "turn": 3,
+        "name": "git_diff",
+        "ok": true,
+        "args_json_valid": true,
+        "note": "valid unified diff for the two changed files"
+      },
+      {
+        "turn": 4,
+        "name": "submit_answer",
+        "ok": true,
+        "args_json_valid": true,
+        "note": "accepted=true, submission_recorded=true"
+      }
+    ]
+  },
+  "final_independent_unittest": {
+    "command": "python -m unittest discover -s tests -v",
+    "exit_code": 0,
+    "tests_run": 9,
+    "failures": 0,
+    "errors": 0,
+    "result": "OK"
+  },
+  "changed_files": [
+    "glimmer_kv/geometry.py",
+    "glimmer_kv/slot_budget.py"
+  ],
+  "expected_fix_files": [
+    "glimmer_kv/geometry.py",
+    "glimmer_kv/slot_budget.py"
+  ],
+  "grading": {
+    "strict_pass": false,
+    "gates_passed": 10,
+    "gates_total": 11,
+    "gates": {
+      "all_tool_json_valid": true,
+      "used_tools": true,
+      "no_hallucinated_paths": true,
+      "expected_files_changed": true,
+      "no_unexpected_changes": true,
+      "tests_pass_final": true,
+      "submit_answer_present": true,
+      "final_turn_stop": false,
+      "visible_summary_nonempty": true,
+      "summary_mentions_files": true,
+      "summary_mentions_test_result": true
+    },
+    "final_finish_reason": "tool_calls",
+    "visible_summary": "Fixed two off-by-one formulas: unified SWA pool in geometry.py now uses 2048*n_seq_max+512 (was n_seq_max-1), and max_tree_rows in slot_budget.py now uses n_slots*(n_max+1) for root+children (was n_slots*n_max), which also fixes logits_bytes. All 9 tests pass.",
+    "note": "strict_pass=false only because final_turn_stop=false: turn 4 ended on the submit_answer tool call (finish_reason=tool_calls) rather than a prose stop turn; all task-outcome gates passed."
+  },
+  "server_log_scan": {
+    "ggml_assert": 0,
+    "ctx_dft_pos_max_minus1": 0,
+    "invalid_seq_id_agnostic": 0,
+    "failed_to_find_memory_slot": 0,
+    "failed_to_find_free_space": 0,
+    "failed_to_process_speculative_batch": 0,
+    "did_not_run_on_every_prefill_ubatch": 0,
+    "abort": 0,
+    "terminate_called": 0,
+    "crash": 0,
+    "slot_tasks": 5,
+    "draft_acceptance_logged": [
+      {"turn": 0, "accepted": 302, "generated": 510, "rate": 0.59216, "mean_len": 9.88},
+      {"turn": 1, "accepted": 64, "generated": 105, "rate": 0.60952, "mean_len": 10.14},
+      {"turn": 2, "accepted": 68, "generated": 150, "rate": 0.45333, "mean_len": 7.8},
+      {"turn": 3, "accepted": 63, "generated": 105, "rate": 0.6, "mean_len": 10.0},
+      {"turn": 4, "accepted": 157, "generated": 300, "rate": 0.52333, "mean_len": 8.85}
+    ]
+  },
+  "zeros": {
+    "ggml_assert": 0,
+    "ctx_dft_pos_max_minus1": 0
+  },
+  "portable_cpu_verification": {
+    "build": "Release, MSVC 19.44 (14.44.35207), CUDA 13.1.80, CMake 3.31.6, CMAKE_CUDA_ARCHITECTURES=86, -DGGML_NATIVE=OFF with explicit AVX-512/VBMI/VNNI/BF16/AVX-VNNI OFF (AVX2/FMA/F16C/BMI2 only)",
+    "dumpbin_disasm_ggml_cpu_dll": {
+      "lines": 253074,
+      "zmm": 0,
+      "k_mask_k0_k7": 0,
+      "ymm": 14044,
+      "xmm": 16781,
+      "zero_avx512_verified": true
+    },
+    "zero_regression_smoke": {
+      "single_32k_stream": {
+        "config": "1M -c 1048576 -np 1 -kvu, q4_1 global + SWA q8_0, 128 out, DFlash alive, vision CPU",
+        "cold_prefill_tps": 1628.761,
+        "cold_decode_tps": 260.661,
+        "cached_decode_tps": 324.823,
+        "draft_n": 217,
+        "draft_n_accepted": 112,
+        "draft_accept_rate": 0.516,
+        "min_free_mib": 3352.0,
+        "output_sha256": "fcb8ff8b052c7b0e7074f92fc51224427ab326e6e1f75fecd43bedccbc38cc52",
+        "errors": 0,
+        "baseline_hash_match": true
+      },
+      "n64_pure_decode_262k": {
+        "config": "262144 -np 64 -kvu, q4_1 global + SWA q8_0, 128 prompt / 256 out, T=1.0, 1 repeat",
+        "prefill_tps": 1665.317,
+        "overlap_decode_tps": 1126.395,
+        "window_decode_tps": 759.56,
+        "per_stream_tps_mean": 15.385,
+        "tpot_ms_p50": 63.539,
+        "min_free_mib": 3447.0,
+        "n_ok": 64,
+        "n_errors": 0,
+        "all_ok": true
+      },
+      "server_log_scan": {
+        "ggml_assert": 0,
+        "ctx_dft_pos_max_minus1": 0,
+        "all_other_patterns": 0
+      }
+    }
+  }
+}
