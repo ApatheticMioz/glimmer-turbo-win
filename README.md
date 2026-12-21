@@ -101,7 +101,7 @@ Every rejected kernel and serving experiment is logged with exact `cuobjdump`/`n
 
 ### Prebuilt Binaries (v0.4.1)
 
-Download `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest):
+Download `glimmer-turbo-win-cu131-sm86.zip` from the [v0.4.1 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.4.1). The checksums below apply to that release.
 
 - **Asset:** `glimmer-turbo-win-cu131-sm86.zip` (local build `glimmer-turbo-win-cu131-sm86-v0.4.1.zip`), **64,603,895 B**, SHA-256 `f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3`
 - **Key binaries inside `llama.cpp\build\bin\` (11 files, no NVIDIA runtime DLLs):**
