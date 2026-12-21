@@ -134,9 +134,27 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Mode 1m-q8k -Port 80
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 8080 -Np 2 -Kvu
 ```
 
-`start.ps1` takes `-Mode` (`512k` default, `1m`, `1m-q8k`), `-Ctx` (default depends on mode: 524288 or 1048576), `-Np`, `-Kvu`, `-GpuVision`, `-MinFreeMiB` (default 20480), `-ModelDir`, `-BuildDir`, `-SkipGuard` and `-CurrentDate` (defaults to the launch date). It sets `GLIMMER_Q8_ATTN=1`, `GLIMMER_MASK_FREE=1`, `SPEC_TREE_N=32` (512k) or `16` (1m modes) unless overridden by environment variables, and passes `-ctk/-ctv/-ctks/-ctvs` for the chosen hybrid KV types. With `-Np 2 -Kvu` the tree path falls back to plain DFlash-2 drafting; prompt sharing between slots is off for sliding-window models without `--swa-full`, which is the llama.cpp behaviour. The server exposes `muse-glimmer-1.5-30b` as its model name. There is no API key and the server binds localhost only.
+`start.ps1` takes `-Mode` (`512k` default, `1m`, `1m-q8k`), `-Ctx` (default depends on mode: 524288 or 1048576), `-Np`, `-Kvu`, `-GpuVision`, `-MinFreeMiB` (default 20480), `-ModelDir`, `-BuildDir`, `-SkipGuard`, `-CurrentDate` (defaults to the launch date), `-Gpu` and `-Lora` / `-LoraScale` (see below). It sets `GLIMMER_Q8_ATTN=1`, `GLIMMER_MASK_FREE=1`, `SPEC_TREE_N=32` (512k) or `16` (1m modes) unless overridden by environment variables, and passes `-ctk/-ctv/-ctks/-ctvs` for the chosen hybrid KV types. With `-Np 2 -Kvu` the tree path falls back to plain DFlash-2 drafting; prompt sharing between slots is off for sliding-window models without `--swa-full`, which is the llama.cpp behaviour. The server exposes `muse-glimmer-1.5-30b` as its model name. There is no API key and the server binds localhost only.
 
 The template puts `Current date: <date>.` in the system prompt. That is inside the cached prefix, so if the date changes at midnight llama-server re-prefills the whole prompt. `start.ps1` pins `current_date` once at launch with `--chat-template-kwargs`, which keeps the cache alive across midnight; the date stays at the launch day until the server restarts. Pass `-CurrentDate 2026-12-20` to reproduce the prompt hashes in [RESULTS.md](RESULTS.md), or send `chat_template_kwargs: {"current_date": "..."}` on a raw API request (requests can override the pinned value).
+
+### More than one GPU
+
+`-Gpu 1` runs on nvidia-smi card 1 (an index or a GPU UUID). It sets `CUDA_VISIBLE_DEVICES`, sets `CUDA_DEVICE_ORDER=PCI_BUS_ID` for an index so CUDA and nvidia-smi count the cards the same way, and points the free-VRAM guard at that card. Setting `CUDA_VISIBLE_DEVICES` yourself does the same. Without either, the guard reads card 0. Tested with an RTX 3090 on a chipset x4 slot next to an RTX 4080 as card 0.
+
+### LoRA adapters
+
+`-Lora path\adapter.gguf -LoraScale 1.1` loads an adapter at a set strength. llama-server's `--lora-scaled FILE:SCALE` splits at the first colon, so a path with a drive letter fails; `start.ps1` runs llama-server from the adapter's folder and passes only the file name. Plain `--lora` after the other arguments works with a full path but always uses strength 1.0.
+
+A rank-1 adapter keeps the Q4U speed: the fused U4 kernels apply it in the same pass. Measured with AtomicChat's rank-1 refusal-direction adapter (`Muse-Glimmer-1.5-30B-Uncensored-LoRA.gguf` from `AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF`) at strength 1.1, 131,072 context, otherwise 512k-mode settings, RTX 3090 at 250 W, Windows 11, 4 code and explanation prompts of 1,200 to 2,500 tokens and 4 creative-writing runs:
+
+| Target | code and explanations | creative writing |
+|---|---|---|
+| Meta INT4, no adapter | 193 to 244 tok/s | 96 to 103 tok/s |
+| Meta INT4 + rank-1 adapter at 1.1 | 204 to 225 tok/s (one run 109) | 99 to 122 tok/s |
+| AtomicChat's baked Q4_K_M (no Q4U, Unsloth Q4_K_M drafter) | 109 to 132 tok/s | 54 to 98 tok/s |
+
+A re-quantized file loses Q4U (its Q4_K blocks are not uniform), so on this build an adapter on the INT4 target is the faster route. AtomicChat measured the adapter on the standard GGUFs, not this INT4 target; in a three-prompt spot check it stopped the refusals on adult fiction, but a request for a real drug synthesis still got a deliberately vague answer.
 
 ### Compatibility proxy
 
@@ -153,6 +171,8 @@ I kept five captured request bodies from a local legacy client and replayed them
 - The first request with an image takes about 12 s: the vision projector runs on the CPU by default. `-GpuVision` is faster but tight at 512K.
 - A fresh 512K prompt takes 10-15 minutes: cold prefill at this length is compute-bound and ran at about 657-686 tok/s with v0.3.0. Reusing the slot cache or lowering `-Ctx` is much cheaper.
 - `scripts/start.ps1` refuses to start when free VRAM is below `-MinFreeMiB` or one of the ports is busy.
+- `llama-server.exe` exits at once with no output, and the Windows Application log shows exception 0xc000001d in `ggml-cpu.dll`: the CPU backend was built for AVX-512 and this CPU has none (Intel 12th to 14th gen desktop chips, for example). `build.ps1` now builds with `-DGGML_NATIVE=OFF`; for an older zip, rebuild only the `ggml-cpu` target with that flag and replace the DLL.
+- `parse error ... last read: '{c'` on `--chat-template-kwargs`: an older `start.ps1` under Windows PowerShell 5.1. It now passes the JSON through `LLAMA_ARG_CHAT_TEMPLATE_KWARGS`.
 
 ## Limits
 
