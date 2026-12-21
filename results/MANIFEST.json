@@ -553,8 +553,8 @@
     },
     {
       "file": "v044_rtx3090_1m_needle_summary.json",
-      "bytes": 5539,
-      "sha256": "6c16d835051af79157192c0bebc1461e0dbb6c568c1cc5ec335331cbc9de105a"
+      "bytes": 5379,
+      "sha256": "0af04d7b92dac4eacc4f975ff9956dcff2473a9e5a1d6ade0a40a53f79c70e5e"
     },
     {
       "file": "v044_rtx3090_520k_agentic_summary.json",
@@ -563,13 +563,13 @@
     },
     {
       "file": "v044_rtx3090_concurrency_summary.json",
-      "bytes": 26569,
-      "sha256": "4b1b7fd3704d929dff7ec9ed63f7dc34fc55c97a6c2ed3c55eb75713a6f3c1b0"
+      "bytes": 25659,
+      "sha256": "cbec553b2b65c8c55fc1f0a1f462ec88665258197e8076de1c09e0888557cf8f"
     },
     {
       "file": "v044_rtx3090_prefill_decode_summary.json",
-      "bytes": 13316,
-      "sha256": "a7128fb1e106cf998741794c46807f54ab9ce98f1a31e6e1f74439105326b509"
+      "bytes": 12815,
+      "sha256": "f3e555857554af31a5bd472a4acc0b1b90f0cff72580b81c0e66fcd6a61e1046"
     },
     {
       "file": "vision_cpu_mmproj.json",
