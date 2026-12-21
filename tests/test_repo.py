@@ -265,8 +265,23 @@ class RepoTests(unittest.TestCase):
         self.assertIn("GLIMMER_MASK_FREE", s)
         self.assertIn("'-ctks', $ctks, '-ctvs', $ctvs", s)
         self.assertIn("[string]$CurrentDate = ''", s)
-        self.assertIn("'--chat-template-kwargs', $templateKwargs", s)
+        # through the environment: Windows PowerShell 5.1 strips the JSON's inner quotes from native arguments
+        self.assertIn("$env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS = $templateKwargs", s)
+        self.assertNotIn("'--chat-template-kwargs', $templateKwargs", s)
         self.assertIn("current_date = $CurrentDate", s)
+
+    def test_start_gpu_and_lora(self):
+        s = (ROOT / "scripts/start.ps1").read_text(encoding="utf-8")
+        self.assertIn("[string]$Gpu = ''", s)
+        self.assertIn("$smiArgs += \"--id=$visibleGpu\"", s)
+        self.assertIn("$env:CUDA_DEVICE_ORDER = 'PCI_BUS_ID'", s)
+        self.assertIn("[string]$Lora = ''", s)
+        self.assertIn("'--lora-scaled', ((Split-Path -Leaf $Lora) + ':' + $scale)", s)
+        self.assertIn("Push-Location (Split-Path -Parent $Lora)", s)
+
+    def test_build_not_native(self):
+        s = (ROOT / "scripts/build.ps1").read_text(encoding="utf-8")
+        self.assertIn("-DGGML_NATIVE=OFF", s)
 
     def test_docs_no_stale_strings_and_v030_values(self):
         docs = {name: (ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "RESULTS.md")}
