@@ -200,7 +200,7 @@ if (-not (Select-String -LiteralPath (Join-Path $Source 'common\arg.cpp') -Patte
 if (-not (Select-String -LiteralPath (Join-Path $Source 'common\arg.cpp') -Pattern 'mmproj-vram-swap' -Quiet)) { throw 'v0.6.0 mmproj-vram-swap option missing' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\glimmer-prefill-w8a8.cu') -Pattern 'GLIMMER_W8A8_FUSE_DOWN' -Quiet)) { throw 'v0.6.0 W8A8 fused down missing' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\smallops.cu') -Pattern 'smallops_attn_q8blk_s1_cascade_shared' -Quiet)) { throw 'v0.6.0 cascade S1 kernel missing' }
-if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\smallops.cu') -Pattern 'GLIMMER_TREE_MASK_FREE' -Quiet)) { throw 'v0.6.0 mask-free tree attention missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-graph.cpp') -Pattern 'GLIMMER_TREE_MASK_FREE' -Quiet)) { throw 'v0.6.0 mask-free tree attention missing' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\bf16.cu') -Pattern 'ggml_nrows\(x\) <= 128' -Quiet)) { throw 'v0.6.0 bf16 128-row fast path missing' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'common\common.cpp') -Pattern 'GLIMMER_PINNED_CACHE_MB' -Quiet)) { throw 'v0.6.0 GLIMMER_PINNED_CACHE_MB handling missing' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-kv-cache.cpp') -Pattern 'ggml_backend_buffer_is_host\(layer\.k->buffer\)' -Quiet)) {

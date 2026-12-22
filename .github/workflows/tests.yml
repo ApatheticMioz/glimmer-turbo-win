@@ -60,7 +60,7 @@ jobs:
             @('ggml/src/ggml-cuda/hidraft.cu','GLIMMER_HIDRAFT_HOST_MB'),
             @('ggml/src/ggml-cuda/u4.cu','GLIMMER_U4_P2'),
             @('ggml/src/ggml-cuda/smallops.cu','smallops_attn_q8blk_s1_cascade_shared'),
-            @('ggml/src/ggml-cuda/smallops.cu','GLIMMER_TREE_MASK_FREE'),
+            @('src/llama-graph.cpp','GLIMMER_TREE_MASK_FREE'),
             @('ggml/src/ggml-cuda/bf16.cu','ggml_nrows(x) <= 128'),
             @('tests/CMakeLists.txt','test-q4u-w8a8.cpp')
           )
