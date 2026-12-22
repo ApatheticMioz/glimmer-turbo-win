@@ -1,6 +1,7 @@
 import hashlib
 import json
 import pathlib
+import py_compile
 import re
 import subprocess
 import sys
@@ -14,26 +15,27 @@ EXPECTED = {
     "patches/glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
     "patches/glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33",
     "patches/glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d",
+    "patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.4.1",
+    "release": "v0.6.0",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.4.1.zip",
-    "bytes": 64603895,
-    "sha256": "f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.6.0.zip",
+    "bytes": 65548932,
+    "sha256": "ac22208c349a69af46cbfa8cb525ab917ec404c1f534a50793b15415c03f5707",
 }
 EXPECTED_BINARIES = {
-    "ggml-base.dll": (745984, "bebc2c5cd7986d86cbce61fa5bfd1d92f091bac9a4ccf24b0d5d2d32af6cee22"),
-    "ggml-cpu.dll": (1147392, "8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349"),
-    "ggml-cuda.dll": (71075840, "868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848"),
-    "ggml.dll": (61440, "d18b992ac9aeac82d3349b97131465a747e852e076b4b09a44df33340e663117"),
-    "llama-common.dll": (9859584, "0b960374af37d6e68342fa53358eb5b51604242885bca263748c7ff64f6b2854"),
-    "llama-perplexity-impl.dll": (346112, "0224d691b9c04da11c13ed89f277a45840d431d263f7b32c8a6a784efa9f22d1"),
-    "llama-perplexity.exe": (11264, "86487d76035f9b2c0fe78ca46bd5e3ec0b11455d774f9d8c7a1ade4b826a9f88"),
-    "llama-server-impl.dll": (7795712, "234cfbb6a82cf5747dad095087bdda0ed0e27c76167b851113a2f96b29beb867"),
-    "llama-server.exe": (11264, "86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897"),
-    "llama.dll": (3876864, "377f5146410b57d560846125f7572b24d6abd1c304bf175284e2c11735a12958"),
-    "mtmd.dll": (4306432, "529408f69335d12a83fc1547d7f3cca8aeab5df357d1945867d6673891a33311"),
+    "ggml-base.dll": (748544, "4592d8f7733594984775129e8b6a5b02db03e87ad631b8c631a5744685065543"),
+    "ggml-cpu.dll": (1147392, "4efd674ba62c64dcfc44d454eef94e23b5b9f0d665b793dc1de8a1ef716d8cbf"),
+    "ggml-cuda.dll": (72097280, "fd7d493bcbf0428c1ae5b46a83b55a9262cf0f22709f03ba8e21f8e2e9adb1f2"),
+    "ggml.dll": (61440, "36dab003d270121d3b5530a26a25ae99a336c5ed3a827f71c40b2cd4bc1400ef"),
+    "llama-common.dll": (9987584, "c11c9c016a1afa2c6a7bbf133d55b068eeb60d0c81b50534a27a1f46b1bf9432"),
+    "llama-perplexity-impl.dll": (346112, "d9083d4840ef49f660bf64f0e8b25d5804a878b2ac1482e76f3944b6056cf991"),
+    "llama-perplexity.exe": (11264, "9f6585a91546033b85ed2bd6c60675cfdf204b15f9c275a75d5a6228ccf3fa5e"),
+    "llama-server-impl.dll": (7802880, "86ec0a28ff46946bba8ffbe56a049441cae19a821993d498f733c362d31a4bf2"),
+    "llama-server.exe": (11264, "0b7d13faf865d301638adeded89c133996f592ba30f0758ea24bfaec6d0c09c8"),
+    "llama.dll": (3905536, "f062c26b51e6b344045c0a8e8a3d5ddc40a7268418fba0576817e9443979ace0"),
+    "mtmd.dll": (4339712, "e9c96d626ed0b2dec6698ac136c7d310436034f00cb485fa9d16bd49d9b9ac8f"),
 }
 
 
@@ -63,11 +65,11 @@ class RepoTests(unittest.TestCase):
             self.assertEqual(m["binaries"][name]["bytes"], size, name)
             self.assertEqual(m["binaries"][name]["sha256"], sha, name)
         self.assertEqual(m["binaries"]["ggml-cuda.dll"]["sha256"],
-                         "868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848")
+                         EXPECTED_BINARIES["ggml-cuda.dll"][1])
         self.assertEqual(m["binaries"]["ggml-cpu.dll"]["sha256"],
-                         "8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349")
+                         EXPECTED_BINARIES["ggml-cpu.dll"][1])
         self.assertEqual(m["binaries"]["llama-common.dll"]["sha256"],
-                         "0b960374af37d6e68342fa53358eb5b51604242885bca263748c7ff64f6b2854")
+                         EXPECTED_BINARIES["llama-common.dll"][1])
         listed = set()
         entry_by_file = {}
         for e in m["results"]:
@@ -103,20 +105,120 @@ class RepoTests(unittest.TestCase):
             self.assertEqual(details[name]["bytes"], len(data))
             self.assertEqual(hashlib.sha256(data).hexdigest(), sha)
             self.assertIn(sha, s)
-        self.assertIn("smallops.cu'         = 'dd98ae7ed4ff125b87f0ceb0db58d66489b33d1127f9bbf8eddc70e6f3a3ff64'", s)
+        self.assertIn("smallops.cu'             = '8ec42e881b937634655bb0a3d425fdf96b037a112ab052f718efc85d8681b1ae'", s)
+        self.assertIn("smallops-fattn.cuh'      = 'dee3f84edc39d33869156f52e44ccd3591124e4219f0a5504d7f2f9d05fc9e52'", s)
+        self.assertIn("u4.cu'                   = 'bf5901ea81f9b63ad5b630e6b4235795afd465a7d7ae5cac5ba7df04430b5a1f'", s)
+        self.assertIn("glimmer-prefill-w8a8.cu' = 'ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451'", s)
+        self.assertIn("hidraft.cu'              = '22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8'", s)
         self.assertIn("cache-type-k-swa", s)
         self.assertIn("glimmer-v030-longctx.patch", s)
         self.assertIn("glimmer-nothink-parser.patch", s)
         self.assertIn("glimmer-v040-1m-concurrency-sm86.patch", s)
         self.assertIn("glimmer-v041-compact-mask-guards.patch", s)
+        self.assertIn("glimmer-v060-w8a8-hidraft-maskfree-swarm.patch", s)
         self.assertLess(s.index("glimmer-v030-longctx.patch"), s.index("glimmer-nothink-parser.patch"))
         self.assertLess(s.index("glimmer-nothink-parser.patch"), s.index("glimmer-v040-1m-concurrency-sm86.patch"))
         self.assertLess(s.index("glimmer-v040-1m-concurrency-sm86.patch"), s.index("glimmer-v041-compact-mask-guards.patch"))
+        self.assertLess(s.index("glimmer-v041-compact-mask-guards.patch"), s.index("glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"))
         self.assertIn(EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"], s)
         self.assertIn(EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"], s)
+        self.assertIn(EXPECTED["patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"], s)
+        for marker in (r"common\spec-ze.h", r"common\spec-dfork-pmi.h", r"common\spec-suffix-v5.h",
+                       r"ggml\src\ggml-cuda\hidraft.cu", "prefill-batch-size", "mmproj-vram-swap",
+                       "GLIMMER_W8A8_FUSE_DOWN", "smallops_attn_q8blk_s1_cascade_shared",
+                       "GLIMMER_TREE_MASK_FREE", r"ggml_nrows\(x\) <= 128", "GLIMMER_PINNED_CACHE_MB"):
+            self.assertIn(marker, s, marker)
         self.assertIn("common\\parsers\\muse.cpp", s)
         self.assertIn("max_rows = 256", s)
         self.assertIn("ggml_backend_buffer_is_host", s)
+
+    def test_v060_patch_scope(self):
+        p = ROOT / "patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"
+        data = p.read_bytes()
+        self.assertNotIn(b"\r", data)
+        patch = data.decode("utf-8")
+        self.assertEqual(patch.count("diff --git "), 66)
+        self.assertEqual(patch.count("new file mode 100644"), 12)
+        for new in ("common/spec-dfork-pmi.h", "common/spec-suffix-v5.h", "common/spec-ze.h",
+                    "ggml/include/ggml-hidraft.h", "ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu",
+                    "ggml/src/ggml-cuda/hidraft.cu", "ggml/src/ggml-cuda/hidraft.cuh",
+                    "src/llama-hidraft-state.h", "src/llama-hidraft.cpp", "src/llama-hidraft.h",
+                    "tests/test-q4u-w8a8.cpp", "tests/test-spec-suffix-v5.cpp"):
+            self.assertIn(f"+++ b/{new}", patch)
+        for marker in ("--prefill-batch-size", "--mmproj-vram-swap",
+                       "GLIMMER_PINNED_CACHE_MB", "GLIMMER_HIDRAFT_HOST_MB",
+                       "GLIMMER_TREE_MASK_FREE", "GLIMMER_W8A8_FUSE_DOWN",
+                       "common_ze_exp_race_draw", "common_pmi_rescore_row",
+                       "common_suffix_drafter_v5", "common_spec_budget_for_batch",
+                       "smallops_attn_q8blk_s1_cascade_shared", "ggml_nrows(x) <= 128"):
+            self.assertIn(marker, patch)
+        for line in patch.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                self.assertEqual(line.rstrip("\n"), line.rstrip(),
+                                 "trailing whitespace in added patch line")
+        for bad in ("C:" + "\\Users", "D:" + "\\LLM", "D:" + "/LLM",
+                    "v044_harness", "test_hmma", "180" + "50"):
+            self.assertNotIn(bad, patch)
+        self.assertNotRegex(patch, "Ap" + "ath(?!etic)")
+        self.assertNotRegex(patch, "(?i)" + "cas" + "tor")
+
+    def test_v060_summary_schema(self):
+        d = load_json("results/v060_rtx3090_full_summary.json")
+        self.assertEqual(d["release"], "v0.6.0")
+        self.assertEqual(d["portable_cpu_check"]["ggml_cpu_avx512_zmm_instructions"], 0)
+        q = d["quality_gate_recommended_t1"]
+        self.assertEqual((q["gpqa_diamond_100"]["passed"], q["gpqa_diamond_100"]["total"]), (92, 100))
+        self.assertEqual((q["humaneval_40"]["passed"], q["humaneval_40"]["total"]), (40, 40))
+        self.assertEqual((q["gsm8k_40"]["passed"], q["gsm8k_40"]["total"]), (39, 40))
+        self.assertTrue(all(q["niah_4depths"].values()))
+        self.assertTrue(q["vision_6checks"])
+        self.assertTrue(q["tool_call_5turn"])
+
+    def test_v050_python_assets_compile(self):
+        for rel in ("bench/fast_roi_bench.py", "tests/test_fast_roi_bench.py",
+                    "scripts/build_glimmer_pmi.py", "proofs/verify_cascade_lse.py",
+                    "proofs/verify_q4u_wht256.py", "proofs/verify_u4_p2_p1.py",
+                    "proofs/verify_ze_suffix.py"):
+            with self.subTest(file=rel):
+                py_compile.compile(str(ROOT / rel), doraise=True)
+
+    def test_v050_cpu_proofs_run(self):
+        cases = [
+            ("proofs/verify_cascade_lse.py", [],
+             ("PASS: cascade shared+private base-2 LSE merge", "max_abs_diff=")),
+            ("proofs/verify_q4u_wht256.py", [],
+             ("=== glimmer-prefill-w8a8 Q4_U proof script ===", "ALL CHECKS PASSED")),
+            ("proofs/verify_u4_p2_p1.py", [],
+             ("=== u4 P=2 / P=1 W4A4 accuracy & packing proof", "DONE")),
+            ("proofs/verify_ze_suffix.py", [],
+             ("=== ZE EXACTNESS ===", "=== SUFFIXDRAFTERV5 ===", "ALL TESTS PASSED")),
+            ("scripts/build_glimmer_pmi.py", ["--self-test"],
+             ("PASS GPMI v1 round-trip", "PASS MacKay-Peto PMI",
+              "PASS Eq. 4 rescoring", "PASS ZE losslessness",
+              "[self-test] ALL CHECKS PASSED")),
+        ]
+        for rel, args, markers in cases:
+            with self.subTest(file=rel):
+                r = subprocess.run([sys.executable, str(ROOT / rel), *args],
+                                   cwd=str(ROOT), capture_output=True, text=True,
+                                   timeout=180)
+                self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+                for marker in markers:
+                    self.assertIn(marker, r.stdout)
+
+    def test_fast_roi_bench_selftest(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tests/test_fast_roi_bench.py")],
+                           cwd=str(ROOT), capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
+        self.assertIn("ALL_TESTS_PASSED", r.stdout)
+        # The adapted test routes all JSON/PNG output to a TemporaryDirectory.
+        self.assertEqual(sorted(p.name for p in (ROOT / "tests").glob("unit_*")), [])
+        self.assertEqual(sorted(p.name for p in (ROOT / "tests").glob("test_compare_*")), [])
+        src = (ROOT / "tests/test_fast_roi_bench.py").read_text(encoding="utf-8")
+        self.assertIn('ROOT = Path(__file__).resolve().parents[1]', src)
+        self.assertIn('BENCH = ROOT / "bench"', src)
+        self.assertIn('SCRIPT = BENCH / "fast_roi_bench.py"', src)
+        self.assertIn("tempfile.TemporaryDirectory", src)
 
     def test_no_think_template_and_parser_patch(self):
         template = (ROOT / "config/glimmer-compat.jinja").read_text(encoding="utf-8")
@@ -624,7 +726,7 @@ class RepoTests(unittest.TestCase):
         self.assertIn("[int]$DraftNp = -1", s)
         self.assertIn("[int]$SpecBusyMax = -1", s)
         self.assertIn("[switch]$Kvu", s)
-        self.assertIn("Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2", s)
+        self.assertIn("Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0", s)
         self.assertIn("Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0", s)
         self.assertIn("Ctx = 262144; Np = 64; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2", s)
         self.assertIn("Ctx = 524288; Np = 128; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $false", s)
@@ -698,19 +800,25 @@ class RepoTests(unittest.TestCase):
         readme = docs["README.md"]
         results = docs["RESULTS.md"]
         for token in (
-            "1,616.2", "1,262.3", "702.8",
-            "1,059.2", "1,108.9", "1,243.4", "850.7",
-            "91/100", "92/100", "24/24", "960,230", "520,000",
-            "262.5 W", "-87.0%", "2.08 ms/step",
+            "1,947.0", "1,487.0", "775.0", "537.7",
+            "1,056.7", "358.5", "211.9", "85.6", "64.1",
+            "407.5", "729.1", "1,069.0", "1,139.6", "30.9 ms",
+            "92 / 100", "40 / 40", "39 / 40",
+            "262.5 W",
             EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
             EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"],
+            EXPECTED["patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"],
             EXPECTED_RELEASE["sha256"],
             EXPECTED_BINARIES["ggml-cuda.dll"][1],
             EXPECTED_BINARIES["ggml-cpu.dll"][1],
             EXPECTED_BINARIES["llama.dll"][1],
         ):
-            self.assertIn(token, readme, f"README missing v0.4.1 fact {token!r}")
+            self.assertIn(token, readme, f"README missing v0.6.0 fact {token!r}")
         for token in (
+            "1,947.0", "1,487.0", "775.0", "537.7",
+            "1,056.7", "358.5", "211.9", "85.6", "64.1",
+            "407.5", "729.1", "1,069.0", "1,139.6",
+            "92 / 100", "40 / 40", "39 / 40",
             "1,616.2", "1,262.3", "702.8",
             "1,059.2", "1,108.9", "1,243.4", "850.7",
             "91/100", "92/100", "960,230", "520,000",
@@ -719,9 +827,15 @@ class RepoTests(unittest.TestCase):
             EXPECTED["patches/glimmer-v030-longctx.patch"],
             EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
             EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"],
+            EXPECTED["patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"],
             EXPECTED_RELEASE["sha256"],
         ):
-            self.assertIn(token, results, f"RESULTS missing v0.4.0/archive fact {token!r}")
+            self.assertIn(token, results, f"RESULTS missing v0.6.0/archive fact {token!r}")
+        start = (ROOT / "scripts/start.ps1").read_text(encoding="utf-8")
+        for token in ("--mmproj-vram-swap", "--prefill-batch-size",
+                      "GLIMMER_U4_P2", "GLIMMER_PINNED_CACHE_MB",
+                      "GLIMMER_HIDRAFT_HOST_MB", "GLIMMER_TREE_MASK_FREE"):
+            self.assertIn(token, start)
 
     def test_public_files_no_forbidden_strings(self):
         path_pat = r"C:" + r"\\Users|D:" + r"\\LLM"
@@ -729,7 +843,11 @@ class RepoTests(unittest.TestCase):
         extra_path_pat = "Ap" + "ath(?!etic)"
         internal_peer_pat = r"(?i)\bpeer\s*[a-z0-9]|peerc\b"
         token_pat = "gh" + "o_[A-Za-z0-9]{10,}|github_" + "pat_[A-Za-z0-9_]{10,}|sk-" + "[A-Za-z0-9]{20,}"
-        files = [ROOT / "README.md", ROOT / "RESULTS.md", ROOT / "proofs/verify_kernel_proofs.py"]
+        files = [ROOT / "README.md", ROOT / "RESULTS.md", ROOT / "proofs/verify_kernel_proofs.py",
+                 ROOT / "tests/test_fast_roi_bench.py", ROOT / "scripts/build_glimmer_pmi.py"]
+        files += sorted((ROOT / "bench").glob("*.py"))
+        files += sorted((ROOT / "scripts").glob("*.py"))
+        files += sorted((ROOT / "proofs").glob("*.py"))
         files += sorted((ROOT / "results").glob("*.json"))
         files += sorted((ROOT / "patches").glob("*.patch"))
         files += sorted((ROOT / "scripts").glob("*.ps1"))

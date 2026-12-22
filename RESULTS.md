@@ -1,13 +1,44 @@
-# Measured Results — RTX 3090 24 GB, Windows 11 Native (v0.4.1 / v0.4.0 + Historical Archive)
+# Measured Results — RTX 3090 24 GB, Windows 11 Native (v0.6.0 + Historical Archive)
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
 MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. All native Windows speed
 and VRAM runs used a custom MSI Afterburner profile capped at **262.50 W** (`75%` power limit,
-undervolt curve, `+250 MHz` memory, fan curve) with CPU-offloaded vision (`--no-mmproj-offload --image-max-tokens 4096`),
-unless explicitly marked stock 350 W. Exact unquantized `f16/f16` KV KLD and paired single-binary
-GPQA-100 runs executed on a **Colab A100 40 GB Linux VM** and are strictly separated below.
+undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 350 W. Exact
+unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
+Linux VM** and are strictly separated below.
 
-**v0.4.1 Build (hotfix over v0.4.0):** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 6 incremental
+## v0.6.0 (Native Windows 11 RTX 3090, 262.50 W, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
+
+**Build:** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89`) plus the six v0.4.1 patches and `patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch` (`648,951 B`, SHA-256 `5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd`; 66 files: 54 modified + 12 new, LF-only, verified with `git apply --check --whitespace=error-all`). Portable non-AVX-512 CPU build (`-DGGML_NATIVE=OFF -DGGML_AVX512=OFF`; `dumpbin /disasm ggml-cpu.dll`: **`0` `zmm` instructions**).
+
+**Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.6.0.zip`, `65,548,932 B`, SHA-256 `ac22208c349a69af46cbfa8cb525ab917ec404c1f534a50793b15415c03f5707`).
+**Key binary SHA-256s:** `ggml-cuda.dll` `fd7d493bcbf0428c1ae5b46a83b55a9262cf0f22709f03ba8e21f8e2e9adb1f2`, `ggml-cpu.dll` `4efd674ba62c64dcfc44d454eef94e23b5b9f0d665b793dc1de8a1ef716d8cbf`, `llama.dll` `f062c26b51e6b344045c0a8e8a3d5ddc40a7268418fba0576817e9443979ace0`, `llama-common.dll` `c11c9c016a1afa2c6a7bbf133d55b068eeb60d0c81b50534a27a1f46b1bf9432`.
+
+**Verified Speed, Concurrency, Vision & Quality (`results/v060_rtx3090_full_summary.json`):**
+
+| Metric / Workload | `v0.6.0` (Recommended `T=1.0`) | `v0.4.1` Shipped / External Baseline |
+|---|---:|---|
+| **Code / Edit Burst (`M=32`)** | **1,056.7 tok/s** server decode (`512` tok in `0.89 s` total wall = `578.2 tok/s` e2e) | ~308–345 tok/s (`v0.4.1`); `36.6` stock `llama.cpp` |
+| **32K Cold Prefill / Decode** | **1,947.0 / 358.5 tok/s** (`niah=True`, Win11 defaults; `1,831.8 / 250.6` initial `8+4 GiB`) | `1,616.2 / 307.7` (`v0.4.1`, `+20.5% / +16.5%`); `1,230.2 / 36.6` stock |
+| **32K Warm TTFT (In-Slot / RAM Restore)** | **138.2 ms** (`32,809` cached) / **208.8 ms** (`32,810` cached, Win11 defaults; `248.4 ms` initial) | 17–26 s cold (`~80×` faster) |
+| **131K Cold Prefill / Decode** | **1,487.0 / 211.9 tok/s** (`niah=True`) | `1,262.3 / 205.2` (`v0.4.1`, `+17.8%`); `50.5` decode ExLlamaV3 |
+| **524K Cold Prefill / Decode** | **775.0 / 85.6 tok/s** (`niah=True`, `1,068 MiB` free) | `632.2–702.8` prefill (`v0.4.1`, `+10.3–22.6%`); `34.7` decode ExLlamaV3 |
+| **875K Near-1M Prefill / Decode** | **537.7 / 64.1 tok/s** (`niah=True`, `699 MiB` free) | `424.7 / 11.0` ExLlamaV3 @ 904K (`5.8×` decode); `449.4` @ 960K `v0.4.1` |
+| **Concurrency `-np 8` (`N=2 / 4 / 8`)** | **220.3 / 323.6 / 407.5 tok/s** pure (`211 / 267 / 354` wall) | `190 / 195 / 327` (`v0.4.1`, `+66%` @ `N=4`) |
+| **Swarm `N=8` (16K Shared Prefix)** | **15.10 s wall** (`7/8` workers prefill `14` tok vs `16,157` full) | `~78 s` without DFlash prompt sharing (`~5.2×` wall) |
+| **Asymmetric `1×131K + 7×4K`** | **32.3 tok/s med · 30.9 ms TPOT** | `0.65 tok/s · 1,546 ms` TPOT (`v0.4.1`, **`50×` lower TPOT**) |
+| **Concurrency `-np 16` (`524K`, `N=8 / 16`)** | **406.9 / 729.1 tok/s** pure (`3,346 MiB` free) | — |
+| **Concurrency `batch64` (`262K`, `N=32 / 64`)** | **1,069.0 / 1,139.6 tok/s** pure (`800 / 747` wall) | `1,059.2 / 1,108.9` (`v0.4.1`, `+2.8%` @ `N=64`); `617 / 693` stock MMQ |
+| **Vision (`--mmproj-vram-swap`)** | **4.70 s wall · 6/6 exact · `-1,064 MiB` delta** | `11.88 s` CPU (`v0.4.1`), zero `#26873` VRAM leak |
+| **5-Turn Live Grammar Tool-Calling** | **5/5 valid · 198.7–475.2 tok/s** | Zero `"x"` placeholders (`#35393`), zero ZE+grammar stall |
+| **Win11 System Footprint (`2+2 GiB` pinned, `-t 4 --poll 0`)** | **19.55 / 31.1 GB RAM · 3% idle / 19% `N=8` CPU · `1,627 MiB` free VRAM** | `-10.5 GB` RAM & `-59%` CPU vs `8+4 GiB` `-t 8` |
+| **GPQA-Diamond (`N=100`, 32K cap, `T=1.0`)** | **92 / 100 (`92.0%`)** (`3` trunc, `94.8%` completed) | `83/100` (`v0.4.1` 16K cap); `92/100` Colab A100 `q4_1` |
+| **HumanEval (`N=40`, 16K cap, `T=1.0`)** | **40 / 40 (`100.0%`)** (`0` trunc) | `40/40` (`100%`) |
+| **GSM8K (`N=40`, `T=1.0`)** | **39 / 40 (`97.5%`)** (`0` trunc) | `39/40` (`97.5%`) |
+
+**Key v0.6.0 kernel & runtime additions:** W8A8 prefill (`glimmer-prefill-w8a8.cu`, paired 48-reg WHT-256 dequant + fused `SwiGLU -> down_proj`), lossless HiDraft (`hidraft.cu`, `llama-hidraft.cpp`), Mask-Free Tree Attention (`GLIMMER_TREE_MASK_FREE=1`), SWA `q8_0` prefill (`GLIMMER_Q8_SWA_PREFILL=1`), ZE + top-N grammar fast path (`common/spec-ze.h`), DForkTree PMI (`common/spec-dfork-pmi.h`), SuffixDrafterV5 + `M=32` burst (`common/spec-suffix-v5.h`), `bf16.cu` 128-row fast path, `u4.cu` `ncol >= 33` S8 crossover, fixed DFlash-2 prompt sharing + Cascade S1 unsorted-row parity fix, dynamic `K(B)` speculation, Sarathi `--prefill-batch-size`, and `--mmproj-vram-swap`. CPU proofs: `proofs/verify_cascade_lse.py`, `proofs/verify_q4u_wht256.py`, `proofs/verify_u4_p2_p1.py`, `proofs/verify_ze_suffix.py`; harness `bench/fast_roi_bench.py`.
+
+## v0.4.1 Build (hotfix over v0.4.0):** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 6 incremental
 patches (`glimmer-turbo.patch`, `glimmer-w8-attn.patch`, `glimmer-v030-longctx.patch`,
 `glimmer-nothink-parser.patch`, `glimmer-v040-1m-concurrency-sm86.patch` SHA-256
 `e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`, 193,501 B, and

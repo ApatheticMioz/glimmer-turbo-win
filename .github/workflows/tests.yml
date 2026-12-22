@@ -14,5 +14,57 @@ jobs:
           python-version: "3.12"
       - name: Install proxy deps
         run: python -m pip install -r proxy/requirements.txt numpy
+      - name: Python syntax gate
+        run: python -m py_compile bench/fast_roi_bench.py proofs/verify_kernel_proofs.py proofs/verify_cascade_lse.py proofs/verify_q4u_wht256.py proofs/verify_u4_p2_p1.py proofs/verify_ze_suffix.py scripts/build_glimmer_pmi.py tests/test_fast_roi_bench.py tests/test_repo.py tests/test_compat.py proxy/anthropic_compat_proxy.py
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Verify v0.6.0 patch chain on pinned llama.cpp
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/ggml-org/llama.cpp/archive/e922afc6eaafefa3aafe1ef5a806643171b46841.tar.gz'
+          $expected = 'f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89'
+          $tb = Join-Path $env:RUNNER_TEMP 'llama-e922afc6.tar.gz'
+          $stage = Join-Path $env:RUNNER_TEMP 'llama-patch-check'
+          if (-not (Test-Path $tb) -or ((Get-FileHash -Algorithm SHA256 $tb).Hash.ToLowerInvariant() -ne $expected)) {
+            & curl.exe -fL --retry 5 --retry-delay 2 -o $tb $url
+          }
+          if ((Get-FileHash -Algorithm SHA256 $tb).Hash.ToLowerInvariant() -ne $expected) { throw 'tarball SHA-256 mismatch' }
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          & tar.exe -xzf $tb -C $stage --strip-components=1
+          if ($LASTEXITCODE -ne 0) { throw 'tar extraction failed' }
+          & git -C $stage init -q
+          & git -C $stage config core.autocrlf false
+          $patches = @(
+            'glimmer-turbo.patch','glimmer-w8-attn.patch','glimmer-v030-longctx.patch',
+            'glimmer-nothink-parser.patch','glimmer-v040-1m-concurrency-sm86.patch',
+            'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch'
+          )
+          foreach ($p in $patches) {
+            & git -C $stage apply --check --whitespace=error-all "patches/$p"
+            if ($LASTEXITCODE -ne 0) { throw "git apply --check failed: $p" }
+            & git -C $stage apply --whitespace=error-all "patches/$p"
+            if ($LASTEXITCODE -ne 0) { throw "git apply failed: $p" }
+          }
+          $checks = @(
+            @('common/spec-ze.h','common_ze_exp_race_draw'),
+            @('common/spec-dfork-pmi.h','common_pmi_rescore_row'),
+            @('common/spec-suffix-v5.h','common_suffix_drafter_v5'),
+            @('common/arg.cpp','mmproj-vram-swap'),
+            @('common/arg.cpp','prefill-batch-size'),
+            @('common/common.cpp','GLIMMER_PINNED_CACHE_MB'),
+            @('ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu','GLIMMER_W8A8_FUSE_DOWN'),
+            @('ggml/src/ggml-cuda/hidraft.cu','GLIMMER_HIDRAFT_HOST_MB'),
+            @('ggml/src/ggml-cuda/u4.cu','GLIMMER_U4_P2'),
+            @('ggml/src/ggml-cuda/smallops.cu','smallops_attn_q8blk_s1_cascade_shared'),
+            @('ggml/src/ggml-cuda/smallops.cu','GLIMMER_TREE_MASK_FREE'),
+            @('ggml/src/ggml-cuda/bf16.cu','ggml_nrows(x) <= 128'),
+            @('tests/CMakeLists.txt','test-q4u-w8a8.cpp')
+          )
+          foreach ($c in $checks) {
+            if (-not (Select-String -LiteralPath (Join-Path $stage $c[0]) -SimpleMatch $c[1] -Quiet)) {
+              throw "missing marker $($c[1]) in $($c[0])"
+            }
+          }
+          Write-Host 'PATCH_CHAIN_OK: 7 patches applied; v0.6.0 markers verified'

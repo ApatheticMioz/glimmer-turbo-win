@@ -1,0 +1,471 @@
+{
+  "schema": "glimmer-turbo-win/v060-rtx3090-full-summary/v1",
+  "release": "v0.6.0",
+  "hardware": "RTX 3090 24 GB (sm_86, 262.50 W undervolt +250 MHz mem), Ryzen 7 7700, 31.1 GiB RAM, Windows 11 native",
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.0,
+    "reasoning": "on"
+  },
+  "portable_cpu_check": {
+    "ggml_cpu_avx512_zmm_instructions": 0
+  },
+  "binaries": {
+    "ggml-base.dll": {
+      "bytes": 748544,
+      "sha256": "4592d8f7733594984775129e8b6a5b02db03e87ad631b8c631a5744685065543"
+    },
+    "ggml-cpu.dll": {
+      "bytes": 1147392,
+      "sha256": "4efd674ba62c64dcfc44d454eef94e23b5b9f0d665b793dc1de8a1ef716d8cbf"
+    },
+    "ggml-cuda.dll": {
+      "bytes": 72097280,
+      "sha256": "fd7d493bcbf0428c1ae5b46a83b55a9262cf0f22709f03ba8e21f8e2e9adb1f2"
+    },
+    "ggml.dll": {
+      "bytes": 61440,
+      "sha256": "36dab003d270121d3b5530a26a25ae99a336c5ed3a827f71c40b2cd4bc1400ef"
+    },
+    "llama-common.dll": {
+      "bytes": 9987584,
+      "sha256": "c11c9c016a1afa2c6a7bbf133d55b068eeb60d0c81b50534a27a1f46b1bf9432"
+    },
+    "llama-perplexity-impl.dll": {
+      "bytes": 346112,
+      "sha256": "d9083d4840ef49f660bf64f0e8b25d5804a878b2ac1482e76f3944b6056cf991"
+    },
+    "llama-perplexity.exe": {
+      "bytes": 11264,
+      "sha256": "9f6585a91546033b85ed2bd6c60675cfdf204b15f9c275a75d5a6228ccf3fa5e"
+    },
+    "llama-server-impl.dll": {
+      "bytes": 7802880,
+      "sha256": "86ec0a28ff46946bba8ffbe56a049441cae19a821993d498f733c362d31a4bf2"
+    },
+    "llama-server.exe": {
+      "bytes": 11264,
+      "sha256": "0b7d13faf865d301638adeded89c133996f592ba30f0758ea24bfaec6d0c09c8"
+    },
+    "llama.dll": {
+      "bytes": 3905536,
+      "sha256": "f062c26b51e6b344045c0a8e8a3d5ddc40a7268418fba0576817e9443979ace0"
+    },
+    "mtmd.dll": {
+      "bytes": 4339712,
+      "sha256": "e9c96d626ed0b2dec6698ac136c7d310436034f00cb485fa9d16bd49d9b9ac8f"
+    }
+  },
+  "patch": {
+    "file": "glimmer-v060-w8a8-hidraft-maskfree-swarm.patch",
+    "bytes": 648951,
+    "sha256": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd"
+  },
+  "production_1m_np8": {
+    "loaded_win11_defaults": {
+      "sys": {
+        "ram_used_gb": 19.55,
+        "ram_total_gb": 31.1,
+        "cpu_pct": 3.0,
+        "server_ws_mib": 5512.2
+      },
+      "gpu": {
+        "gpu": "NVIDIA GeForce RTX 3090",
+        "power_limit_w": 262.5,
+        "power_draw_w": 110.89,
+        "sm_mhz": 1665,
+        "mem_mhz": 9751,
+        "temp_c": 45,
+        "vram_used_mib": 22696,
+        "vram_free_mib": 1627,
+        "vram_total_mib": 24576
+      }
+    },
+    "short_decode": {
+      "prompt_n": 27,
+      "pp_tps": 605.4,
+      "pred_n": 512,
+      "tg_tps": 136.1,
+      "draft_n": 2392,
+      "draft_acc": 351,
+      "wall_s": 3.8057,
+      "telemetry": {
+        "gpu": "NVIDIA GeForce RTX 3090",
+        "power_limit_w": 262.5,
+        "power_draw_w": 262.92,
+        "sm_mhz": 1185,
+        "mem_mhz": 9751,
+        "temp_c": 49,
+        "vram_used_mib": 22924,
+        "vram_free_mib": 1399,
+        "vram_total_mib": 24576
+      }
+    },
+    "code_edit_m32_burst": {
+      "prompt_n": 643,
+      "pp_tps": 1677.6,
+      "pred_n": 512,
+      "tg_tps": 1056.7,
+      "draft_n": 494,
+      "draft_acc": 494,
+      "wall_s": 0.8855
+    },
+    "concurrency_np8": {
+      "N=1": {
+        "wall_s": 1.658,
+        "total_tokens": 256,
+        "wall_agg_tps": 154.4,
+        "pure_decode_agg_tps": 163.6,
+        "per_req_tps": [
+          163.6
+        ]
+      },
+      "N=2": {
+        "wall_s": 2.424,
+        "total_tokens": 512,
+        "wall_agg_tps": 211.2,
+        "pure_decode_agg_tps": 220.3,
+        "per_req_tps": [
+          110.7,
+          109.6
+        ]
+      },
+      "N=4": {
+        "wall_s": 3.842,
+        "total_tokens": 1024,
+        "wall_agg_tps": 266.5,
+        "pure_decode_agg_tps": 323.6,
+        "per_req_tps": [
+          75.0,
+          90.2,
+          81.8,
+          76.6
+        ]
+      },
+      "N=8": {
+        "wall_s": 6.154,
+        "total_tokens": 2048,
+        "wall_agg_tps": 332.8,
+        "pure_decode_agg_tps": 388.5,
+        "per_req_tps": [
+          48.5,
+          48.5,
+          48.5,
+          48.5,
+          48.5,
+          48.7,
+          48.7,
+          48.7
+        ]
+      }
+    },
+    "concurrency_np8_win11_ab": {
+      "N=1": {
+        "wall_s": 1.759,
+        "wall_agg_tps": 145.5,
+        "pure_agg_tps": 149.8,
+        "mid_sys": null
+      },
+      "N=4": {
+        "wall_s": 3.837,
+        "wall_agg_tps": 266.8,
+        "pure_agg_tps": 312.1,
+        "mid_sys": {
+          "ram_used_gb": 19.72,
+          "ram_total_gb": 31.1,
+          "cpu_pct": 39.0,
+          "server_ws_mib": 5662.5
+        }
+      },
+      "N=8": {
+        "wall_s": 5.791,
+        "wall_agg_tps": 353.7,
+        "pure_agg_tps": 407.5,
+        "mid_sys": {
+          "ram_used_gb": 19.78,
+          "ram_total_gb": 31.1,
+          "cpu_pct": 19.0,
+          "server_ws_mib": 5711.5
+        }
+      }
+    },
+    "swarm_n8_16k_shared_prefix": {
+      "wall_s": 15.1,
+      "total_tokens": 1024,
+      "wall_agg_tps": 67.8,
+      "pure_decode_agg_tps": 280.5,
+      "prompt_n_per_worker": [
+        14,
+        14,
+        16157,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "cache_n_per_worker": [
+        16296,
+        16296,
+        153,
+        16296,
+        16296,
+        16296,
+        16296,
+        16296
+      ]
+    },
+    "ctx_32k": {
+      "prompt_n": 32665,
+      "pp_tps": 1831.8,
+      "pred_n": 256,
+      "tg_tps": 250.6,
+      "niah_ok": true,
+      "cold_wall_s": 20.8404,
+      "warm_inslot_cache_n": 32809,
+      "warm_inslot_prompt_ms": 81.2,
+      "warm_inslot_wall_ms": 138.2,
+      "warm_ram_cache_n": 32814,
+      "warm_ram_prompt_ms": 94.9,
+      "warm_ram_wall_ms": 248.4,
+      "telemetry": {
+        "gpu": "NVIDIA GeForce RTX 3090",
+        "power_limit_w": 262.5,
+        "power_draw_w": 238.03,
+        "sm_mhz": 1620,
+        "mem_mhz": 9751,
+        "temp_c": 58,
+        "vram_used_mib": 23422,
+        "vram_free_mib": 901,
+        "vram_total_mib": 24576
+      }
+    },
+    "ctx_32k_win11_ab": {
+      "pp_tps": 1947.0,
+      "tg_tps": 358.5,
+      "warm_ram_wall_ms": 208.8,
+      "warm_ram_cache_n": 32810
+    },
+    "ctx_131k": {
+      "prompt_n": 132691,
+      "pp_tps": 1487.0,
+      "pred_n": 256,
+      "tg_tps": 211.9,
+      "niah_ok": true,
+      "wall_s": 90.6148,
+      "telemetry": {
+        "gpu": "NVIDIA GeForce RTX 3090",
+        "power_limit_w": 262.5,
+        "power_draw_w": 263.03,
+        "sm_mhz": 1365,
+        "mem_mhz": 9751,
+        "temp_c": 59,
+        "vram_used_mib": 23345,
+        "vram_free_mib": 978,
+        "vram_total_mib": 24576
+      }
+    },
+    "ctx_512k": {
+      "prompt_n": 523609,
+      "pp_tps": 775.0,
+      "pred_n": 256,
+      "tg_tps": 85.6,
+      "niah_ok": true,
+      "wall_s": 679.1367,
+      "telemetry": {
+        "gpu": "NVIDIA GeForce RTX 3090",
+        "power_limit_w": 262.5,
+        "power_draw_w": 259.5,
+        "sm_mhz": 1365,
+        "mem_mhz": 9751,
+        "temp_c": 61,
+        "vram_used_mib": 23255,
+        "vram_free_mib": 1068,
+        "vram_total_mib": 24576
+      }
+    },
+    "ctx_856k": {
+      "prompt_n": 874869,
+      "pp_tps": 537.7,
+      "pred_n": 256,
+      "tg_tps": 64.1,
+      "niah_ok": true,
+      "wall_s": 1632.8476,
+      "telemetry": {
+        "gpu": "NVIDIA GeForce RTX 3090",
+        "power_limit_w": 262.5,
+        "power_draw_w": 259.57,
+        "sm_mhz": 1455,
+        "mem_mhz": 9751,
+        "temp_c": 62,
+        "vram_used_mib": 23624,
+        "vram_free_mib": 699,
+        "vram_total_mib": 24576
+      }
+    },
+    "asymmetric_1x131k_7x4k": {
+      "heavy_pn": 132692,
+      "heavy_pp_tps": 1138.9,
+      "heavy_wall_s": 117.9282,
+      "worker_tps_list": [
+        32.3,
+        32.3,
+        32.3,
+        32.3,
+        32.3,
+        32.3,
+        32.3
+      ],
+      "worker_tps_med": 32.3,
+      "worker_tpot_med_ms": 30.9,
+      "worker_tpot_max_ms": 30.9
+    },
+    "vision_vram_swap": {
+      "wall_s": 4.6988,
+      "prompt_ms": 3347.0,
+      "prompt_n": 290,
+      "pred_n": 256,
+      "tg_tps": 268.8,
+      "checks": {
+        "red": true,
+        "square": true,
+        "blue": true,
+        "circle": true,
+        "green": true,
+        "triangle": true
+      },
+      "all_ok": true,
+      "vram_pre_mib": 23424,
+      "vram_post_mib": 22360,
+      "vram_delta_mib": -1064,
+      "content": ""
+    },
+    "tool_call_5turn_4k": {
+      "passed": 5,
+      "total": 5,
+      "turns": [
+        {
+          "turn": 1,
+          "ok": true,
+          "tool": "read_file",
+          "tg_tps": 475.2,
+          "pred_n": 90,
+          "finish": "tool_calls"
+        },
+        {
+          "turn": 2,
+          "ok": true,
+          "tool": "list_files",
+          "tg_tps": 441.6,
+          "pred_n": 84,
+          "finish": "tool_calls"
+        },
+        {
+          "turn": 3,
+          "ok": true,
+          "tool": "read_file",
+          "tg_tps": 350.4,
+          "pred_n": 72,
+          "finish": "tool_calls"
+        },
+        {
+          "turn": 4,
+          "ok": true,
+          "tool": "write_file",
+          "tg_tps": 198.7,
+          "pred_n": 2677,
+          "finish": "tool_calls"
+        },
+        {
+          "turn": 5,
+          "ok": true,
+          "tool": "run_command",
+          "tg_tps": 267.6,
+          "pred_n": 128,
+          "finish": "tool_calls"
+        }
+      ]
+    }
+  },
+  "high_concurrency": {
+    "np16_524k": {
+      "N=8": {
+        "wall_s": 5.884,
+        "wall_agg_tps": 348.1,
+        "pure_agg_tps": 406.9
+      },
+      "N=16": {
+        "wall_s": 7.706,
+        "wall_agg_tps": 531.6,
+        "pure_agg_tps": 729.1
+      }
+    },
+    "np64_131k_128out": {
+      "N=16": {
+        "wall_s": 4.587,
+        "total_tokens": 2048,
+        "wall_agg_tps": 446.4,
+        "pure_decode_agg_tps": 684.4
+      },
+      "N=32": {
+        "wall_s": 7.074,
+        "total_tokens": 4096,
+        "wall_agg_tps": 579.0,
+        "pure_decode_agg_tps": 997.6
+      },
+      "N=64": {
+        "wall_s": 13.752,
+        "total_tokens": 8192,
+        "wall_agg_tps": 595.7,
+        "pure_decode_agg_tps": 997.1
+      }
+    },
+    "np64_262k_256out_batch64": {
+      "N=32": {
+        "wall_s": 10.243,
+        "wall_agg_tps": 799.8,
+        "pure_agg_tps": 1069.0
+      },
+      "N=64": {
+        "wall_s": 21.949,
+        "wall_agg_tps": 746.5,
+        "pure_agg_tps": 1139.6
+      }
+    }
+  },
+  "quality_gate_recommended_t1": {
+    "gsm8k_40": {
+      "total": 40,
+      "passed": 39,
+      "accuracy_pct": 97.5,
+      "truncated": 0,
+      "wall_s": 79.7
+    },
+    "humaneval_40": {
+      "total": 40,
+      "passed": 40,
+      "accuracy_pct": 100.0,
+      "truncated": 0,
+      "wall_s": 232.3
+    },
+    "gpqa_diamond_100": {
+      "total": 100,
+      "passed": 92,
+      "accuracy_pct": 92.0,
+      "truncated": 3,
+      "wall_s": 2419.7,
+      "workers": 16,
+      "max_tokens": 32768
+    },
+    "niah_4depths": {
+      "32k": true,
+      "131k": true,
+      "512k": true,
+      "856k": true
+    },
+    "vision_6checks": true,
+    "tool_call_5turn": true
+  }
+}

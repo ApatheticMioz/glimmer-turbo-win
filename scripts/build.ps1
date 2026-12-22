@@ -28,6 +28,8 @@ $V040Patch = Join-Path $Root 'patches\glimmer-v040-1m-concurrency-sm86.patch'
 $V040PatchSha = 'e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33'
 $V041Patch = Join-Path $Root 'patches\glimmer-v041-compact-mask-guards.patch'
 $V041PatchSha = '14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d'
+$V060Patch = Join-Path $Root 'patches\glimmer-v060-w8a8-hidraft-maskfree-swarm.patch'
+$V060PatchSha = '5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -109,6 +111,9 @@ if ($gotV040 -ne $V040PatchSha) { throw "glimmer-v040-1m-concurrency-sm86.patch 
 if (-not (Test-Path -LiteralPath $V041Patch)) { throw "missing v0.4.1 patch: $V041Patch" }
 $gotV041 = Get-FileSha256 $V041Patch
 if ($gotV041 -ne $V041PatchSha) { throw "glimmer-v041-compact-mask-guards.patch SHA-256 mismatch: expected $V041PatchSha got $gotV041" }
+if (-not (Test-Path -LiteralPath $V060Patch)) { throw "missing v0.6.0 patch: $V060Patch" }
+$gotV060 = Get-FileSha256 $V060Patch
+if ($gotV060 -ne $V060PatchSha) { throw "glimmer-v060-w8a8-hidraft-maskfree-swarm.patch SHA-256 mismatch: expected $V060PatchSha got $gotV060" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -176,6 +181,28 @@ if (-not $v041Marker) {
     & git -C $Source apply --whitespace=nowarn $V041Patch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v041-compact-mask-guards.patch failed to apply' }
 }
+$v060Marker = (Test-Path -LiteralPath (Join-Path $Source 'common\spec-ze.h')) -and
+    (Test-Path -LiteralPath (Join-Path $Source 'common\spec-dfork-pmi.h')) -and
+    (Test-Path -LiteralPath (Join-Path $Source 'common\spec-suffix-v5.h')) -and
+    (Test-Path -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\hidraft.cu')) -and
+    (Select-String -LiteralPath (Join-Path $Source 'common\arg.cpp') -Pattern 'prefill-batch-size' -Quiet) -and
+    (Test-Path -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\glimmer-prefill-w8a8.cu'))
+if (-not $v060Marker) {
+    Write-Host '[build] applying glimmer-v060-w8a8-hidraft-maskfree-swarm.patch...'
+    & git -C $Source apply --whitespace=nowarn $V060Patch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v060-w8a8-hidraft-maskfree-swarm.patch failed to apply' }
+}
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-ze.h'))) { throw 'v0.6.0 spec-ze.h missing' }
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-dfork-pmi.h'))) { throw 'v0.6.0 spec-dfork-pmi.h missing' }
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-suffix-v5.h'))) { throw 'v0.6.0 spec-suffix-v5.h missing' }
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\hidraft.cu'))) { throw 'v0.6.0 hidraft.cu missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'common\arg.cpp') -Pattern 'prefill-batch-size' -Quiet)) { throw 'v0.6.0 prefill-batch-size option missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'common\arg.cpp') -Pattern 'mmproj-vram-swap' -Quiet)) { throw 'v0.6.0 mmproj-vram-swap option missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\glimmer-prefill-w8a8.cu') -Pattern 'GLIMMER_W8A8_FUSE_DOWN' -Quiet)) { throw 'v0.6.0 W8A8 fused down missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\smallops.cu') -Pattern 'smallops_attn_q8blk_s1_cascade_shared' -Quiet)) { throw 'v0.6.0 cascade S1 kernel missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\smallops.cu') -Pattern 'GLIMMER_TREE_MASK_FREE' -Quiet)) { throw 'v0.6.0 mask-free tree attention missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\bf16.cu') -Pattern 'ggml_nrows\(x\) <= 128' -Quiet)) { throw 'v0.6.0 bf16 128-row fast path missing' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'common\common.cpp') -Pattern 'GLIMMER_PINNED_CACHE_MB' -Quiet)) { throw 'v0.6.0 GLIMMER_PINNED_CACHE_MB handling missing' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-kv-cache.cpp') -Pattern 'ggml_backend_buffer_is_host\(layer\.k->buffer\)' -Quiet)) {
     throw 'v0.4.1 compact-mask host/type guard missing after patch: src\llama-kv-cache.cpp'
 }
@@ -187,11 +214,17 @@ if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-context.h') -
 }
 # Verify the patched CUDA files before an incremental build (prevents silently building an experimental tree).
 $expectedCuda = @{
-    'smallops.cu'         = 'dd98ae7ed4ff125b87f0ceb0db58d66489b33d1127f9bbf8eddc70e6f3a3ff64'
-    'smallops-fattn.cuh'  = '1624d850db16f83f002b9c1f8a495dac756bbdb8f283ff98f0272a005581f792'
-    'smallops-kernels.cuh' = '304e227aecee92e77e5cd1d148987a539cfb6715f18c8af9c0573e386be8b662'
-    'u4.cu'               = '01591c450151daa38a1bb8f3631ebcffd6c3edbfe5c1f0d438f6adb28c978623'
-    'u4-kernels.cuh'      = 'e83539e9a5850f86c6084c2cc9e3e2b100f39bea973d1fb624d0c2a686ea9099'
+    'smallops.cu'             = '8ec42e881b937634655bb0a3d425fdf96b037a112ab052f718efc85d8681b1ae'
+    'smallops-fattn.cuh'      = 'dee3f84edc39d33869156f52e44ccd3591124e4219f0a5504d7f2f9d05fc9e52'
+    'smallops-kernels.cuh'    = '6dd86d2ccc12110d05d1a94b6ebdfdd7e14931b0be74567a8569383f4fcea3eb'
+    'u4.cu'                   = 'bf5901ea81f9b63ad5b630e6b4235795afd465a7d7ae5cac5ba7df04430b5a1f'
+    'u4-kernels.cuh'          = '085a9e1d5a84279b8889644b48d0330582652716ce21d13fce15a329cadfe2f2'
+    'bf16.cu'                 = '89b5d5b781cdbf6a5260b3e044139b8dd748143fa92700902490f1dcd8ee2b2f'
+    'bf16.cuh'                = 'cf27ec022a2b46d4323c87ce1e4135e5716e77c59dea4cfa7eae8239d73a0136'
+    'batch-copy.cu'           = 'fce09d1db18d57865eb08871c25f4c8727b4de9ca80859350d88861703df0743'
+    'glimmer-prefill-w8a8.cu' = 'ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451'
+    'hidraft.cu'              = '22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8'
+    'hidraft.cuh'             = '7bc92a010a32858c372e96c9eea5083717be45456f4b38c2fa6bf8baee3f00cf'
 }
 foreach ($name in $expectedCuda.Keys) {
     $fp = Join-Path $Source "ggml\src\ggml-cuda\$name"

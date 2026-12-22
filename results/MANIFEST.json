@@ -1,54 +1,54 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.4.1",
+  "release": "v0.6.0",
   "binaries_release_asset": "glimmer-turbo-win-cu131-sm86.zip",
-  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.4.1.zip",
-  "binary_asset_bytes": 64603895,
-  "binary_asset_sha256": "f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3",
+  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.6.0.zip",
+  "binary_asset_bytes": 65548932,
+  "binary_asset_sha256": "ac22208c349a69af46cbfa8cb525ab917ec404c1f534a50793b15415c03f5707",
   "binaries": {
     "ggml-base.dll": {
-      "bytes": 745984,
-      "sha256": "bebc2c5cd7986d86cbce61fa5bfd1d92f091bac9a4ccf24b0d5d2d32af6cee22"
+      "bytes": 748544,
+      "sha256": "4592d8f7733594984775129e8b6a5b02db03e87ad631b8c631a5744685065543"
     },
     "ggml-cpu.dll": {
       "bytes": 1147392,
-      "sha256": "8c455df7ae083a194b2d86b183b93f5f109a27cd6120e3ef16b879d6eaf1f349"
+      "sha256": "4efd674ba62c64dcfc44d454eef94e23b5b9f0d665b793dc1de8a1ef716d8cbf"
     },
     "ggml-cuda.dll": {
-      "bytes": 71075840,
-      "sha256": "868c9ec76a30a137cfbbcdcfeb1859f90e1a3b14b207137a9c8cd0623bd2c848"
+      "bytes": 72097280,
+      "sha256": "fd7d493bcbf0428c1ae5b46a83b55a9262cf0f22709f03ba8e21f8e2e9adb1f2"
     },
     "ggml.dll": {
       "bytes": 61440,
-      "sha256": "d18b992ac9aeac82d3349b97131465a747e852e076b4b09a44df33340e663117"
+      "sha256": "36dab003d270121d3b5530a26a25ae99a336c5ed3a827f71c40b2cd4bc1400ef"
     },
     "llama-common.dll": {
-      "bytes": 9859584,
-      "sha256": "0b960374af37d6e68342fa53358eb5b51604242885bca263748c7ff64f6b2854"
+      "bytes": 9987584,
+      "sha256": "c11c9c016a1afa2c6a7bbf133d55b068eeb60d0c81b50534a27a1f46b1bf9432"
     },
     "llama-perplexity-impl.dll": {
       "bytes": 346112,
-      "sha256": "0224d691b9c04da11c13ed89f277a45840d431d263f7b32c8a6a784efa9f22d1"
+      "sha256": "d9083d4840ef49f660bf64f0e8b25d5804a878b2ac1482e76f3944b6056cf991"
     },
     "llama-perplexity.exe": {
       "bytes": 11264,
-      "sha256": "86487d76035f9b2c0fe78ca46bd5e3ec0b11455d774f9d8c7a1ade4b826a9f88"
+      "sha256": "9f6585a91546033b85ed2bd6c60675cfdf204b15f9c275a75d5a6228ccf3fa5e"
     },
     "llama-server-impl.dll": {
-      "bytes": 7795712,
-      "sha256": "234cfbb6a82cf5747dad095087bdda0ed0e27c76167b851113a2f96b29beb867"
+      "bytes": 7802880,
+      "sha256": "86ec0a28ff46946bba8ffbe56a049441cae19a821993d498f733c362d31a4bf2"
     },
     "llama-server.exe": {
       "bytes": 11264,
-      "sha256": "86730b0d6c0121047b4e2a5381b2e61df1090f3a30747d7d5c6403ecb9b76897"
+      "sha256": "0b7d13faf865d301638adeded89c133996f592ba30f0758ea24bfaec6d0c09c8"
     },
     "llama.dll": {
-      "bytes": 3876864,
-      "sha256": "377f5146410b57d560846125f7572b24d6abd1c304bf175284e2c11735a12958"
+      "bytes": 3905536,
+      "sha256": "f062c26b51e6b344045c0a8e8a3d5ddc40a7268418fba0576817e9443979ace0"
     },
     "mtmd.dll": {
-      "bytes": 4306432,
-      "sha256": "529408f69335d12a83fc1547d7f3cca8aeab5df357d1945867d6673891a33311"
+      "bytes": 4339712,
+      "sha256": "e9c96d626ed0b2dec6698ac136c7d310436034f00cb485fa9d16bd49d9b9ac8f"
     }
   },
   "patches": {
@@ -57,7 +57,8 @@
     "glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
     "glimmer-nothink-parser.patch": "512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0",
     "glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33",
-    "glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d"
+    "glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d",
+    "glimmer-v060-w8a8-hidraft-maskfree-swarm.patch": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd"
   },
   "patch_details": [
     {
@@ -89,6 +90,11 @@
       "file": "glimmer-v041-compact-mask-guards.patch",
       "bytes": 1393,
       "sha256": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d"
+    },
+    {
+      "file": "glimmer-v060-w8a8-hidraft-maskfree-swarm.patch",
+      "bytes": 648951,
+      "sha256": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd"
     }
   ],
   "results": [
@@ -576,6 +582,11 @@
       "file": "v044_rtx3090_prefill_decode_summary.json",
       "bytes": 12815,
       "sha256": "f3e555857554af31a5bd472a4acc0b1b90f0cff72580b81c0e66fcd6a61e1046"
+    },
+    {
+      "file": "v060_rtx3090_full_summary.json",
+      "bytes": 11188,
+      "sha256": "d8b8d649d9997dc973b0c068578a03cf3304e60eb7c7cc9aa50f48a1e522da0a"
     },
     {
       "file": "vision_cpu_mmproj.json",

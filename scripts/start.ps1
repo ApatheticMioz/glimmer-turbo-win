@@ -1,12 +1,16 @@
 #requires -Version 5.1
 <#
-  Launch glimmer-turbo on Windows with Meta's recommended sampling
-  (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0), CPU-offloaded vision
-  and the v0.4.0 sm_86 kernels (U4->S8 IMMA, S1 sparse per-sequence attention,
-  256-row in-graph top-k, decoupled draft concurrency).
+  Launch glimmer-turbo v0.6.0 on Windows with Meta's recommended sampling
+  (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0), GPU VRAM-swap vision
+  (--mmproj-vram-swap; pass -CpuVision for --no-mmproj-offload), and the v0.6.0
+  lossless kernels: W8A8 prefill (WHT-256 paired 48-reg dequant + fused SwiGLU->down),
+  HiDraft (2 GiB pinned host), Mask-Free Tree Attention, ZE + SuffixDrafterV5 M=32,
+  Cascade S1 + Swarm prompt sharing, Sarathi chunked prefill (--prefill-batch-size 512),
+  and Win11-friendly host footprint (-t 4 --poll 0, 2+2 GiB pinned RAM).
+  Existing env values always win over the defaults set below.
   Modes (default: 1m):
     1m       - 1,048,576 ctx, -np 8 -kvu, global q4_1/q4_1 + SWA q8_0/q8_0,
-               draft-n-parallel 4, spec-busy-max 2, SPEC_TREE_N=16 (default)
+               draft-n-parallel 8, spec-busy-max 0 (dynamic K(B)), SPEC_TREE_N=16 (default)
     512k     - 524,288 ctx, -np 1, global q8_0/q8_0 + SWA q8_0/q8_0,
                SPEC_TREE_N=32 (max single-stream q8_0 global KV)
     batch64  - 262,144 ctx, -np 64 -kvu, global q4_1/q4_1 + SWA q8_0/q8_0,
@@ -38,6 +42,7 @@ param(
     [int]$SpecBusyMax = -1,
     [switch]$Kvu,
     [switch]$GpuVision,
+    [switch]$CpuVision,
     [int]$MinFreeMiB = 1024,
     [switch]$SkipGuard,
     [string]$Python = '',
@@ -62,7 +67,7 @@ $Template = Join-Path $Root 'config\glimmer-compat.jinja'
 $preset = @{}
 switch ($Mode) {
     '1m' {
-        $preset = @{ Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2 }
+        $preset = @{ Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0 }
     }
     '512k' {
         $preset = @{ Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0 }
@@ -150,18 +155,32 @@ if (-not $SkipGuard) {
     }
 }
 
-# v0.4.0 kernel/runtime env defaults (existing env values win).
+# v0.6.0 kernel/runtime env defaults (existing env values win; Win11-friendly 2+2 GiB pinned RAM).
 $env:GLIMMER_Q8_ATTN = if ($env:GLIMMER_Q8_ATTN) { $env:GLIMMER_Q8_ATTN } else { '1' }
+$env:GLIMMER_Q8_SWA_PREFILL = if ($env:GLIMMER_Q8_SWA_PREFILL) { $env:GLIMMER_Q8_SWA_PREFILL } else { '1' }
 $env:GLIMMER_MASK_FREE = if ($env:GLIMMER_MASK_FREE) { $env:GLIMMER_MASK_FREE } else { '1' }
 $env:GLIMMER_MASKFREE_SKIP = if ($env:GLIMMER_MASKFREE_SKIP) { $env:GLIMMER_MASKFREE_SKIP } else { 'auto' }
+$env:GLIMMER_TREE_MASK_FREE = if ($env:GLIMMER_TREE_MASK_FREE) { $env:GLIMMER_TREE_MASK_FREE } else { '1' }
 $env:GLIMMER_U4_S8 = if ($env:GLIMMER_U4_S8) { $env:GLIMMER_U4_S8 } else { '1' }
+$env:GLIMMER_U4_P2 = if ($env:GLIMMER_U4_P2) { $env:GLIMMER_U4_P2 } else { '0' }
 $env:GLIMMER_S1_ATTN = if ($env:GLIMMER_S1_ATTN) { $env:GLIMMER_S1_ATTN } else { '1' }
+$env:GLIMMER_CASCADE_ATTN = if ($env:GLIMMER_CASCADE_ATTN) { $env:GLIMMER_CASCADE_ATTN } else { '1' }
 $env:GLIMMER_W16_DBUF = if ($env:GLIMMER_W16_DBUF) { $env:GLIMMER_W16_DBUF } else { '0' }
+$env:GLIMMER_W16_TARGET82 = if ($env:GLIMMER_W16_TARGET82) { $env:GLIMMER_W16_TARGET82 } else { '1' }
+$env:GLIMMER_PREFILL_W8A8_MIN_M = if ($env:GLIMMER_PREFILL_W8A8_MIN_M) { $env:GLIMMER_PREFILL_W8A8_MIN_M } else { '768' }
+$env:GLIMMER_PREFILL_W8A8_BUDGET_MB = if ($env:GLIMMER_PREFILL_W8A8_BUDGET_MB) { $env:GLIMMER_PREFILL_W8A8_BUDGET_MB } else { '384' }
+$env:GLIMMER_W8A8_PAIR_DEQUANT = if ($env:GLIMMER_W8A8_PAIR_DEQUANT) { $env:GLIMMER_W8A8_PAIR_DEQUANT } else { '1' }
+$env:GLIMMER_W8A8_FUSE_DOWN = if ($env:GLIMMER_W8A8_FUSE_DOWN) { $env:GLIMMER_W8A8_FUSE_DOWN } else { '1' }
+$env:GLIMMER_PREFILL_PARTS_MB = if ($env:GLIMMER_PREFILL_PARTS_MB) { $env:GLIMMER_PREFILL_PARTS_MB } else { '96' }
+$env:GLIMMER_HIDRAFT = if ($env:GLIMMER_HIDRAFT) { $env:GLIMMER_HIDRAFT } else { '1' }
+$env:GLIMMER_HIDRAFT_HOST_MB = if ($env:GLIMMER_HIDRAFT_HOST_MB) { $env:GLIMMER_HIDRAFT_HOST_MB } else { '2048' }
+$env:GLIMMER_PINNED_CACHE_MB = if ($env:GLIMMER_PINNED_CACHE_MB) { $env:GLIMMER_PINNED_CACHE_MB } else { '2048' }
 if ($preset.TreeN) {
     $env:SPEC_TREE_N = if ($env:SPEC_TREE_N) { $env:SPEC_TREE_N } else { $preset.TreeN }
 }
 $env:SPEC_TREE_GROW = if ($env:SPEC_TREE_GROW) { $env:SPEC_TREE_GROW } else { '0.01,0.5,0.8' }
-$env:LLAMA_ARG_BATCH = if ($env:LLAMA_ARG_BATCH) { $env:LLAMA_ARG_BATCH } else { '1536' }
+$env:SPEC_TREE_SFX = if ($env:SPEC_TREE_SFX) { $env:SPEC_TREE_SFX } else { '1' }
+$env:LLAMA_ARG_BATCH = if ($env:LLAMA_ARG_BATCH) { $env:LLAMA_ARG_BATCH } else { '2048' }
 $env:PATH = "$Bin;$env:PATH"
 
 if (-not $CurrentDate) { $CurrentDate = (Get-Date).ToString('yyyy-MM-dd') }
@@ -176,20 +195,28 @@ $env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS = $templateKwargs
 
 $serverArgs = @(
     '-m', $Target, '--mmproj', $Mmproj, '--image-max-tokens', '4096',
-    '-ngl', '999', '-fa', 'on', '-np', "$Np", '-c', "$Ctx", '-ctk', $ctk, '-ctv', $ctv,
-    '--cache-type-k-swa', $ctks, '--cache-type-v-swa', $ctvs
+    '-ngl', '999', '-fa', 'on', '-np', "$Np", '-c', "$Ctx",
+    '-b', "$($env:LLAMA_ARG_BATCH)", '-ub', "$($env:LLAMA_ARG_BATCH)",
+    '-ctk', $ctk, '-ctv', $ctv,
+    '--cache-type-k-swa', $ctks, '--cache-type-v-swa', $ctvs,
+    '--cache-ram', '4096', '-t', '4', '--poll', '0'
 )
+if ($Mode -eq '1m') { $serverArgs += @('--prefill-batch-size', '512') }
 if ($hasDraft) {
     $serverArgs += @('--model-draft', $Draft, '-ngld', '999', '--spec-type', 'draft-dflash', '--spec-draft-n-max', '15')
     if ($DraftNp -gt 0) { $serverArgs += @('--spec-draft-n-parallel', "$DraftNp") }
-    if ($SpecBusyMax -gt 0) { $serverArgs += @('--spec-busy-max', "$SpecBusyMax") }
+    if ($SpecBusyMax -ge 0) { $serverArgs += @('--spec-busy-max', "$SpecBusyMax") }
 }
 $serverArgs += @(
     '--jinja', '--chat-template-file', $Template,
     '--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0',
     '--host', '127.0.0.1', '--port', "$Port", '--alias', 'muse-glimmer-1.5-30b'
 )
-if (-not $GpuVision) { $serverArgs += '--no-mmproj-offload' }
+if ($CpuVision) {
+    $serverArgs += '--no-mmproj-offload'
+} elseif (-not $GpuVision) {
+    $serverArgs += '--mmproj-vram-swap'
+}
 if ($useKvu) { $serverArgs += '-kvu' }
 if ($Np -gt 1 -and -not $useKvu) { Write-Warning 'Np > 1 without -kvu splits context per slot and disables fast tree drafting; pass -Kvu for a shared pool.' }
 if ($Lora) {
