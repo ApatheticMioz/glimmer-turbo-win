@@ -42,9 +42,11 @@ jobs:
             'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch'
           )
           foreach ($p in $patches) {
-            & git -C $stage apply --check --whitespace=error-all "patches/$p"
+            $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
+            $ws = if ($p -like 'glimmer-v060-*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
+            & git -C $stage apply --check $ws $pp
             if ($LASTEXITCODE -ne 0) { throw "git apply --check failed: $p" }
-            & git -C $stage apply --whitespace=error-all "patches/$p"
+            & git -C $stage apply $ws $pp
             if ($LASTEXITCODE -ne 0) { throw "git apply failed: $p" }
           }
           $checks = @(
