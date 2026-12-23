@@ -3,6 +3,7 @@ import json
 import pathlib
 import py_compile
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -47,6 +48,51 @@ class RepoTests(unittest.TestCase):
     def test_patches(self):
         for rel, sha in EXPECTED.items():
             self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(), sha, rel)
+
+    def test_linux_scripts(self):
+        for rel in ("scripts/build.sh", "scripts/download_models.sh", "scripts/start.sh"):
+            data = (ROOT / rel).read_bytes()
+            self.assertNotIn(b"\r", data, rel)
+            self.assertTrue(data.startswith(b"#!/usr/bin/env bash\n"), rel)
+            self.assertIn(b"set -euo pipefail", data, rel)
+        build = (ROOT / "scripts/build.sh").read_text(encoding="utf-8")
+        positions = []
+        for rel, sha in EXPECTED.items():
+            name = rel.split("/")[-1]
+            self.assertIn(name, build)
+            self.assertIn(sha, build)
+            positions.append(build.index(name))
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("e922afc6eaafefa3aafe1ef5a806643171b46841", build)
+        self.assertIn("f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89", build)
+        self.assertIn("glimmer-prefill-w8a8.cu:ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451", build)
+        self.assertIn("hidraft.cu:22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8", build)
+        start = (ROOT / "scripts/start.sh").read_text(encoding="utf-8")
+        for mode in ("1m", "512k", "batch64", "batch128", "1m-q8k"):
+            self.assertIn(f"{mode})", start, mode)
+        for flag in ("--mmproj-vram-swap", "--no-mmproj-offload", "--cache-type-k-swa",
+                     "--prefill-batch-size", "--spec-draft-n-parallel", "--spec-busy-max",
+                     "--temp", "--top-p", "--top-k", "--min-p", "--lora-scaled",
+                     "LLAMA_ARG_CHAT_TEMPLATE_KWARGS"):
+            self.assertIn(flag, start, flag)
+        download = (ROOT / "scripts/download_models.sh").read_text(encoding="utf-8")
+        for name in ("Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                     "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                     "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"):
+            self.assertIn(name, download)
+        for sha in ("ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+                    "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2",
+                    "7b7ccaf0d05732d42c6c41add16616086cffdf426c7c55b9460db82429da2827"):
+            self.assertIn(sha, download)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("### Option 3 - Linux (experimental)", readme)
+        self.assertIn("https://github.com/NevermindNilas/glimmer-turbo", readme)
+        self.assertIn("https://github.com/skyline624/glimmer", readme)
+        bash = shutil.which("bash")
+        if bash:
+            r = subprocess.run([bash, "-n", "scripts/build.sh", "scripts/download_models.sh",
+                                "scripts/start.sh"], cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_results_json(self):
         for p in sorted((ROOT / "results").glob("*.json")):
