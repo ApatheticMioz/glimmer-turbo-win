@@ -116,7 +116,7 @@ scripts/start.sh --proxy-port 18021         # add OpenAI/Anthropic compatibility
 Related Linux implementations:
 
 - [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo): upstream Linux baseline.
-- [skyline624/glimmer](https://github.com/skyline624/glimmer): independent Linux-first C#/.NET 10 engine. No license file is currently present; read/run only, do not copy code.
+- [skyline624/glimmer](https://github.com/skyline624/glimmer): independent Linux-first C#/.NET 10 engine with a 262,144-token context window. No license file is currently present; read/run only, do not copy code.
 
 ### Launch Presets (`scripts\start.ps1`)
 
