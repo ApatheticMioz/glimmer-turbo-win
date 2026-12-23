@@ -3,11 +3,12 @@
 [![CI](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/release/ApatheticMioz/glimmer-turbo-win?label=release)](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows%2011-CUDA%2013.1%20sm__86-76B900)](scripts/build.ps1)
+[![Linux](https://img.shields.io/badge/Linux-experimental%20scripts-555555)](scripts/build.sh)
 [![Context](https://img.shields.io/badge/context-1M%20unified%20KV-blue)](RESULTS.md)
 [![CPU](https://img.shields.io/badge/CPU-portable%20AVX2%20(0%20AVX--512)-brightgreen)](scripts/build.ps1)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-High-throughput native Windows 11 (`sm_86`) inference engine for **Muse Glimmer 1.5 30B INT4** (+ DFlash-2 2.8B drafter + ViT-G/14 1.8B vision) on a single **24 GB RTX 3090**. Built on [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`) with 7 audited patches, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), machine-checked kernel proofs, and verified end-to-end benchmarks at Meta's recommended sampling (`T=1.0, top_p=0.95, top_k=64, min_p=0.0`).
+High-throughput native Windows 11 (`sm_86`) inference engine for **Muse Glimmer 1.5 30B INT4** (+ DFlash-2 2.8B drafter + ViT-G/14 1.8B vision) on a single **24 GB RTX 3090**. Built on [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`) with 7 audited patches, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), machine-checked kernel proofs, and verified end-to-end benchmarks at Meta's recommended sampling (`T=1.0, top_p=0.95, top_k=64, min_p=0.0`). Experimental Linux build and launch scripts are included in `scripts/`.
 
 ---
 
@@ -90,9 +91,9 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 
 ### Option 3 - Linux (experimental)
 
-The v0.6.0 patch chain is portable and has Linux fallbacks where the Windows code needs `_WIN32`; the Linux build and launch scripts mirror `build.ps1`, `download_models.ps1`, and `start.ps1`. They apply the same 7 patches and verify that the resulting CUDA sources are byte-identical to the Windows build, but a full Linux CUDA build and run has not been tested on a Linux box yet. Feedback and fixes are welcome.
+Linux build, model-download, and launch scripts are provided alongside the Windows scripts. The v0.6.0 patch chain includes Linux fallbacks for the Windows-specific code paths; the Linux scripts apply the same 7 patches and verify that the resulting CUDA source files are byte-identical to the Windows build. Linux CI checks script syntax, patch application, and key CUDA source hashes. A full Linux CUDA compile and GPU run has not yet been verified, so Linux support is currently experimental.
 
-Requires Linux x86_64, an NVIDIA RTX 30-series or newer card (RTX 3090 expected), a recent NVIDIA driver, CUDA Toolkit 12.8+ (13.1 tested on Windows), `git`, `cmake`, a C++ compiler, `curl`, `tar`, and about 23 GB free disk space.
+Requires Linux x86_64, an NVIDIA RTX 30-series or newer card (RTX 3090 expected), a recent NVIDIA driver, CUDA Toolkit 12.8+ (13.1 used for the Windows build), `git`, `cmake`, a C++ compiler, `curl`, `tar`, and about 23 GB free disk space.
 
 ```bash
 scripts/build.sh              # fetch pinned llama.cpp, verify + apply 7 patches, compile
@@ -100,19 +101,22 @@ scripts/download_models.sh    # target + DFlash-2 drafter + vision projector (~1
 scripts/start.sh              # default 1m mode, OpenAI API on http://127.0.0.1:18020/v1
 ```
 
-Useful Linux launcher examples:
+Linux launcher examples:
 
 ```bash
 scripts/start.sh 512k                       # 512K single-stream q8_0 KV
 scripts/start.sh batch64                    # 262K, 64 slots
-scripts/start.sh --gpu 1 --port 18020       # pick GPU / port
+scripts/start.sh --gpu 1 --port 18020       # select GPU and port
 scripts/start.sh --cpu-vision               # keep vision on CPU
 scripts/start.sh --proxy-port 18021         # add OpenAI/Anthropic compatibility proxy
 ```
 
-`scripts/build.sh --help` and `scripts/start.sh --help` list the options. Build logs go to `llama.cpp/build/build.log`. If your distribution packages CUDA under `/opt/cuda`, pass `--cuda-home /opt/cuda`; if `nvcc` is elsewhere, pass `--nvcc /path/to/nvcc`.
+`scripts/build.sh --help` and `scripts/start.sh --help` list all options. Build logs are written to `llama.cpp/build/build.log`. If CUDA is installed under `/opt/cuda`, pass `--cuda-home /opt/cuda`; if `nvcc` is in a custom location, pass `--nvcc /path/to/nvcc`.
 
-For the mature Linux baseline, see [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo). For an independent Linux-first C# engine with a different design and no CUDA toolkit requirement, see [skyline624/glimmer](https://github.com/skyline624/glimmer) (no license file currently; read/run, do not copy code).
+Related Linux implementations:
+
+- [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo): upstream Linux baseline.
+- [skyline624/glimmer](https://github.com/skyline624/glimmer): independent Linux-first C#/.NET 10 engine. No license file is currently present; read/run only, do not copy code.
 
 ### Launch Presets (`scripts\start.ps1`)
 
