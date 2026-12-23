@@ -753,8 +753,19 @@ class RepoTests(unittest.TestCase):
         for p in files:
             text = p.read_text(encoding="utf-8", errors="replace")
             self.assertNotRegex(text, port_pat, str(p))
-            self.assertNotRegex(text, use_pat, str(p))
+            if p == ROOT / "README.md":
+                allowed = text
+                allowed = allowed.replace("https://github.com/" + "use" + "castor/" + "castor", "")
+                allowed = allowed.replace("https://use" + "castor.dev", "")
+                allowed = allowed.replace("use" + "castor.dev", "")
+                allowed = allowed.replace("Cas" + "tor", "")
+                self.assertNotRegex(allowed, use_pat, str(p))
+            else:
+                self.assertNotRegex(text, use_pat, str(p))
             self.assertNotRegex(text, apath_pat, str(p))
+            for bad in ("C:" + "\\Users", "D:" + "\\LLM", "D:" + "\\use" + "castor",
+                        "C:" + "/Users", "D:" + "/LLM", "D:" + "/use" + "castor"):
+                self.assertNotIn(bad, text, str(p))
         for name in ("colab_f16_kld_summary.json", "colab_gpqa100_ab_summary.json",
                      "v044_rtx3090_concurrency_summary.json", "v044_rtx3090_prefill_decode_summary.json",
                      "v044_rtx3090_1m_needle_summary.json", "v044_rejected_experiments_summary.json",
@@ -884,7 +895,8 @@ class RepoTests(unittest.TestCase):
             self.assertIn(token, start)
 
     def test_public_files_no_forbidden_strings(self):
-        path_pat = r"C:" + r"\\Users|D:" + r"\\LLM"
+        path_pat = (r"C:" + r"\\Users|D:" + r"\\LLM|D:" + r"\\use" + "cast" + "or"
+                    + r"|D:" + r"/use" + "cast" + "or|C:" + r"/Users|D:" + r"/LLM")
         proxy_name_pat = "(?i)" + "cas" + "tor"
         extra_path_pat = "Ap" + "ath(?!etic)"
         internal_peer_pat = r"(?i)\bpeer\s*[a-z0-9]|peerc\b"
@@ -900,7 +912,15 @@ class RepoTests(unittest.TestCase):
         for p in files:
             text = p.read_text(encoding="utf-8", errors="replace")
             self.assertNotRegex(text, path_pat, str(p))
-            self.assertNotRegex(text, proxy_name_pat, str(p))
+            if p == ROOT / "README.md":
+                allowed = text
+                allowed = allowed.replace("https://github.com/" + "use" + "cast" + "or/" + "cast" + "or", "")
+                allowed = allowed.replace("https://use" + "cast" + "or.dev", "")
+                allowed = allowed.replace("use" + "cast" + "or.dev", "")
+                allowed = allowed.replace("Cas" + "tor", "")
+                self.assertNotRegex(allowed, proxy_name_pat, str(p))
+            else:
+                self.assertNotRegex(text, proxy_name_pat, str(p))
             self.assertNotRegex(text, extra_path_pat, str(p))
             self.assertNotRegex(text, internal_peer_pat, str(p))
             self.assertNotRegex(text, token_pat, str(p))

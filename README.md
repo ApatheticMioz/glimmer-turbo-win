@@ -10,6 +10,13 @@
 
 High-throughput native Windows 11 (`sm_86`) inference engine for **Muse Glimmer 1.5 30B INT4** (+ DFlash-2 2.8B drafter + ViT-G/14 1.8B vision) on a single **24 GB RTX 3090**. Built on [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`) with 7 audited patches, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), machine-checked kernel proofs, and verified end-to-end benchmarks at Meta's recommended sampling (`T=1.0, top_p=0.95, top_k=64, min_p=0.0`). Experimental Linux build and launch scripts are included in `scripts/`.
 
+> [!IMPORTANT]
+> **Successor Engine Available — [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.1.0`)**
+>
+> This repository (`v0.6.0`) remains available as the `llama.cpp`-based Windows/Linux build (including `--lora-scaled` adapter support). Active development of the next-generation engine has moved to **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)** — a standalone single-binary **Rust + `sm_86` CUDA/PTX** engine for Muse Glimmer 1.5 30B INT4 + DFlash-2 + ViT-G/14 featuring **1,048,576-token unified KV**, **60× lower WDDM Shared GPU memory** (`80 MB` vs `4,802 MB`), **32–92× lower host CPU**, **15.5× lower idle RAM**, **5×~192K simultaneous multi-agent Radix caching** (`99.76%` hit rate in `10.20 s`), **`1.47 s`** VRAM-swap vision, native **OpenAI + Anthropic** streaming APIs, and cross-platform Windows + Linux build support.
+>
+> **Running local coding agents?** Pair either engine with **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) — an open-source MCP local execution harness that delegates codebase reading, edits, and test runs to your local GPU while keeping cloud models focused on planning and review.
+
 ---
 
 ## Highlights (`v0.6.0`)
@@ -115,6 +122,7 @@ scripts/start.sh --proxy-port 18021         # add OpenAI/Anthropic compatibility
 
 Related Linux implementations:
 
+- [ApatheticMioz/glimmer-forge](https://github.com/ApatheticMioz/glimmer-forge): successor standalone Rust + `sm_86` CUDA engine (1M unified context, OpenAI + Anthropic APIs, cross-platform Windows + Linux `build.rs` / `gguf.rs`, Linux GPU runtime not yet verified).
 - [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo): upstream Linux baseline.
 - [skyline624/glimmer](https://github.com/skyline624/glimmer): independent Linux-first C#/.NET 10 engine with a 262,144-token context window. No license file is currently present; read/run only, do not copy code.
 
