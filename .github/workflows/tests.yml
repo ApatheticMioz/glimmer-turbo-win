@@ -70,3 +70,44 @@ jobs:
             }
           }
           Write-Host 'PATCH_CHAIN_OK: 7 patches applied; v0.6.0 markers verified'
+
+  linux-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax and script checks
+        run: |
+          bash -n scripts/build.sh scripts/download_models.sh scripts/start.sh
+          python3 -m unittest discover -s tests -p "test_repo.py" -k linux_scripts -v
+      - name: Verify Linux patch application and hashes
+        run: |
+          set -euo pipefail
+          commit=e922afc6eaafefa3aafe1ef5a806643171b46841
+          tb=/tmp/llama-e922afc6.tar.gz
+          stage=/tmp/llama-patch-check
+          curl -fL --retry 5 --retry-delay 2 -o "$tb" "https://github.com/ggml-org/llama.cpp/archive/$commit.tar.gz"
+          echo "f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89  $tb" | sha256sum -c -
+          rm -rf "$stage" && mkdir -p "$stage"
+          tar -xzf "$tb" -C "$stage" --strip-components=1
+          git -C "$stage" init -q
+          git -C "$stage" config core.autocrlf false
+          for p in glimmer-turbo.patch glimmer-w8-attn.patch glimmer-v030-longctx.patch \
+                   glimmer-nothink-parser.patch glimmer-v040-1m-concurrency-sm86.patch \
+                   glimmer-v041-compact-mask-guards.patch glimmer-v060-w8a8-hidraft-maskfree-swarm.patch; do
+            case "$p" in
+              glimmer-v060-*) ws=--whitespace=error-all ;;
+              *) ws=--whitespace=nowarn ;;
+            esac
+            pp="$GITHUB_WORKSPACE/patches/$p"
+            git -C "$stage" apply --check "$ws" "$pp"
+            git -C "$stage" apply "$ws" "$pp"
+          done
+          cd "$stage"
+          sha256sum -c <<'EOF'
+          ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451  ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu
+          22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8  ggml/src/ggml-cuda/hidraft.cu
+          8ec42e881b937634655bb0a3d425fdf96b037a112ab052f718efc85d8681b1ae  ggml/src/ggml-cuda/smallops.cu
+          bf5901ea81f9b63ad5b630e6b4235795afd465a7d7ae5cac5ba7df04430b5a1f  ggml/src/ggml-cuda/u4.cu
+          89b5d5b781cdbf6a5260b3e044139b8dd748143fa92700902490f1dcd8ee2b2f  ggml/src/ggml-cuda/bf16.cu
+          EOF
+          echo 'LINUX_PATCH_CHAIN_OK'

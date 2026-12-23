@@ -3,11 +3,12 @@
 [![CI](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/release/ApatheticMioz/glimmer-turbo-win?label=release)](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows%2011-CUDA%2013.1%20sm__86-76B900)](scripts/build.ps1)
+[![Linux](https://img.shields.io/badge/Linux-experimental%20scripts-555555)](scripts/build.sh)
 [![Context](https://img.shields.io/badge/context-1M%20unified%20KV-blue)](RESULTS.md)
 [![CPU](https://img.shields.io/badge/CPU-portable%20AVX2%20(0%20AVX--512)-brightgreen)](scripts/build.ps1)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-High-throughput native Windows 11 (`sm_86`) inference engine for **Muse Glimmer 1.5 30B INT4** (+ DFlash-2 2.8B drafter + ViT-G/14 1.8B vision) on a single **24 GB RTX 3090**. Built on [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`) with 7 audited patches, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), machine-checked kernel proofs, and verified end-to-end benchmarks at Meta's recommended sampling (`T=1.0, top_p=0.95, top_k=64, min_p=0.0`).
+High-throughput native Windows 11 (`sm_86`) inference engine for **Muse Glimmer 1.5 30B INT4** (+ DFlash-2 2.8B drafter + ViT-G/14 1.8B vision) on a single **24 GB RTX 3090**. Built on [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`) with 7 audited patches, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), machine-checked kernel proofs, and verified end-to-end benchmarks at Meta's recommended sampling (`T=1.0, top_p=0.95, top_k=64, min_p=0.0`). Experimental Linux build and launch scripts are included in `scripts/`.
 
 ---
 
@@ -88,6 +89,35 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 
 `scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 7 patch SHA-256s and patched CUDA hashes, and compiles with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`dumpbin /disasm ggml-cpu.dll`: **`0` `zmm` instructions**).
 
+### Option 3 - Linux (experimental)
+
+Linux build, model-download, and launch scripts are provided alongside the Windows scripts. The v0.6.0 patch chain includes Linux fallbacks for the Windows-specific code paths; the Linux scripts apply the same 7 patches and verify that the resulting CUDA source files are byte-identical to the Windows build. Linux CI checks script syntax, patch application, and key CUDA source hashes. A full Linux CUDA compile and GPU run has not yet been verified, so Linux support is currently experimental.
+
+Requires Linux x86_64, an NVIDIA RTX 30-series or newer card (RTX 3090 expected), a recent NVIDIA driver, CUDA Toolkit 12.8+ (13.1 used for the Windows build), `git`, `cmake`, a C++ compiler, `curl`, `tar`, and about 23 GB free disk space.
+
+```bash
+scripts/build.sh              # fetch pinned llama.cpp, verify + apply 7 patches, compile
+scripts/download_models.sh    # target + DFlash-2 drafter + vision projector (~19 GB)
+scripts/start.sh              # default 1m mode, OpenAI API on http://127.0.0.1:18020/v1
+```
+
+Linux launcher examples:
+
+```bash
+scripts/start.sh 512k                       # 512K single-stream q8_0 KV
+scripts/start.sh batch64                    # 262K, 64 slots
+scripts/start.sh --gpu 1 --port 18020       # select GPU and port
+scripts/start.sh --cpu-vision               # keep vision on CPU
+scripts/start.sh --proxy-port 18021         # add OpenAI/Anthropic compatibility proxy
+```
+
+`scripts/build.sh --help` and `scripts/start.sh --help` list all options. Build logs are written to `llama.cpp/build/build.log`. If CUDA is installed under `/opt/cuda`, pass `--cuda-home /opt/cuda`; if `nvcc` is in a custom location, pass `--nvcc /path/to/nvcc`.
+
+Related Linux implementations:
+
+- [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo): upstream Linux baseline.
+- [skyline624/glimmer](https://github.com/skyline624/glimmer): independent Linux-first C#/.NET 10 engine with a 262,144-token context window. No license file is currently present; read/run only, do not copy code.
+
 ### Launch Presets (`scripts\start.ps1`)
 
 ```powershell
@@ -132,11 +162,11 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
   7. `glimmer-v060-w8a8-hidraft-maskfree-swarm.patch` (`5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd`, 66 files, `648,951 B`)
 - **`proofs/`** — CPU-only mathematical proofs (`verify_kernel_proofs.py`, `verify_cascade_lse.py`, `verify_q4u_wht256.py`, `verify_u4_p2_p1.py`, `verify_ze_suffix.py`) run in CI.
 - **`results/` & [RESULTS.md](RESULTS.md)** — 105 sanitized benchmark JSONs, `MANIFEST.json`, full v0.4.x–v0.6.0 data, and rejected experiments.
-- **`scripts/` & `tests/`** — PowerShell setup/build/launch scripts, `build_glimmer_pmi.py`, and CI integrity suite (`python -m unittest discover -s tests -v`).
+- **`scripts/` & `tests/`** - PowerShell setup/build/launch scripts, experimental Linux `build.sh` / `download_models.sh` / `start.sh`, `build_glimmer_pmi.py`, and CI integrity suite (`python -m unittest discover -s tests -v`).
 
 ## Limits & Security
 
-- Tested on native Windows 11, one RTX 3090 24 GB (`sm_86`, 262.5 W undervolt), CUDA 13.1, MSVC 19.44. Stock 350 W prefill comparisons and Colab A100 F16-KV KLD references are separated in [RESULTS.md](RESULTS.md).
+- Tested on native Windows 11, one RTX 3090 24 GB (`sm_86`, 262.5 W undervolt), CUDA 13.1, MSVC 19.44. Stock 350 W prefill comparisons and Colab A100 F16-KV KLD references are separated in [RESULTS.md](RESULTS.md). Linux build/launch scripts are provided but not yet compile/run-verified on Linux.
 - `1m` mode uses hybrid `q4_1` global / `q8_0` SWA KV (`q8_0` global at 1M exceeds 24 GB VRAM).
 - Both `llama-server` and the optional proxy bind `127.0.0.1` with no authentication. `bench/eval_suite.py` runs HumanEval code unsandboxed.
 
