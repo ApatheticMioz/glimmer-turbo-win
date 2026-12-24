@@ -112,8 +112,10 @@ Linux launcher examples:
 
 ```bash
 scripts/start.sh 512k                       # 512K single-stream q8_0 KV
+scripts/start.sh 2m --model path/iq3_xxs.gguf --draft path/dflash.gguf --mmproj path/mmproj.gguf
 scripts/start.sh batch64                    # 262K, 64 slots
 scripts/start.sh --gpu 1 --port 18020       # select GPU and port
+scripts/start.sh --lora path/adapter.gguf --lora-scale 1.0
 scripts/start.sh --cpu-vision               # keep vision on CPU
 scripts/start.sh --proxy-port 18021         # add OpenAI/Anthropic compatibility proxy
 ```
@@ -128,9 +130,20 @@ Related Linux implementations:
 
 ### Launch Presets (`scripts\start.ps1`)
 
+Canonical 3-profile alignment (same model variants as the Glimmer Forge profiles):
+
+| Profile | Target model / adapter | Mode / flags |
+|---|---|---|
+| Profile 1 (quality 1M) | Unsloth `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` | `-Mode 1m` |
+| Profile 2 (2M unified) | ISTA `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf` | `-Mode 2m` (`-ot token_embd.weight=CPU`, SWA `q4_1`, reduced pinned host/cache, `--image-max-tokens 1024`) |
+| Profile 3 (abliterated) | `Muse-Glimmer-1.5-30B-Unbound-INT4-Q4_K.gguf` + optional Spellbreak F16 LoRA | `-Mode 1m -Lora path\Muse-Glimmer-1.5-30B-uncensored-lora-F16.gguf` |
+
 ```powershell
 # Default: 1M unified pool (-np 8 -kvu, W8A8 prefill, HiDraft 2 GiB, Mask-Free Tree, VRAM-swap vision)
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
+
+# 2M unified pool (-c 2097152 -np 8 -kvu, -ot "token_embd.weight=CPU" for 2M quants like ISTA GSQ-RCO IQ3_XXS)
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Mode 2m -ModelPath path\iq3_xxs.gguf -DraftPath path\dflash.gguf -MmprojPath path\mmproj.gguf
 
 # 512K single-stream q8_0/q8_0 KV
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Mode 512k

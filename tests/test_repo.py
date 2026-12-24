@@ -17,6 +17,8 @@ EXPECTED = {
     "patches/glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33",
     "patches/glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d",
     "patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd",
+    "patches/glimmer-v070-zero-fallback.patch": "f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908",
+    "patches/glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
 }
 EXPECTED_RELEASE = {
     "release": "v0.6.0",
@@ -68,13 +70,21 @@ class RepoTests(unittest.TestCase):
         self.assertIn("glimmer-prefill-w8a8.cu:ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451", build)
         self.assertIn("hidraft.cu:22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8", build)
         start = (ROOT / "scripts/start.sh").read_text(encoding="utf-8")
-        for mode in ("1m", "512k", "batch64", "batch128", "1m-q8k"):
+        for mode in ("1m", "2m", "512k", "batch64", "batch128", "1m-q8k"):
             self.assertIn(f"{mode})", start, mode)
         for flag in ("--mmproj-vram-swap", "--no-mmproj-offload", "--cache-type-k-swa",
                      "--prefill-batch-size", "--spec-draft-n-parallel", "--spec-busy-max",
                      "--temp", "--top-p", "--top-k", "--min-p", "--lora-scaled",
+                     "--model", "--draft", "--mmproj", "--ot",
+                     "TARGET_MODEL", "DRAFT_MODEL", "MMPROJ_MODEL", "token_embd.weight=CPU",
                      "LLAMA_ARG_CHAT_TEMPLATE_KWARGS"):
             self.assertIn(flag, start, flag)
+        for token in ("Canonical 3-profile alignment", "Unsloth Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+                      "ISTA GSQ-RCO IQ3_XXS", "Unbound INT4-Q4_K", "Spellbreak F16 LoRA",
+                      "preset_hidraft_mb=1024", "preset_pinned_cache_mb=1024",
+                      "preset_cache_ram=2048", "preset_img_max_tokens=1024",
+                      "GLIMMER_HIDRAFT_HOST_MB:=0"):
+            self.assertIn(token, start, token)
         download = (ROOT / "scripts/download_models.sh").read_text(encoding="utf-8")
         for name in ("Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
                      "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
@@ -162,13 +172,19 @@ class RepoTests(unittest.TestCase):
         self.assertIn("glimmer-v040-1m-concurrency-sm86.patch", s)
         self.assertIn("glimmer-v041-compact-mask-guards.patch", s)
         self.assertIn("glimmer-v060-w8a8-hidraft-maskfree-swarm.patch", s)
+        self.assertIn("glimmer-v070-zero-fallback.patch", s)
+        self.assertIn("glimmer-v070-srpf-sched.patch", s)
         self.assertLess(s.index("glimmer-v030-longctx.patch"), s.index("glimmer-nothink-parser.patch"))
         self.assertLess(s.index("glimmer-nothink-parser.patch"), s.index("glimmer-v040-1m-concurrency-sm86.patch"))
         self.assertLess(s.index("glimmer-v040-1m-concurrency-sm86.patch"), s.index("glimmer-v041-compact-mask-guards.patch"))
         self.assertLess(s.index("glimmer-v041-compact-mask-guards.patch"), s.index("glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"))
+        self.assertLess(s.index("glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"), s.index("glimmer-v070-zero-fallback.patch"))
+        self.assertLess(s.index("glimmer-v070-zero-fallback.patch"), s.index("glimmer-v070-srpf-sched.patch"))
         self.assertIn(EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"], s)
         self.assertIn(EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"], s)
         self.assertIn(EXPECTED["patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"], s)
+        self.assertIn(EXPECTED["patches/glimmer-v070-zero-fallback.patch"], s)
+        self.assertIn(EXPECTED["patches/glimmer-v070-srpf-sched.patch"], s)
         for marker in (r"common\spec-ze.h", r"common\spec-dfork-pmi.h", r"common\spec-suffix-v5.h",
                        r"ggml\src\ggml-cuda\hidraft.cu", "prefill-batch-size", "mmproj-vram-swap",
                        "GLIMMER_W8A8_FUSE_DOWN", "smallops_attn_q8blk_s1_cascade_shared",
@@ -202,11 +218,50 @@ class RepoTests(unittest.TestCase):
             if line.startswith("+") and not line.startswith("+++"):
                 self.assertEqual(line.rstrip("\n"), line.rstrip(),
                                  "trailing whitespace in added patch line")
+
+    def test_v070_srpf_sched_patch_scope(self):
+        p = ROOT / "patches/glimmer-v070-srpf-sched.patch"
+        data = p.read_bytes()
+        self.assertNotIn(b"\r", data)
+        patch = data.decode("utf-8")
+        self.assertIn("diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp", patch)
+        self.assertIn("prompt_skips", patch)
+        self.assertIn("prompt_order", patch)
+        self.assertIn("has_prompt_work", patch)
+        self.assertIn("prompt_skips /= 2", patch)
+        self.assertIn("is_donor_id", patch)
+        self.assertIn("prompt_sort_item", patch)
+        for line in patch.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                self.assertEqual(line.rstrip("\n"), line.rstrip(),
+                                 "trailing whitespace in added patch line")
         for bad in ("C:" + "\\Users", "D:" + "\\LLM", "D:" + "/LLM",
                     "v044_harness", "test_hmma", "180" + "50"):
             self.assertNotIn(bad, patch)
         self.assertNotRegex(patch, "Ap" + "ath(?!etic)")
         self.assertNotRegex(patch, "(?i)" + "cas" + "tor")
+
+    def test_v070_zero_fallback_patch_scope(self):
+        p = ROOT / "patches/glimmer-v070-zero-fallback.patch"
+        data = p.read_bytes()
+        self.assertNotIn(b"\r", data)
+        patch = data.decode("utf-8")
+        self.assertIn("diff --git a/common/arg.cpp b/common/arg.cpp", patch)
+        self.assertIn("diff --git a/tools/mtmd/mtmd.cpp b/tools/mtmd/mtmd.cpp", patch)
+        self.assertIn("diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp", patch)
+        self.assertIn("GGML_BACKEND_DEVICE_TYPE_CPU", patch)
+        self.assertIn("--no-mmproj-offload", patch)
+        self.assertIn("-    bool cpu_fallback = false;", patch)
+        self.assertIn("-    void enable_cpu_fallback() {", patch)
+        self.assertIn("-            ctx->enable_cpu_fallback();", patch)
+        self.assertNotRegex(patch, r"(?m)^\+.*enable_cpu_fallback")
+        self.assertNotRegex(patch, r"(?m)^\+.*\bcpu_fallback\b")
+        self.assertIn("LOG_ERR", patch)
+        self.assertIn("throw std::runtime_error", patch)
+        for line in patch.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                self.assertEqual(line.rstrip("\n"), line.rstrip(),
+                                 "trailing whitespace in added patch line")
 
     def test_v060_summary_schema(self):
         d = load_json("results/v060_rtx3090_full_summary.json")
@@ -776,22 +831,36 @@ class RepoTests(unittest.TestCase):
 
     def test_start_modes(self):
         s = (ROOT / "scripts/start.ps1").read_text(encoding="utf-8")
-        self.assertIn("ValidateSet('1m', '512k', 'batch64', 'batch128', '1m-q8k')", s)
+        self.assertIn("ValidateSet('1m', '2m', '512k', 'batch64', 'batch128', '1m-q8k')", s)
         self.assertIn("[string]$Mode = '1m'", s)
+        self.assertIn("[string]$ModelPath = ''", s)
+        self.assertIn("[string]$DraftPath = ''", s)
+        self.assertIn("[string]$MmprojPath = ''", s)
+        self.assertIn("[string]$Ot = ''", s)
         self.assertIn("[int]$Port = 18020", s)
         self.assertIn("[int]$Np = 0", s)
         self.assertIn("[int]$DraftNp = -1", s)
         self.assertIn("[int]$SpecBusyMax = -1", s)
         self.assertIn("[switch]$Kvu", s)
-        self.assertIn("Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0", s)
+        self.assertIn("Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = ''", s)
+        self.assertIn("Ctx = 2097152; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = 'token_embd.weight=CPU'", s)
+        self.assertIn("HidraftMb = '1024'; PinnedCacheMb = '1024'; CacheRam = '2048'; ImgMaxTokens = '1024'; PrefillBatch = '256'; W8a8BudgetMb = '256'", s)
         self.assertIn("Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0", s)
         self.assertIn("Ctx = 262144; Np = 64; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2", s)
         self.assertIn("Ctx = 524288; Np = 128; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $false", s)
+        self.assertIn("Draft = $false; TreeN = ''; DraftNp = 0; Busy = 0; Ot = ''; HidraftMb = '0'", s)
+        self.assertIn("$defaultHidraft = if ($hasDraft) { [string]$preset.HidraftMb } else { '0' }", s)
         self.assertIn("'--cache-type-k-swa', $ctks, '--cache-type-v-swa', $ctvs", s)
         self.assertIn("'--spec-draft-n-parallel', \"$DraftNp\"", s)
         self.assertIn("'--spec-busy-max', \"$SpecBusyMax\"", s)
         self.assertIn("--no-mmproj-offload", s)
-        self.assertIn("--image-max-tokens', '4096'", s)
+        self.assertIn("'--mmproj', $Mmproj, '--image-max-tokens', \"$($preset.ImgMaxTokens)\"", s)
+        self.assertIn("'--cache-ram', \"$($preset.CacheRam)\"", s)
+        self.assertIn("Canonical 3-profile alignment", s)
+        self.assertIn("Unsloth Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf", s)
+        self.assertIn("ISTA GSQ-RCO IQ3_XXS", s)
+        self.assertIn("Unbound INT4-Q4_K", s)
+        self.assertIn("Spellbreak F16 LoRA", s)
         self.assertIn("'--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0'", s)
         self.assertIn("$env:GLIMMER_MASKFREE_SKIP = if ($env:GLIMMER_MASKFREE_SKIP) { $env:GLIMMER_MASKFREE_SKIP } else { 'auto' }", s)
         self.assertIn("$env:GLIMMER_U4_S8 = if ($env:GLIMMER_U4_S8) { $env:GLIMMER_U4_S8 } else { '1' }", s)
