@@ -88,15 +88,33 @@ def _tool_result_content(rc: Any) -> Any:
     return json.dumps(rc, ensure_ascii=False)
 
 
+def _extract_system_text(system: Any) -> str | None:
+    if isinstance(system, str):
+        return system if system.strip() else None
+    if isinstance(system, list):
+        parts = []
+        for b in system:
+            if isinstance(b, str) and b:
+                parts.append(b)
+            elif isinstance(b, dict) and b.get("type") in (None, "text"):
+                t = b.get("text")
+                if isinstance(t, str) and t:
+                    parts.append(t)
+        joined = "\n".join(parts)
+        return joined if joined.strip() else None
+    return None
+
+
 def normalize(data: dict) -> dict:
     data = dict(data)
-    # top-level Seppia/llama.cpp system field
-    system = data.get("system")
-    if isinstance(system, str) and system.strip():
+    # top-level Seppia/llama.cpp/Anthropic system field (string or list of text blocks)
+    sys_text = _extract_system_text(data.get("system"))
+    if sys_text is not None:
         msgs = list(data.get("messages") or [])
         if not msgs or not isinstance(msgs[0], dict) or msgs[0].get("role") != "system":
-            msgs.insert(0, {"role": "system", "content": system})
+            msgs.insert(0, {"role": "system", "content": sys_text})
         data["messages"] = msgs
+        data.pop("system", None)
 
     # Anthropic tools
     tools = data.get("tools")
@@ -114,6 +132,21 @@ def normalize(data: dict) -> dict:
                 norm.append(t)
         data["tools"] = norm
 
+    # Anthropic tool_choice -> OpenAI tool_choice
+    tc = data.get("tool_choice")
+    if isinstance(tc, dict) and "function" not in tc:
+        tct = tc.get("type")
+        if tct == "auto":
+            data["tool_choice"] = "auto"
+        elif tct == "any":
+            data["tool_choice"] = "required"
+        elif tct == "none":
+            data["tool_choice"] = "none"
+        elif tct == "tool" and tc.get("name"):
+            data["tool_choice"] = {"type": "function", "function": {"name": tc["name"]}}
+        if tc.get("disable_parallel_tool_use") is True and "parallel_tool_calls" not in data:
+            data["parallel_tool_calls"] = False
+
     # Anthropic message content blocks
     msgs = data.get("messages")
     if isinstance(msgs, list):
@@ -125,20 +158,29 @@ def normalize(data: dict) -> dict:
             role = m.get("role")
             content = m.get("content")
             if role == "assistant" and isinstance(content, list):
-                texts, calls = [], []
+                texts, think_texts, calls = [], [], []
                 for b in content:
                     if not isinstance(b, dict):
                         continue
-                    if b.get("type") == "tool_use":
+                    btype = b.get("type")
+                    if btype == "tool_use":
+                        inp = b.get("input")
+                        args_str = inp if isinstance(inp, str) else json.dumps(
+                            inp if inp is not None else {}, ensure_ascii=False)
                         calls.append({
                             "id": b.get("id") or f"call_{len(calls)}",
                             "type": "function",
-                            "function": {"name": b.get("name", ""),
-                                         "arguments": json.dumps(b.get("input") or {}, ensure_ascii=False)},
+                            "function": {"name": b.get("name", ""), "arguments": args_str},
                         })
-                    elif b.get("type") in (None, "text"):
+                    elif btype == "thinking":
+                        tval = b.get("thinking") or b.get("text")
+                        if tval:
+                            think_texts.append(str(tval))
+                    elif btype in (None, "text"):
                         texts.append(str(b.get("text") or b.get("content") or ""))
                 nm = dict(m)
+                if think_texts and not nm.get("reasoning_content"):
+                    nm["reasoning_content"] = "".join(think_texts)
                 if texts or not calls:
                     nm["content"] = "".join(texts)
                 else:
@@ -210,21 +252,61 @@ def _is_no_think(data: dict) -> bool:
     return isinstance(tpl, dict) and bool(tpl.get("no_think"))
 
 
+def _translate_logprobs(cps: Any) -> dict | None:
+    if not cps:
+        return None
+    lp_content = []
+    for step in cps:
+        top = []
+        for t in (step.get("top_logprobs") or []):
+            item = {"token": t.get("token", ""), "logprob": float(t.get("logprob", 0.0))}
+            if t.get("id") is not None:
+                item["token_id"] = t.get("id")
+            top.append(item)
+        s_item = {"token": step.get("token", ""), "logprob": float(step.get("logprob", 0.0)), "top_logprobs": top}
+        if step.get("id") is not None:
+            s_item["token_id"] = step.get("id")
+        lp_content.append(s_item)
+    return {"content": lp_content}
+
+
+def _completion_finish_reason(ev: dict) -> str:
+    if ev.get("stopped_limit") or ev.get("stop_type") == "limit":
+        return "length"
+    if ev.get("stop") or ev.get("stopped_eos") or ev.get("stopped_word"):
+        return "stop"
+    return "length"
+
+
+async def _get_session() -> aiohttp.ClientSession:
+    global _session
+    if _session is None or _session.closed:
+        _session = aiohttp.ClientSession()
+    return _session
+
+
 async def _direct_completion(data: dict) -> Response:
     """no_think / enable_thinking=false path: render prompt via /apply-template, run raw
     /completion so the generation starts inside the assistant body (prefilled
     '<|start|>assistant to=user<|message|>'), and translate back to OAI chat.completion
-    including logprobs.content[0].top_logprobs."""
-    assert _session is not None
+    (JSON or SSE chat.completion.chunk stream) including logprobs."""
+    session = await _get_session()
     model_name = data.get("model") or "muse-glimmer-1.5-30b"
-    async with _session.post(f"{UPSTREAM}/apply-template", json=data,
-                             timeout=aiohttp.ClientTimeout(total=300)) as r:
-        if r.status != 200:
-            txt = await r.text()
-            return Response(txt, status_code=r.status, media_type="application/json")
-        rendered = await r.json()
+    is_stream = bool(data.get("stream"))
+    try:
+        async with session.post(f"{UPSTREAM}/apply-template", json=data,
+                                timeout=aiohttp.ClientTimeout(total=300)) as r:
+            if r.status != 200:
+                txt = await r.text()
+                return Response(txt, status_code=r.status,
+                                media_type=r.headers.get("Content-Type", "application/json"))
+            rendered = await r.json()
+    except Exception as e:
+        return Response(json.dumps({"error": {"message": f"upstream unreachable: {e}"}}),
+                        status_code=502, media_type="application/json")
+
     prompt = rendered.get("prompt", "")
-    max_tokens = int(data.get("max_tokens") or 512)
+    max_tokens = int(data.get("max_tokens") or data.get("max_completion_tokens") or 512)
     n_probs = int(data.get("top_logprobs") or 20) if data.get("logprobs") else 0
     comp = {
         "prompt": prompt,
@@ -236,7 +318,7 @@ async def _direct_completion(data: dict) -> Response:
         "presence_penalty": float(data.get("presence_penalty", 0.0)),
         "frequency_penalty": float(data.get("frequency_penalty", 0.0)),
         "repeat_penalty": float(data.get("repetition_penalty", 1.0)),
-        "stream": False,
+        "stream": is_stream,
     }
     if n_probs > 0:
         comp["n_probs"] = n_probs
@@ -244,56 +326,223 @@ async def _direct_completion(data: dict) -> Response:
         comp["stop"] = data["stop"]
     if data.get("seed") is not None:
         comp["seed"] = data["seed"]
-    async with _session.post(f"{UPSTREAM}/completion", json=comp,
-                             timeout=aiohttp.ClientTimeout(total=7200)) as r:
-        txt = await r.text()
-        if r.status != 200:
-            return Response(txt, status_code=r.status, media_type="application/json")
-        cr = json.loads(txt)
-    content = cr.get("content") or ""
-    n_pred = int(cr.get("tokens_predicted") or 0)
-    finish = "stop" if cr.get("stop") else "length"
-    msg = {"role": "assistant", "content": content}
-    choice = {"index": 0, "message": msg, "finish_reason": finish}
-    if n_probs > 0:
-        cps = cr.get("completion_probabilities") or []
-        lp_content = []
-        for step in cps:
-            top = []
-            for t in (step.get("top_logprobs") or []):
-                item = {"token": t.get("token", ""), "logprob": float(t.get("logprob", 0.0))}
-                if t.get("id") is not None:
-                    item["token_id"] = t.get("id")
-                top.append(item)
-            s_item = {"token": step.get("token", ""), "logprob": float(step.get("logprob", 0.0)), "top_logprobs": top}
-            if step.get("id") is not None:
-                s_item["token_id"] = step.get("id")
-            lp_content.append(s_item)
-        choice["logprobs"] = {"content": lp_content}
-    prompt_tokens = int(cr.get("tokens_evaluated") or 0)
-    resp = {
-        "id": cr.get("id") or f"chatcmpl-{int(time.time()*1000)}",
-        "object": "chat.completion",
-        "created": int(time.time()),
-        "model": model_name,
-        "choices": [choice],
-        "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": n_pred,
-                  "total_tokens": prompt_tokens + n_pred},
-    }
-    return Response(json.dumps(resp, ensure_ascii=False), media_type="application/json")
+    if "cache_prompt" in data:
+        comp["cache_prompt"] = data["cache_prompt"]
+
+    if not is_stream:
+        try:
+            async with session.post(f"{UPSTREAM}/completion", json=comp,
+                                    timeout=aiohttp.ClientTimeout(total=7200)) as r:
+                txt = await r.text()
+                if r.status != 200:
+                    return Response(txt, status_code=r.status,
+                                    media_type=r.headers.get("Content-Type", "application/json"))
+                cr = json.loads(txt)
+        except Exception as e:
+            return Response(json.dumps({"error": {"message": f"upstream unreachable: {e}"}}),
+                            status_code=502, media_type="application/json")
+        if isinstance(cr, dict) and cr.get("error") is not None:
+            return Response(json.dumps({"error": cr["error"]}, ensure_ascii=False),
+                            status_code=502, media_type="application/json")
+        content = cr.get("content") or ""
+        n_pred = int(cr.get("tokens_predicted") or 0)
+        finish = _completion_finish_reason(cr)
+        msg = {"role": "assistant", "content": content}
+        choice = {"index": 0, "message": msg, "finish_reason": finish}
+        if n_probs > 0:
+            lp = _translate_logprobs(cr.get("completion_probabilities"))
+            if lp is not None:
+                choice["logprobs"] = lp
+        prompt_tokens = int(cr.get("tokens_evaluated") or 0)
+        resp = {
+            "id": cr.get("id") or f"chatcmpl-{int(time.time()*1000)}",
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": model_name,
+            "choices": [choice],
+            "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": n_pred,
+                      "total_tokens": prompt_tokens + n_pred},
+        }
+        return Response(json.dumps(resp, ensure_ascii=False), media_type="application/json")
+
+    # Streaming SSE path (stream: true + no_think)
+    try:
+        up = await session.post(f"{UPSTREAM}/completion", json=comp,
+                                timeout=aiohttp.ClientTimeout(total=None))
+    except Exception as e:
+        return Response(json.dumps({"error": {"message": f"upstream unreachable: {e}"}}),
+                        status_code=502, media_type="application/json")
+    if up.status != 200:
+        txt = await up.text()
+        ctype = up.headers.get("Content-Type", "application/json")
+        up.release()
+        return Response(txt, status_code=up.status, media_type=ctype)
+
+    stream_opts = data.get("stream_options")
+    include_usage = True
+    if isinstance(stream_opts, dict) and stream_opts.get("include_usage") is False:
+        include_usage = False
+
+    async def gen():
+        cmpl_id = f"chatcmpl-{int(time.time()*1000)}"
+        created = int(time.time())
+        sent_role = False
+        sent_finish = False
+        stream_aborted = False
+        prompt_tokens = 0
+        pred_tokens = 0
+        saw_usage = False
+        buf = b""
+
+        def _handle_event_line(raw_line: bytes) -> list[bytes]:
+            nonlocal cmpl_id, sent_role, sent_finish, stream_aborted, prompt_tokens, pred_tokens, saw_usage
+            line = raw_line.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                return []
+            payload_str = line[5:].strip()
+            if not payload_str or payload_str == "[DONE]":
+                return []
+            try:
+                ev = json.loads(payload_str)
+            except Exception as e:
+                stream_aborted = True
+                err = {"error": {"message": f"malformed upstream SSE payload: {e}", "type": "upstream_stream_error"}}
+                return [f"data: {json.dumps(err, ensure_ascii=False)}\n\n".encode("utf-8")]
+            if isinstance(ev, dict) and ev.get("error") is not None:
+                stream_aborted = True
+                err = {"error": ev["error"]}
+                return [f"data: {json.dumps(err, ensure_ascii=False)}\n\n".encode("utf-8")]
+            if ev.get("id"):
+                cmpl_id = str(ev["id"])
+            if ev.get("tokens_evaluated") is not None:
+                prompt_tokens = int(ev["tokens_evaluated"])
+                saw_usage = True
+            if ev.get("tokens_predicted") is not None:
+                pred_tokens = int(ev["tokens_predicted"])
+                saw_usage = True
+            piece = ev.get("content") or ""
+            is_stop = bool(ev.get("stop"))
+            lp = _translate_logprobs(ev.get("completion_probabilities")) if n_probs > 0 else None
+            out_frames: list[bytes] = []
+            if not is_stop:
+                if piece or not sent_role:
+                    delta: dict[str, Any] = {}
+                    if not sent_role:
+                        delta["role"] = "assistant"
+                        sent_role = True
+                    if piece:
+                        delta["content"] = piece
+                    ch: dict[str, Any] = {"index": 0, "delta": delta, "finish_reason": None}
+                    if lp is not None:
+                        ch["logprobs"] = lp
+                    chunk = {
+                        "id": cmpl_id,
+                        "object": "chat.completion.chunk",
+                        "created": created,
+                        "model": model_name,
+                        "choices": [ch],
+                    }
+                    out_frames.append(f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n".encode("utf-8"))
+                return out_frames
+
+            if piece or not sent_role:
+                delta = {}
+                if not sent_role:
+                    delta["role"] = "assistant"
+                    sent_role = True
+                if piece:
+                    delta["content"] = piece
+                ch = {"index": 0, "delta": delta, "finish_reason": None}
+                if lp is not None:
+                    ch["logprobs"] = lp
+                chunk = {
+                    "id": cmpl_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": model_name,
+                    "choices": [ch],
+                }
+                out_frames.append(f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n".encode("utf-8"))
+
+            if not sent_finish:
+                finish = _completion_finish_reason(ev)
+                fin_ch: dict[str, Any] = {"index": 0, "delta": {}, "finish_reason": finish}
+                if lp is not None and not (piece or not sent_role):
+                    fin_ch["logprobs"] = lp
+                fin_chunk = {
+                    "id": cmpl_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": model_name,
+                    "choices": [fin_ch],
+                }
+                out_frames.append(f"data: {json.dumps(fin_chunk, ensure_ascii=False)}\n\n".encode("utf-8"))
+                sent_finish = True
+
+            if include_usage and saw_usage:
+                usage_chunk = {
+                    "id": cmpl_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": model_name,
+                    "choices": [],
+                    "usage": {
+                        "prompt_tokens": prompt_tokens,
+                        "completion_tokens": pred_tokens,
+                        "total_tokens": prompt_tokens + pred_tokens,
+                    },
+                }
+                out_frames.append(f"data: {json.dumps(usage_chunk, ensure_ascii=False)}\n\n".encode("utf-8"))
+            return out_frames
+
+        try:
+            async for raw in up.content.iter_any():
+                if not raw:
+                    continue
+                buf += raw
+                while b"\n" in buf:
+                    raw_line, buf = buf.split(b"\n", 1)
+                    for frame in _handle_event_line(raw_line):
+                        yield frame
+                    if stream_aborted:
+                        break
+                if stream_aborted:
+                    break
+            if not stream_aborted and buf.strip():
+                for frame in _handle_event_line(buf):
+                    yield frame
+            if not stream_aborted:
+                if not sent_finish:
+                    err_ev = {
+                        "error": {
+                            "message": "upstream SSE stream ended without completion (missing stop event)",
+                            "type": "upstream_stream_truncated",
+                        }
+                    }
+                    yield f"data: {json.dumps(err_ev, ensure_ascii=False)}\n\n".encode("utf-8")
+                else:
+                    yield b"data: [DONE]\n\n"
+        except Exception as e:
+            err_ev = {"error": {"message": f"upstream SSE read error: {e}", "type": "upstream_stream_error"}}
+            yield f"data: {json.dumps(err_ev, ensure_ascii=False)}\n\n".encode("utf-8")
+        finally:
+            up.release()
+
+    return StreamingResponse(gen(), status_code=200, media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache"})
 
 
 @app.on_event("startup")
 async def _startup():
-    global _session
-    _session = aiohttp.ClientSession()
+    await _get_session()
 
 
 @app.on_event("shutdown")
 async def _shutdown():
     global _session
-    if _session is not None:
+    if _session is not None and not _session.closed:
         await _session.close()
+    _session = None
 
 
 def _headers(request: Request) -> dict:
@@ -321,20 +570,20 @@ async def proxy(path: str, request: Request):
         try:
             obj = json.loads(body)
             nobj = normalize(obj)
-            if _is_no_think(nobj):
-                return await _direct_completion(nobj)
-            body = json.dumps(nobj, ensure_ascii=False).encode("utf-8")
         except Exception as e:
             return Response(json.dumps({"error": {"message": f"compat-proxy normalize error: {e}"}}),
                             status_code=400, media_type="application/json")
+        if _is_no_think(nobj):
+            return await _direct_completion(nobj)
+        body = json.dumps(nobj, ensure_ascii=False).encode("utf-8")
     url = f"{UPSTREAM}/{path}"
     if request.url.query:
         url += "?" + request.url.query
     hdrs = _headers(request)
-    assert _session is not None
+    session = await _get_session()
     try:
-        up = await _session.request(request.method, url, data=body if body else None,
-                                    headers=hdrs, allow_redirects=False, timeout=aiohttp.ClientTimeout(total=None))
+        up = await session.request(request.method, url, data=body if body else None,
+                                   headers=hdrs, allow_redirects=False, timeout=aiohttp.ClientTimeout(total=None))
     except Exception as e:
         return Response(json.dumps({"error": {"message": f"upstream unreachable: {e}"}}),
                         status_code=502, media_type="application/json")

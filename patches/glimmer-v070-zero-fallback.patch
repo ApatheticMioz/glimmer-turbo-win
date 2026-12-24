@@ -1,0 +1,175 @@
+diff --git a/common/arg.cpp b/common/arg.cpp
+index bbc5e67..8a6b71a 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -916,6 +916,10 @@ static bool common_params_parse_ex(int argc, char ** argv, common_params_context
+         params.mmproj_use_gpu = params.mmproj_device != nullptr;
+     }
+ 
++    if (params.mmproj_vram_swap && !params.mmproj_use_gpu) {
++        throw std::invalid_argument("error: --mmproj-vram-swap cannot be combined with --no-mmproj-offload or --mmproj-device none\n");
++    }
++
+     if (params.prompt_cache_all && (params.interactive || params.interactive_first)) {
+         throw std::invalid_argument("error: --prompt-cache-all not supported in interactive mode yet\n");
+     }
+@@ -2678,7 +2682,8 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+         {"--no-mmproj-vram-swap"},
+         "stage the multimodal projector weights in host memory and swap them into VRAM only while encoding, "
+         "so the projector uses no idle GPU memory. Implies GPU offloading for the transient swap. "
+-        "On OOM it falls back to CPU-only encoding (default: disabled)",
++        "On OOM or if no GPU device is available it fails loudly without CPU fallback; pass --no-mmproj-offload "
++        "for explicit CPU-only encoding (default: disabled)",
+         [](common_params & params, bool value) {
+             params.mmproj_vram_swap = value;
+         }
+diff --git a/tools/mtmd/mtmd.cpp b/tools/mtmd/mtmd.cpp
+index c54d6c3..8fe95f4 100644
+--- a/tools/mtmd/mtmd.cpp
++++ b/tools/mtmd/mtmd.cpp
+@@ -826,10 +826,9 @@ struct mtmd_context {
+     std::mutex compute_mutex;
+ 
+     // vram_swap: the weights live in a host buffer and are swapped into VRAM
+-    // around each encode; vram_swap_active is false after a CPU fallback
++    // around each encode (zero silent CPU fallback on OOM)
+     bool vram_swap = false;
+     bool vram_swap_active = false;
+-    bool cpu_fallback = false;
+     mtmd_subctx_params subctx_params { MTMD_FLASH_ATTN_TYPE_AUTO, true };
+     ggml_backend_sched_eval_callback cb_eval = nullptr;
+     void * cb_eval_user_data = nullptr;
+@@ -944,6 +943,11 @@ struct mtmd_context {
+         }
+ 
+         ggml_backend_dev_t device = mtmd_select_device(ctx_params.use_gpu, ctx_params.device);
++        if (ctx_params.vram_swap && (!ctx_params.use_gpu || device == nullptr || ggml_backend_dev_type(device) == GGML_BACKEND_DEVICE_TYPE_CPU)) {
++            LOG_ERR("%s: --mmproj-vram-swap requires a GPU device, but none is available "
++                    "(zero-fallback: pass --no-mmproj-offload for explicit CPU vision)\n", __func__);
++            throw std::runtime_error("mtmd_context: --mmproj-vram-swap requires a GPU device (zero-fallback)");
++        }
+ 
+         mtmd_model_params model_params;
+         model_params.image_min_tokens            = ctx_params.image_min_tokens;
+@@ -1004,22 +1008,19 @@ struct mtmd_context {
+                 vram_swap = true;
+                 vram_swap_active = true;
+             } catch (const std::exception & e) {
+-                // GPU weight allocation or compute reserve failed: restore the
+-                // host pointers and rebuild CPU-only backends, without
+-                // reloading the GGUF
++                // GPU weight allocation or compute reserve failed: restore host
++                // pointers and fail loudly (pass --no-mmproj-offload for CPU vision)
++                if (backends) {
++                    backends->release_compute();
++                }
+                 for (auto * m : { models.v.get(), models.a.get(), models.gen_a.get() }) {
+                     if (m) {
+                         m->weights_to_host();
+                     }
+                 }
+-                LOG_WRN("%s: vram-swap GPU setup failed (%s), falling back to CPU-only backends\n", __func__, e.what());
+-                device = nullptr; // the gen llama models below load on CPU too
+-                cpu_fallback = true;
+-                vram_swap_active = false;
+-                backends.reset();
+-                backends = std::make_unique<mtmd_backends>(nullptr, no_alloc ? 1 : ctx_params.n_threads, max_nodes,
+-                                                           cb_eval, cb_eval_user_data);
+-                build_subcontexts();
++                LOG_ERR("%s: vram-swap GPU setup failed (%s); aborting (zero-fallback: pass --no-mmproj-offload for explicit CPU vision)\n",
++                        __func__, e.what());
++                throw;
+             }
+         } else {
+             build_subcontexts();
+@@ -1107,32 +1108,6 @@ struct mtmd_context {
+         }
+     }
+ 
+-    // rebuild the backends CPU-only, without reloading the GGUF: the weights
+-    // are already in the host buffer, which the CPU scheduler reads directly
+-    void enable_cpu_fallback() {
+-        if (cpu_fallback || !vram_swap_active) {
+-            return;
+-        }
+-        cpu_fallback = true;
+-        vram_swap_active = false;
+-        LOG_WRN("%s: falling back to CPU-only mmproj backends (vram-swap OOM)\n", __func__);
+-        auto cpu_params = subctx_params;
+-        cpu_params.warmup = false; // the CPU scheduler reserves on the first encode
+-        ctx_v.reset();
+-        ctx_a.reset();
+-        ctx_gen_a.reset();
+-        backends.reset();
+-        int max_nodes = 0;
+-        for (const auto * m : { models.v.get(), models.a.get(), models.gen_a.get() }) {
+-            if (m) {
+-                max_nodes = std::max(max_nodes, m->max_nodes);
+-            }
+-        }
+-        backends = std::make_unique<mtmd_backends>(nullptr, n_threads, max_nodes, cb_eval, cb_eval_user_data);
+-        subctx_params = cpu_params;
+-        build_subcontexts();
+-    }
+-
+     void init_vision() {
+         GGML_ASSERT(ctx_v != nullptr);
+         image_preproc.reset();
+@@ -1766,8 +1741,8 @@ private:
+ 
+ // swaps the mmproj weights and the compute buffers into VRAM for the
+ // duration of one encode, and back to the host afterwards. On a runtime
+-// OOM it switches the context to CPU-only backends instead, so the encode
+-// still runs (on CPU) and later encodes do not try the GPU again.
++// OOM it restores host pointers, logs an error, and throws instead of
++// silently falling back to CPU.
+ class mtmd_gpu_swap_guard {
+     mtmd_context * ctx;
+     bool active = false;
+@@ -1787,13 +1762,16 @@ public:
+             ok = false;
+         }
+         if (!ok) {
++            if (ctx->backends) {
++                ctx->backends->release_compute();
++            }
+             for (auto * m : { ctx->models.v.get(), ctx->models.a.get(), ctx->models.gen_a.get() }) {
+                 if (m) {
+                     m->weights_to_host();
+                 }
+             }
+-            ctx->enable_cpu_fallback();
+-            return;
++            LOG_ERR("%s: vram-swap GPU allocation/realloc failed (OOM); aborting without CPU fallback\n", __func__);
++            throw std::runtime_error("mtmd_gpu_swap_guard: vram-swap GPU OOM (zero-fallback)");
+         }
+         active = true;
+     }
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 9c5be6a..5542529 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1558,10 +1558,9 @@ private:
+             mparams.progress_callback           = load_progress_callback;
+             mparams.progress_callback_user_data = &load_progress_mmproj;
+             mparams.vram_swap = params_base.mmproj_vram_swap;
+-            if (mparams.vram_swap) {
+-                // the transient swap needs a GPU device, even if GPU
+-                // offloading was disabled with --no-mmproj-offload
+-                mparams.use_gpu = true;
++            if (mparams.vram_swap && !mparams.use_gpu) {
++                SRV_ERR("%s", "mmproj-vram-swap cannot be combined with --no-mmproj-offload or --mmproj-device none (zero-fallback)\n");
++                return false;
+             }
+         }
+ 
+@@ -1726,7 +1725,8 @@ private:
+ 
+             if (mparams.vram_swap && mparams.image_max_tokens > 1024) {
+                 SRV_WRN("mmproj-vram-swap with image_max_tokens = %d: ViT scratch can reach ~2.5 GiB at 4096 tokens, "
+-                        "the user's cap is kept and encoding falls back to CPU on OOM\n", mparams.image_max_tokens);
++                        "the user's cap is kept and encoding fails cleanly on OOM (pass --no-mmproj-offload for CPU vision)\n",
++                        mparams.image_max_tokens);
+             }
+ 
+             mctx = mtmd_init_from_file(mmproj_path.c_str(), model_tgt, mparams);

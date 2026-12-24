@@ -8,18 +8,25 @@
   Cascade S1 + Swarm prompt sharing, Sarathi chunked prefill (--prefill-batch-size 512),
   and Win11-friendly host footprint (-t 4 --poll 0, 2+2 GiB pinned RAM).
   Existing env values always win over the defaults set below.
+  Canonical 3-profile alignment (same models as glimmer-forge profiles):
+    Profile 1 (quality 1M):  Unsloth Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf (Mode 1m)
+    Profile 2 (2M unified):  ISTA GSQ-RCO IQ3_XXS with -ot token_embd.weight=CPU (Mode 2m)
+    Profile 3 (abliterated): Unbound INT4-Q4_K, optionally + Spellbreak F16 LoRA via -Lora
   Modes (default: 1m):
     1m       - 1,048,576 ctx, -np 8 -kvu, global q4_1/q4_1 + SWA q8_0/q8_0,
                draft-n-parallel 8, spec-busy-max 0 (dynamic K(B)), SPEC_TREE_N=16 (default)
+    2m       - 2,097,152 ctx, -np 8 -kvu, global q4_1/q4_1 + SWA q4_1/q4_1,
+               -ot "token_embd.weight=CPU", reduced pinned host/cache footprint and
+               --image-max-tokens 1024 for >=1.5 GiB WDDM headroom (ISTA GSQ-RCO IQ3_XXS)
     512k     - 524,288 ctx, -np 1, global q8_0/q8_0 + SWA q8_0/q8_0,
                SPEC_TREE_N=32 (max single-stream q8_0 global KV)
     batch64  - 262,144 ctx, -np 64 -kvu, global q4_1/q4_1 + SWA q8_0/q8_0,
                draft-n-parallel 4, spec-busy-max 2, SPEC_TREE_N=16
     batch128 - 524,288 ctx, -np 128 -kvu, global q4_1/q4_1 + SWA q4_1/q4_1,
-               no draft (1,243 t/s @ N=128 with >4 GiB free)
+               no draft, GLIMMER_HIDRAFT_HOST_MB=0 (1,243 t/s @ N=128 with >4 GiB free)
     1m-q8k   - 1,048,576 ctx, -np 1, global q8_0/q4_1 + SWA q8_0/q8_0,
                SPEC_TREE_N=16
-  Overrides: -Np, -DraftNp, -SpecBusyMax, -Kvu, -Port, -Ctx.
+  Overrides: -Np, -DraftNp, -SpecBusyMax, -Kvu, -Port, -Ctx, -ModelPath, -DraftPath, -MmprojPath, -Ot.
   Optionally starts the mixed OpenAI/Anthropic compatibility proxy.
   -CurrentDate pins the template's current_date (default: launch date) so the
   prompt cache survives midnight; pass a fixed value for reproducible hashes.
@@ -31,16 +38,20 @@
 #>
 param(
     [string]$ModelsDir = '',
+    [string]$ModelPath = '',
+    [string]$DraftPath = '',
+    [string]$MmprojPath = '',
     [string]$BuildDir = '',
     [int]$Port = 18020,
     [int]$ProxyPort = 0,
-    [ValidateSet('1m', '512k', 'batch64', 'batch128', '1m-q8k')]
+    [ValidateSet('1m', '2m', '512k', 'batch64', 'batch128', '1m-q8k')]
     [string]$Mode = '1m',
     [int]$Ctx = 0,
     [int]$Np = 0,
     [int]$DraftNp = -1,
     [int]$SpecBusyMax = -1,
     [switch]$Kvu,
+    [string]$Ot = '',
     [switch]$GpuVision,
     [switch]$CpuVision,
     [int]$MinFreeMiB = 1024,
@@ -56,30 +67,36 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 if (-not $ModelsDir) { $ModelsDir = Join-Path $Root 'models' }
 if (-not $BuildDir) { $BuildDir = Join-Path $Root 'llama.cpp\build' }
+if (-not $ModelPath) { $ModelPath = $env:TARGET_MODEL }
+if (-not $DraftPath) { $DraftPath = $env:DRAFT_MODEL }
+if (-not $MmprojPath) { $MmprojPath = $env:MMPROJ_MODEL }
 $Bin = Join-Path $BuildDir 'bin'
 $Exe = Join-Path $Bin 'llama-server.exe'
-$Target = Join-Path $ModelsDir 'Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
-$Draft = Join-Path $ModelsDir 'dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
-$Mmproj = Join-Path $ModelsDir 'mmproj-Muse-Glimmer-1.5-30B-INT4.gguf'
+$Target = if ($ModelPath) { $ModelPath } else { Join-Path $ModelsDir 'Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf' }
+$Draft = if ($DraftPath) { $DraftPath } else { Join-Path $ModelsDir 'dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf' }
+$Mmproj = if ($MmprojPath) { $MmprojPath } else { Join-Path $ModelsDir 'mmproj-Muse-Glimmer-1.5-30B-INT4.gguf' }
 $Template = Join-Path $Root 'config\glimmer-compat.jinja'
 
 # Per-mode presets (ctx, np, kvu, global/SWA KV types, draft concurrency, tree).
 $preset = @{}
 switch ($Mode) {
     '1m' {
-        $preset = @{ Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0 }
+        $preset = @{ Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = ''; HidraftMb = '2048'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = '512'; W8a8BudgetMb = '384' }
+    }
+    '2m' {
+        $preset = @{ Ctx = 2097152; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = 'token_embd.weight=CPU'; HidraftMb = '1024'; PinnedCacheMb = '1024'; CacheRam = '2048'; ImgMaxTokens = '1024'; PrefillBatch = '256'; W8a8BudgetMb = '256' }
     }
     '512k' {
-        $preset = @{ Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0 }
+        $preset = @{ Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0; Ot = ''; HidraftMb = '2048'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = ''; W8a8BudgetMb = '384' }
     }
     'batch64' {
-        $preset = @{ Ctx = 262144; Np = 64; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2 }
+        $preset = @{ Ctx = 262144; Np = 64; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2; Ot = ''; HidraftMb = '2048'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = ''; W8a8BudgetMb = '384' }
     }
     'batch128' {
-        $preset = @{ Ctx = 524288; Np = 128; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $false; TreeN = ''; DraftNp = 0; Busy = 0 }
+        $preset = @{ Ctx = 524288; Np = 128; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $false; TreeN = ''; DraftNp = 0; Busy = 0; Ot = ''; HidraftMb = '0'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = ''; W8a8BudgetMb = '384' }
     }
     '1m-q8k' {
-        $preset = @{ Ctx = 1048576; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 0; Busy = 0 }
+        $preset = @{ Ctx = 1048576; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 0; Busy = 0; Ot = ''; HidraftMb = '2048'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = ''; W8a8BudgetMb = '384' }
     }
 }
 $ctk = $preset.Ctk
@@ -87,21 +104,31 @@ $ctv = $preset.Ctv
 $ctks = $preset.Ctks
 $ctvs = $preset.Ctvs
 $hasDraft = $preset.Draft
+if ($Draft -eq 'none') { $hasDraft = $false }
+$hasMmproj = $Mmproj -ne 'none'
 if ($Ctx -le 0) { $Ctx = $preset.Ctx }
 if ($Np -le 0) { $Np = $preset.Np }
 $useKvu = $preset.Kvu
 if ($PSBoundParameters.ContainsKey('Kvu')) { $useKvu = [bool]$Kvu }
 if ($DraftNp -lt 0) { $DraftNp = $preset.DraftNp }
 if ($SpecBusyMax -lt 0) { $SpecBusyMax = $preset.Busy }
+$otSpec = if ($PSBoundParameters.ContainsKey('Ot')) { $Ot } elseif ($env:GLIMMER_OT) { $env:GLIMMER_OT } else { [string]$preset.Ot }
+if ($otSpec -eq 'none') { $otSpec = '' }
 
-$required = @($Exe, $Target, $Mmproj, $Template)
+if ($CpuVision -and $GpuVision) { throw '-CpuVision and -GpuVision are mutually exclusive' }
+$required = @($Exe, $Target, $Template)
+if ($hasMmproj) { $required += $Mmproj }
 if ($hasDraft) { $required += $Draft }
 foreach ($f in $required) {
     if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { throw "missing required file: $f (run scripts\build.ps1 and scripts\download_models.ps1)" }
 }
 # Absolute paths, so changing into the LoRA folder below cannot break them.
-# $Draft is resolved only when the selected mode uses a drafter (batch128 has none).
-$Exe, $Target, $Mmproj, $Template = @($Exe, $Target, $Mmproj, $Template) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }
+# $Draft is resolved only when the selected mode uses a drafter (batch128 / -DraftPath none has none).
+if ($hasMmproj) {
+    $Exe, $Target, $Mmproj, $Template = @($Exe, $Target, $Mmproj, $Template) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }
+} else {
+    $Exe, $Target, $Template = @($Exe, $Target, $Template) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }
+}
 if ($hasDraft) { $Draft = (Resolve-Path -LiteralPath $Draft).Path }
 if ([double]::IsNaN($LoraScale) -or [double]::IsInfinity($LoraScale) -or $LoraScale -le 0) {
     throw '-LoraScale must be a finite positive number'
@@ -168,13 +195,14 @@ $env:GLIMMER_CASCADE_ATTN = if ($env:GLIMMER_CASCADE_ATTN) { $env:GLIMMER_CASCAD
 $env:GLIMMER_W16_DBUF = if ($env:GLIMMER_W16_DBUF) { $env:GLIMMER_W16_DBUF } else { '0' }
 $env:GLIMMER_W16_TARGET82 = if ($env:GLIMMER_W16_TARGET82) { $env:GLIMMER_W16_TARGET82 } else { '1' }
 $env:GLIMMER_PREFILL_W8A8_MIN_M = if ($env:GLIMMER_PREFILL_W8A8_MIN_M) { $env:GLIMMER_PREFILL_W8A8_MIN_M } else { '768' }
-$env:GLIMMER_PREFILL_W8A8_BUDGET_MB = if ($env:GLIMMER_PREFILL_W8A8_BUDGET_MB) { $env:GLIMMER_PREFILL_W8A8_BUDGET_MB } else { '384' }
+$env:GLIMMER_PREFILL_W8A8_BUDGET_MB = if ($env:GLIMMER_PREFILL_W8A8_BUDGET_MB) { $env:GLIMMER_PREFILL_W8A8_BUDGET_MB } else { [string]$preset.W8a8BudgetMb }
 $env:GLIMMER_W8A8_PAIR_DEQUANT = if ($env:GLIMMER_W8A8_PAIR_DEQUANT) { $env:GLIMMER_W8A8_PAIR_DEQUANT } else { '1' }
 $env:GLIMMER_W8A8_FUSE_DOWN = if ($env:GLIMMER_W8A8_FUSE_DOWN) { $env:GLIMMER_W8A8_FUSE_DOWN } else { '1' }
 $env:GLIMMER_PREFILL_PARTS_MB = if ($env:GLIMMER_PREFILL_PARTS_MB) { $env:GLIMMER_PREFILL_PARTS_MB } else { '96' }
-$env:GLIMMER_HIDRAFT = if ($env:GLIMMER_HIDRAFT) { $env:GLIMMER_HIDRAFT } else { '1' }
-$env:GLIMMER_HIDRAFT_HOST_MB = if ($env:GLIMMER_HIDRAFT_HOST_MB) { $env:GLIMMER_HIDRAFT_HOST_MB } else { '2048' }
-$env:GLIMMER_PINNED_CACHE_MB = if ($env:GLIMMER_PINNED_CACHE_MB) { $env:GLIMMER_PINNED_CACHE_MB } else { '2048' }
+$defaultHidraft = if ($hasDraft) { [string]$preset.HidraftMb } else { '0' }
+$env:GLIMMER_HIDRAFT = if ($env:GLIMMER_HIDRAFT) { $env:GLIMMER_HIDRAFT } else { if ($hasDraft) { '1' } else { '0' } }
+$env:GLIMMER_HIDRAFT_HOST_MB = if ($env:GLIMMER_HIDRAFT_HOST_MB) { $env:GLIMMER_HIDRAFT_HOST_MB } else { $defaultHidraft }
+$env:GLIMMER_PINNED_CACHE_MB = if ($env:GLIMMER_PINNED_CACHE_MB) { $env:GLIMMER_PINNED_CACHE_MB } else { [string]$preset.PinnedCacheMb }
 if ($preset.TreeN) {
     $env:SPEC_TREE_N = if ($env:SPEC_TREE_N) { $env:SPEC_TREE_N } else { $preset.TreeN }
 }
@@ -194,14 +222,18 @@ $prevTemplateKwargs = $env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS
 $env:LLAMA_ARG_CHAT_TEMPLATE_KWARGS = $templateKwargs
 
 $serverArgs = @(
-    '-m', $Target, '--mmproj', $Mmproj, '--image-max-tokens', '4096',
+    '-m', $Target,
     '-ngl', '999', '-fa', 'on', '-np', "$Np", '-c', "$Ctx",
     '-b', "$($env:LLAMA_ARG_BATCH)", '-ub', "$($env:LLAMA_ARG_BATCH)",
     '-ctk', $ctk, '-ctv', $ctv,
     '--cache-type-k-swa', $ctks, '--cache-type-v-swa', $ctvs,
-    '--cache-ram', '4096', '-t', '4', '--poll', '0'
+    '--cache-ram', "$($preset.CacheRam)", '-t', '4', '--poll', '0'
 )
-if ($Mode -eq '1m') { $serverArgs += @('--prefill-batch-size', '512') }
+if ($hasMmproj) {
+    $serverArgs += @('--mmproj', $Mmproj, '--image-max-tokens', "$($preset.ImgMaxTokens)")
+}
+if ($otSpec) { $serverArgs += @('-ot', $otSpec) }
+if ($preset.PrefillBatch) { $serverArgs += @('--prefill-batch-size', "$($preset.PrefillBatch)") }
 if ($hasDraft) {
     $serverArgs += @('--model-draft', $Draft, '-ngld', '999', '--spec-type', 'draft-dflash', '--spec-draft-n-max', '15')
     if ($DraftNp -gt 0) { $serverArgs += @('--spec-draft-n-parallel', "$DraftNp") }
@@ -212,10 +244,12 @@ $serverArgs += @(
     '--temp', '1.0', '--top-p', '0.95', '--top-k', '64', '--min-p', '0.0',
     '--host', '127.0.0.1', '--port', "$Port", '--alias', 'muse-glimmer-1.5-30b'
 )
-if ($CpuVision) {
-    $serverArgs += '--no-mmproj-offload'
-} elseif (-not $GpuVision) {
-    $serverArgs += '--mmproj-vram-swap'
+if ($hasMmproj) {
+    if ($CpuVision) {
+        $serverArgs += '--no-mmproj-offload'
+    } elseif (-not $GpuVision) {
+        $serverArgs += '--mmproj-vram-swap'
+    }
 }
 if ($useKvu) { $serverArgs += '-kvu' }
 if ($Np -gt 1 -and -not $useKvu) { Write-Warning 'Np > 1 without -kvu splits context per slot and disables fast tree drafting; pass -Kvu for a shared pool.' }
@@ -253,8 +287,9 @@ try {
         Write-Host "[glimmer-turbo] compatibility proxy http://127.0.0.1:$ProxyPort -> upstream http://127.0.0.1:$Port"
     }
     $loraNote = if ($Lora) { "  lora=$(Split-Path -Leaf $Lora):$scale" } else { '' }
+    $otNote = if ($otSpec) { "  ot=$otSpec" } else { '' }
     $gpuNote = if ($visibleGpu) { "  gpu=$visibleGpu" } else { '' }
-    Write-Host "[glimmer-turbo] http://127.0.0.1:$Port/v1  model=muse-glimmer-1.5-30b  mode=$Mode  ctx=$Ctx  kv=$ctk/$ctv swa=$ctks/$ctvs  np=$Np  kvu=$useKvu  draft=$hasDraft  draft_np=$DraftNp  busy_max=$SpecBusyMax  gpu_vision=$GpuVision  tree_n=$($env:SPEC_TREE_N)$gpuNote$loraNote"
+    Write-Host "[glimmer-turbo] http://127.0.0.1:$Port/v1  model=muse-glimmer-1.5-30b  mode=$Mode  ctx=$Ctx  kv=$ctk/$ctv swa=$ctks/$ctvs  np=$Np  kvu=$useKvu  draft=$hasDraft  draft_np=$DraftNp  busy_max=$SpecBusyMax  gpu_vision=$GpuVision  tree_n=$($env:SPEC_TREE_N)$otNote$gpuNote$loraNote"
     if ($Lora) { Push-Location (Split-Path -Parent $Lora) }
     try {
         & $Exe @serverArgs

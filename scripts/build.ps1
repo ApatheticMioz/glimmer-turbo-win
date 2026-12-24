@@ -30,6 +30,10 @@ $V041Patch = Join-Path $Root 'patches\glimmer-v041-compact-mask-guards.patch'
 $V041PatchSha = '14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d'
 $V060Patch = Join-Path $Root 'patches\glimmer-v060-w8a8-hidraft-maskfree-swarm.patch'
 $V060PatchSha = '5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd'
+$V070Patch = Join-Path $Root 'patches\glimmer-v070-zero-fallback.patch'
+$V070PatchSha = 'f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908'
+$V070SrpfPatch = Join-Path $Root 'patches\glimmer-v070-srpf-sched.patch'
+$V070SrpfPatchSha = 'ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -114,6 +118,12 @@ if ($gotV041 -ne $V041PatchSha) { throw "glimmer-v041-compact-mask-guards.patch 
 if (-not (Test-Path -LiteralPath $V060Patch)) { throw "missing v0.6.0 patch: $V060Patch" }
 $gotV060 = Get-FileSha256 $V060Patch
 if ($gotV060 -ne $V060PatchSha) { throw "glimmer-v060-w8a8-hidraft-maskfree-swarm.patch SHA-256 mismatch: expected $V060PatchSha got $gotV060" }
+if (-not (Test-Path -LiteralPath $V070Patch)) { throw "missing v0.7.0 zero-fallback patch: $V070Patch" }
+$gotV070 = Get-FileSha256 $V070Patch
+if ($gotV070 -ne $V070PatchSha) { throw "glimmer-v070-zero-fallback.patch SHA-256 mismatch: expected $V070PatchSha got $gotV070" }
+if (-not (Test-Path -LiteralPath $V070SrpfPatch)) { throw "missing v0.7.0 SRPF scheduler patch: $V070SrpfPatch" }
+$gotV070Srpf = Get-FileSha256 $V070SrpfPatch
+if ($gotV070Srpf -ne $V070SrpfPatchSha) { throw "glimmer-v070-srpf-sched.patch SHA-256 mismatch: expected $V070SrpfPatchSha got $gotV070Srpf" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -192,6 +202,21 @@ if (-not $v060Marker) {
     & git -C $Source apply --whitespace=nowarn $V060Patch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v060-w8a8-hidraft-maskfree-swarm.patch failed to apply' }
 }
+$v070Marker = Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet
+if (-not $v070Marker) {
+    Write-Host '[build] applying glimmer-v070-zero-fallback.patch...'
+    & git -C $Source apply --whitespace=nowarn $V070Patch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v070-zero-fallback.patch failed to apply' }
+}
+$v070SrpfMarker = Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'prompt_skips' -Quiet
+if (-not $v070SrpfMarker) {
+    Write-Host '[build] applying glimmer-v070-srpf-sched.patch...'
+    & git -C $Source apply --whitespace=nowarn $V070SrpfPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v070-srpf-sched.patch failed to apply' }
+}
+if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }
+if (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'enable_cpu_fallback' -Quiet) { throw 'v0.7.0 enable_cpu_fallback still present in tools\mtmd\mtmd.cpp' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'prompt_skips' -Quiet)) { throw 'v0.7.0 SRPF scheduler marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-ze.h'))) { throw 'v0.6.0 spec-ze.h missing' }
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-dfork-pmi.h'))) { throw 'v0.6.0 spec-dfork-pmi.h missing' }
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-suffix-v5.h'))) { throw 'v0.6.0 spec-suffix-v5.h missing' }

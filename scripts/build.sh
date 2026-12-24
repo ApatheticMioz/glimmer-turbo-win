@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native Linux build of glimmer-turbo v0.6.0 (llama.cpp pinned commit + v0.6.0 patch chain).
+# Native Linux build of glimmer-turbo v0.7.0 (llama.cpp pinned commit + v0.7.0 patch chain).
 #
 # Requires: Linux x86_64, an NVIDIA GPU with compute capability 8.0+ (RTX 3090 tested on
 # Windows; Linux is still experimental), a recent NVIDIA driver and CUDA toolkit (12.8+,
@@ -7,10 +7,10 @@
 #
 # Usage:
 #   scripts/build.sh [--force] [--jobs N] [--cuda-home DIR] [--nvcc PATH]
-#                    [--arch 86] [--build-dir DIR]
+#                    [--arch 86] [--build-dir DIR] [--source-dir DIR]
 #
 # Environment:
-#   JOBS, CUDA_HOME, NVCC, ARCH, BUILD_DIR
+#   JOBS, CUDA_HOME, NVCC, ARCH, BUILD_DIR, SOURCE_DIR
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,6 +26,8 @@ PATCH_FILES=(
   glimmer-v040-1m-concurrency-sm86.patch
   glimmer-v041-compact-mask-guards.patch
   glimmer-v060-w8a8-hidraft-maskfree-swarm.patch
+  glimmer-v070-zero-fallback.patch
+  glimmer-v070-srpf-sched.patch
 )
 PATCH_SHAS=(
   8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43
@@ -35,6 +37,8 @@ PATCH_SHAS=(
   e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33
   14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d
   5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd
+  f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908
+  ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2
 )
 
 # Same patched-source hashes verified by scripts/build.ps1. They prove the Linux
@@ -58,7 +62,8 @@ JOBS="${JOBS:-0}"
 CUDA_HOME="${CUDA_HOME:-${CUDA_PATH:-}}"
 NVCC="${NVCC:-}"
 ARCH="${ARCH:-}"
-BUILD_DIR="${BUILD_DIR:-$ROOT/llama.cpp/build}"
+BUILD_DIR="${BUILD_DIR:-}"
+SOURCE_DIR="${SOURCE_DIR:-$ROOT/llama.cpp}"
 
 die() { echo "error: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "'$1' is missing; install it first"; }
@@ -66,9 +71,9 @@ need() { command -v "$1" >/dev/null 2>&1 || die "'$1' is missing; install it fir
 usage() {
   cat <<'EOF'
 Usage: scripts/build.sh [--force] [--jobs N] [--cuda-home DIR] [--nvcc PATH]
-                        [--arch 86] [--build-dir DIR]
+                        [--arch 86] [--build-dir DIR] [--source-dir DIR]
 
-Fetches pinned llama.cpp e922afc6, verifies and applies the 7 v0.6.0 patches,
+Fetches pinned llama.cpp e922afc6, verifies and applies the v0.7.0 patch chain,
 checks patched CUDA source hashes, and compiles llama-server + llama-perplexity
 with CUDA for the given architecture (default: detected GPU, else 86).
 
@@ -78,10 +83,11 @@ Options:
   --cuda-home DIR    CUDA toolkit root (or env CUDA_HOME)
   --nvcc PATH        nvcc path (or env NVCC)
   --arch NN          CUDA arch without dot (default: nvidia-smi, else 86)
-  --build-dir DIR    CMake build dir (default: llama.cpp/build)
+  --build-dir DIR    CMake build dir (default: SOURCE_DIR/build)
+  --source-dir DIR   patched llama.cpp source tree (default: ROOT/llama.cpp)
   -h, --help         show this help
 
-Environment: JOBS, CUDA_HOME, NVCC, ARCH, BUILD_DIR
+Environment: JOBS, CUDA_HOME, NVCC, ARCH, BUILD_DIR, SOURCE_DIR
 EOF
 }
 
@@ -93,10 +99,12 @@ while (($#)); do
     --nvcc) [[ $# -ge 2 ]] || die "--nvcc needs a value"; NVCC="$2"; shift 2 ;;
     --arch) [[ $# -ge 2 ]] || die "--arch needs a value"; ARCH="$2"; shift 2 ;;
     --build-dir) [[ $# -ge 2 ]] || die "--build-dir needs a value"; BUILD_DIR="$2"; shift 2 ;;
+    --source-dir) [[ $# -ge 2 ]] || die "--source-dir needs a value"; SOURCE_DIR="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown option: $1 (try --help)" ;;
   esac
 done
+if [[ -z "$BUILD_DIR" ]]; then BUILD_DIR="$SOURCE_DIR/build"; fi
 
 need git
 need cmake
@@ -142,7 +150,7 @@ ARCH="${ARCH//./}"
 
 echo "[build] root=$ROOT"
 echo "[build] cuda=$CUDA_HOME arch=sm_$ARCH jobs=$JOBS"
-echo "[build] source=$ROOT/llama.cpp build=$BUILD_DIR"
+echo "[build] source=$SOURCE_DIR build=$BUILD_DIR"
 
 PATCH_DIR="$ROOT/patches"
 for i in "${!PATCH_FILES[@]}"; do
@@ -163,11 +171,12 @@ verify_patched_source() {
   done
 }
 
-SOURCE="$ROOT/llama.cpp"
+SOURCE="$SOURCE_DIR"
 PATCH_SUM="$(cat "$PATCH_DIR"/glimmer-turbo.patch "$PATCH_DIR"/glimmer-w8-attn.patch \
   "$PATCH_DIR"/glimmer-v030-longctx.patch "$PATCH_DIR"/glimmer-nothink-parser.patch \
   "$PATCH_DIR"/glimmer-v040-1m-concurrency-sm86.patch "$PATCH_DIR"/glimmer-v041-compact-mask-guards.patch \
-  "$PATCH_DIR"/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch | sha256sum | awk '{print $1}')"
+  "$PATCH_DIR"/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch "$PATCH_DIR"/glimmer-v070-zero-fallback.patch \
+  "$PATCH_DIR"/glimmer-v070-srpf-sched.patch | sha256sum | awk '{print $1}')"
 
 need_extract=0
 if ((FORCE)); then
@@ -198,18 +207,33 @@ if ((need_extract)); then
   git -C "$tmp" init -q
   git -C "$tmp" config core.autocrlf false
 
-  echo "[build] applying 7 patches..."
+  echo "[build] applying ${#PATCH_FILES[@]} patches..."
   for p in "${PATCH_FILES[@]}"; do
     ws="--whitespace=nowarn"
-    if [[ "$p" == glimmer-v060-* ]]; then ws="--whitespace=error-all"; fi
+    if [[ "$p" == glimmer-v060-* || "$p" == glimmer-v070-* ]]; then ws="--whitespace=error-all"; fi
     (cd "$tmp" && git apply "$ws" "$PATCH_DIR/$p") || die "failed to apply $p"
   done
   verify_patched_source "$tmp"
   printf '%s\n' "$PATCH_SUM" > "$tmp/.glimmer-linux-patches"
 
+  # Refreshing the source tree must not delete an existing CMake build dir that
+  # lives inside it (e.g. the default SOURCE_DIR/build shared with a Windows build).
+  preserve_build=""
+  build_abs="$(realpath -m -- "$BUILD_DIR" 2>/dev/null || printf '%s' "$BUILD_DIR")"
+  source_abs="$(realpath -m -- "$SOURCE" 2>/dev/null || printf '%s' "$SOURCE")"
+  if [[ -d "$BUILD_DIR" && "$build_abs" == "$source_abs"/* ]]; then
+    preserve_build="$ROOT/.build-preserve.$$"
+    rm -rf "$preserve_build"
+    echo "[build] preserving build dir across source refresh: $BUILD_DIR"
+    mv "$BUILD_DIR" "$preserve_build"
+  fi
   rm -rf "$SOURCE"
   mv "$tmp" "$SOURCE"
-  echo "[build] patched source ready and byte-identical to the Windows v0.6.0 tree"
+  if [[ -n "$preserve_build" ]]; then
+    mkdir -p "$(dirname -- "$BUILD_DIR")"
+    mv "$preserve_build" "$BUILD_DIR"
+  fi
+  echo "[build] patched source ready and byte-identical to the Windows v0.7.0 tree"
 else
   echo "[build] patched source already present; verifying hashes..."
   verify_patched_source "$SOURCE"
