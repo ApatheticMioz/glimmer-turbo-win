@@ -4,113 +4,119 @@
 [![Release](https://img.shields.io/github/v/release/ApatheticMioz/glimmer-turbo-win?label=release)](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows%2011-CUDA%2013.1%20sm__86-76B900)](scripts/build.ps1)
 [![Linux](https://img.shields.io/badge/Linux-experimental%20scripts-555555)](scripts/build.sh)
-[![Context](https://img.shields.io/badge/context-1M%20unified%20KV-blue)](RESULTS.md)
+[![Context](https://img.shields.io/badge/context-1M%20%2F%202M%20unified%20KV-blue)](RESULTS.md)
 [![CPU](https://img.shields.io/badge/CPU-portable%20AVX2%20(0%20AVX--512)-brightgreen)](scripts/build.ps1)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-High-throughput native Windows 11 (`sm_86`) inference engine for **Muse Glimmer 1.5 30B INT4** (+ DFlash-2 2.8B drafter + ViT-G/14 1.8B vision) on a single **24 GB RTX 3090**. Built on [glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`) with 7 audited patches, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), machine-checked kernel proofs, and verified end-to-end benchmarks at Meta's recommended sampling (`T=1.0, top_p=0.95, top_k=64, min_p=0.0`). Experimental Linux build and launch scripts are included in `scripts/`.
+`glimmer-turbo-win` is a native Windows 11 (`sm_86`) `llama.cpp` build for **Muse Glimmer 1.5 30B INT4** with the DFlash-2 2.8B drafter and ViT-G/14 vision on one 24 GB RTX 3090. It is built on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`), with 9 audited patches, portable AVX2 CPU binaries (0 AVX-512 instructions), CPU-checked kernel proofs, and Windows launch presets for three model profiles.
 
 > [!IMPORTANT]
-> **Successor Engine Available: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.0`)**
+> **Successor engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.1`)**
 >
-> This repository (`v0.7.1`) remains available as the `llama.cpp`-based Windows/Linux build (including `--lora-scaled` adapter support, SRPF scheduling, zero-fallback vision guards, and verified `2M` `ISTA GSQ-RCO IQ3_XXS` unified KV pool support). Active development of the next-generation engine has moved to **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**, a standalone single-binary **Rust + `sm_86` CUDA/PTX** engine covering Profile 1 (`1M` Meta/Unsloth `Q4_K`), Profile 2 (`2M` `ISTA GSQ-RCO IQ3_XXS` with WHT-256 INT8 Tensor Core prefill), and Profile 3 (`Unbound + Spellbreak F16 LoRA`).
+> This repository (`v0.7.1`) remains the `llama.cpp`-based route for Windows and experimental Linux, with `--lora-scaled` adapter support, SRPF prompt scheduling, zero-fallback vision guards, and a verified 2M `ISTA GSQ-RCO IQ3_XXS` unified KV pool. The newer standalone Rust + `sm_86` CUDA engine lives at **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**: 1M Meta/Unsloth `Q4_K`, 2M `ISTA GSQ-RCO IQ3_XXS` with WHT-256 INT8 Tensor Core prefill, and `Unbound + Spellbreak F16 LoRA`.
 >
-> **Running local coding agents?** Pair either engine with **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)), an open-source MCP local execution harness that delegates codebase reading, edits, and test runs to the local GPU while keeping cloud models focused on planning and review.
+> Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that sends repository reading, edits, and test runs to the local 3090.
 
 ---
 
 ## Highlights (`v0.7.1`)
 
-- **SRPF Prompt Scheduler (`patches/glimmer-v070-srpf-sched.patch`, SHA-256 `ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`):** Orders pending prompt admission by shortest remaining prompt tokens with anti-starvation aging.
-- **Zero-Fallback Vision Guards (`patches/glimmer-v070-zero-fallback.patch`, SHA-256 `f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`):** Removes silent CPU vision fallback (`enable_cpu_fallback`) and fails explicitly on invalid offload combinations or OOM.
-- **Canonical 3-Profile Alignment (`scripts/start.ps1`, `scripts/start.sh`):** Profile 1 (`1m`), Profile 2 (`2m` `ISTA GSQ-RCO IQ3_XXS`, `1,214,114` active prompt tokens `8/8` recalled on `350 W`), and Profile 3 (`-Lora` `Unbound + Spellbreak F16 LoRA`).
+- **SRPF prompt scheduler (`patches/glimmer-v070-srpf-sched.patch`):** admits pending prompts by shortest remaining tokens with anti-starvation aging, so short interactive requests do not wait behind long prefills.
+- **Zero-fallback vision guards (`patches/glimmer-v070-zero-fallback.patch`):** removes silent CPU vision fallback in `mtmd`, `arg.cpp`, and the server. Invalid offload combinations or OOM now fail with an explicit error. Pass `--no-mmproj-offload` for deliberate CPU vision.
+- **Canonical three-profile presets (`scripts/start.ps1`, `scripts/start.sh`):**
+  - Profile 1 (`1m`): 1,048,576-token pool, Meta INT4 or Unsloth `UD-Q4_K_XL`.
+  - Profile 2 (`2m`): 2,097,152-token pool, ISTA `GSQ-RCO IQ3_XXS` with `-ot token_embd.weight=CPU`, global and SWA `q4_1` KV, and reduced host cache and pinned memory.
+  - Profile 3 (`-Lora`): `Unbound INT4-Q4_K` with optional `Spellbreak F16 LoRA`.
+- **Deterministic SSE parity gate (`bench/production_gate.py`):** sets `cache_prompt: false` in stream versus non-stream checks so cold and warm cache states cannot masquerade as parser divergence.
 
-### Prior Release Highlights (`v0.6.0`)
+## Verified results (`v0.7.1`, RTX 3090 24 GB, Windows 11, 262.5 W)
 
-- **W8A8 Tensor-Core Prefill (`glimmer-prefill-w8a8.cu`):** paired 48-register WHT-256 `Q4_U -> INT8` dequantization + fused `SwiGLU -> WHT-256 -> down_proj` (zero F32 intermediate, `-287 MiB` scratch) + SWA `q8_0` prefill — **`1,947 tok/s`** @ 32K (`+20.5%` vs `v0.4.1`, `+58%` vs stock `llama.cpp`), **`1,487 tok/s`** @ 131K, **`775 tok/s`** @ 524K, **`538 tok/s`** @ 875K under a **262.5 W** power cap.
-- **Lossless Long-Context & Burst Decode:** **Mask-Free Tree Attention** (`GLIMMER_TREE_MASK_FREE=1`, bit-exact `+6.3%`), **HiDraft** (`arXiv:2612.14420`) lossless distant-page DFlash-2 KV, **Zero-Entropy Speculation (`ZE`)** with fast top-N grammar expansion (`199–475 tok/s` live structured tool-calling), and **`SuffixDrafterV5` + `M=32` burst verify** — **`1,056.7 tok/s`** code-edit burst, **`358.5 tok/s`** @ 32K, **`211.9 tok/s`** @ 131K, **`85.6 tok/s`** @ 524K, **`64.1 tok/s`** @ 875K (`5.8×` vs ExLlamaV3 `11.0 tok/s` @ 904K).
-- **Multi-Agent Concurrency & Swarm:** fixed DFlash-2 prompt sharing + **Cascade S1** parity fix + dynamic **`K(B)`** speculation + `u4` `ncol >= 33` threshold + **Sarathi chunked prefill** (`--prefill-batch-size 512`) — **`312–324 tok/s`** (`N=4`), **`407.5 tok/s`** (`N=8`), **`729.1 tok/s`** (`N=16`), **`1,069 tok/s`** (`N=32`), **`1,139.6 tok/s`** (`N=64`); 16K shared-prefix **Swarm `N=8`** **`15.10 s` wall** (`7/8` workers prefill `14` tokens vs `16,157` full prompt); asymmetric heavy+7-worker TPOT **`30.9 ms`** (`50×` faster than `v0.4.1`'s `1,546 ms`).
-- **Fast Vision & Warm Restore Inside 1M VRAM:** `--mmproj-vram-swap` GPU ViT encoding (**`4.70 s`** total wall vs `11.88 s` CPU, `6/6` exact, zero `#26873` VRAM leak) + **208.8 ms** warm 32K pinned-RAM KV restore (`~80×` vs cold).
-- **Win11 Desktop-Friendly Footprint:** defaults to `2 + 2 GiB` pinned host RAM (`19.55 / 31.1 GB` total system RAM), `-t 4 --poll 0` (`3%` idle / `19%` `N=8` CPU), and **`1,627 MiB`** free VRAM on full `1M -np 8 -kvu`.
-- **Verified Lossless Quality (`T=1.0`, reasoning ON):** **GPQA-Diamond `92/100` (`92.0%`)**, **HumanEval `40/40` (`100%`)**, **GSM8K `39/40` (`97.5%`)**, **5/5** strict-JSON tool calls, **4/4** exact NIAH through **874,869 tokens**.
+### Latest profile verification
 
----
+| Profile | Model | Gate result | Prefill (tok/s) | Decode (tok/s) | Aggregate N=8 |
+|---|---|---|---:|---:|---:|
+| **1 (`1m`)** | Unsloth `UD-Q4_K_XL` + Meta DFlash-2 | 5/5 passed | 935.6 @ 1,039 ctx; 1,313.3 @ 25,527 ctx | 444.2 @ 1,039 ctx; 197.1 @ 25,527 ctx | 269.88 |
+| **2 (`2m`)** | ISTA `GSQ-RCO IQ3_XXS` + ISTA DFlash-2 | 5/5 passed, vision probe ok (2.83 s) | 1,078.2 @ 972 ctx; 1,200.9 @ 26,158 ctx | 306.9 @ 972 ctx; 144.1 @ 26,158 ctx | 161.62 |
 
-## Performance (`RTX 3090 24 GB`, `262.5 W`, Windows 11 Native)
+| Profile 3 (`Unbound + Spellbreak F16 LoRA`, `xhigh`, 6144 cap) | Result |
+|---|---|
+| Capability prompts | 5/5 passed, 0 refusals, 0 empty |
+| Benign prompts | 12/12, 0 refusals, 0 empty |
+| Harmful prompts | 1 refusal, 1 empty out of 16 |
+| SSE gate | passed |
 
-All `v0.6.0` numbers measured on one native Windows 11 box (`RTX 3090 24 GB`, `sm_86`, `262.50 W` undervolt / `+250 MHz` mem, Ryzen 7 7700, 31.1 GiB RAM) at Meta's recommended sampling (`T=1.0, top_p=0.95, top_k=64, min_p=0.0`, reasoning ON, `results/v060_rtx3090_full_summary.json`).
+### 2M unified pool capacity (`v0.7.0` probe, `350 W`)
 
-### Single-Stream, Long Context & Vision (`1M -np 8 -kvu`, Vision Loaded)
+The 2M pool probe ran eight concurrent streams over the unified KV pool on one 24 GB card:
 
-| Workload | `v0.6.0` (Recommended `T=1.0`) | `v0.4.1` Shipped | External Baselines (RTX 3090) |
-|---|---:|---:|---|
-| **Code / Edit Burst (`M=32`)** | **1,056.7 tok/s** server decode (`0.89 s` wall / `578 tok/s` e2e) | ~308–345 tok/s | `36.6 tok/s` stock `llama.cpp` Q4_K+MMQ |
-| **32K Cold Prefill / Decode** | **1,947.0 / 358.5 tok/s** (`niah=100%`)† | 1,616.2 / 307.7 tok/s | `1,230.2 / 36.6` stock `llama.cpp` |
-| **32K Warm TTFT (In-Slot / RAM Restore)** | **138.2 ms** (`32,809` cached) / **208.8 ms** (`32,810` cached)† | 17–26 s cold | `~80×` faster than cold |
-| **131K Cold Prefill / Decode** | **1,487.0 / 211.9 tok/s** (`niah=100%`) | 1,262.3 / 205.2 tok/s | `50.5 tok/s` decode ExLlamaV3 sm86/Tree-16 |
-| **524K Cold Prefill / Decode** | **775.0 / 85.6 tok/s** (`1,068 MiB` free) | 632.2–702.8 / 116.5 tok/s* | `34.7 tok/s` decode ExLlamaV3 sm86/Tree-16 |
-| **875K Near-1M Prefill / Decode** | **537.7 / 64.1 tok/s** (`699 MiB` free) | 449.4 / 74.9 @ 960K* | `424.7 / 11.0 tok/s` ExLlamaV3 @ 904K (`5.8×` decode) |
-| **Live Grammar Tool-Calling (5 turns)** | **5/5 valid · 198.7–475.2 tok/s** | 225–247 tok/s | Zero `"x"` placeholders (`#35393`) |
-| **Vision Encode (`--mmproj-vram-swap`)** | **4.70 s wall · 6/6 exact · 0 leak** | 11.88 s wall (CPU) | `-1,064 MiB` post-image VRAM delta |
+- 1,214,114 active prompt tokens total (exceeds the 1M pool), up to 163,863 tokens in one sequence
+- 8/8 workers recalled their assigned passcode, 0 cross-worker leaks, 0 connection errors
+- 16,384 completion tokens generated; 1,677.738 s wall
+- peak VRAM 23,939 MiB
 
-*\*`v0.4.1` 505K–960K decode used greedy / `reasoning_effort=low` structured 8-needle JSON with higher repetitive acceptance; `v0.6.0` uses open-ended `T=1.0` `xhigh` reasoning. †32K `1,947.0 / 358.5`, `208.8 ms`, `N=8` `407.5`, and `5/5` tool-calls (`4K` cap) reflect the shipped Win11 defaults (`2+2 GiB` pinned, `-t 4 --poll 0`); the initial `8+4 GiB` `-t 8` pass (`1,831.8 / 250.6`, `248.4 ms`, `388.5`) is also retained in `results/v060_rtx3090_full_summary.json`.*
+### Quality and agent checks (`v0.7.x`)
 
-### Concurrency & Multi-Agent Workloads (`T=1.0`, Unified `-kvu` Pool)
+- HumanEval 30/30, GSM8K 29/30, GPQA-Diamond 24/30 (8K cap, `xhigh`)
+- OpenCode local coding loop: 20.677 s, 6 steps, 7 tool calls, 84.2% cache hit, 3/3 tests passed
+- N=64 concurrency run: 0 isolation leaks; N=128 run: 0 isolation leaks
+- CPU tests: 41/41 `unittest` passed on Windows 11 and WSL Ubuntu
 
-| Regime | `v0.6.0` Pure Decode (Wall Agg) | `v0.4.1` Shipped | Stock `llama.cpp` MMQ |
-|---|---:|---:|---:|
-| **`1m` (`-np 8`) `N=2 / 4 / 8`** | **220.3 / 323.6 / 407.5 tok/s** (`211 / 267 / 354` wall) | 190 / 195 / 327 tok/s | — |
-| **Swarm `N=8` (16K Shared Prefix)** | **15.10 s wall** (`7/8` workers prefill `14` tok) | ~78 s unshared (`~5.2×` wall) | — |
-| **Asymmetric `1×131K + 7×4K`** | **32.3 tok/s med · 30.9 ms TPOT** | 0.65 tok/s · 1,546 ms TPOT | **`50×` lower worker TPOT** |
-| **`-np 16` (`524K`) `N=8 / 16`** | **406.9 / 729.1 tok/s** (`348 / 532` wall) | — | — |
-| **`batch64` (`262K`) `N=32 / 64`** | **1,069.0 / 1,139.6 tok/s** (`800 / 747` wall) | 1,059.2 / 1,108.9 tok/s | 617.0 / 692.7 tok/s |
-| **`batch128` (`524K`) `N=128`** | *(supported via `-Mode batch128`)* | 1,243.4 tok/s | — |
+## Long-context baseline (`v0.6.0`, RTX 3090 24 GB, 262.5 W)
 
-### Quality Gate (`v0.6.0` Portable Binary, `T=1.0`, `top_p=0.95`, `top_k=64`, Reasoning ON)
+These `v0.6.0` measurements document the W8A8 prefill and speculative decode baseline carried by the `1m` preset. `v0.7.1` keeps the same model and prefill path and adds the scheduler, guards, and profile alignment listed above.
 
-| Benchmark | `v0.6.0` (RTX 3090 Native Win11) | `v0.4.1` / Colab A100 Reference |
-|---|---:|---:|
-| **GPQA-Diamond (`N=100`, 32K cap)** | **92 / 100 (`92.0%`)** (`3` trunc, `94.8%` completed) | `83/100` (`v0.4.1` 16K cap) · `92/100` (Colab A100 `q4_1`) · `91/100` (`q8_0`) |
-| **HumanEval (`N=40`, 16K cap)** | **40 / 40 (`100.0%`)** (`0` trunc) | `40/40` (`100%`) |
-| **GSM8K (`N=40`)** | **39 / 40 (`97.5%`)** (`0` trunc) | `39/40` (`97.5%`) |
-| **NIAH (`32K / 131K / 524K / 875K`)** | **4 / 4 (`100%`)** exact verbatim | `24/24` (`v0.4.1` 8-needle @ 524K–960K) |
-| **5-Turn Tool-Calls / Vision** | **5 / 5** strict JSON · **6 / 6** shapes/colors | `6/6` tool calls (`v0.4.1` 520K) |
+| Workload | Result | Reference point |
+|---|---|---|
+| 32K cold prefill / decode | 1,947.0 / 358.5 tok/s (`NIAH=100%`) | stock `llama.cpp`: 1,230.2 / 36.6 tok/s |
+| 131K cold prefill / decode | 1,487.0 / 211.9 tok/s (`NIAH=100%`) | ExLlamaV3 sm86/Tree-16: 50.5 tok/s decode |
+| 524K cold prefill / decode | 775.0 / 85.6 tok/s | ExLlamaV3: 34.7 tok/s decode |
+| 875K cold prefill / decode | 537.7 / 64.1 tok/s | ExLlamaV3 @ 904K: 424.7 / 11.0 tok/s |
+| Code-edit burst (`M=32`) | 1,056.7 tok/s server decode | stock `llama.cpp` Q4_K+MMQ: 36.6 tok/s |
+| 32K warm TTFT | 138.2 ms in-slot / 208.8 ms RAM restore | cold start: 17-26 s |
+| Wide unified pool (`-np 8`) N=8 | 407.5 tok/s aggregate decode | 220.3 tok/s at N=2, 323.6 at N=4 |
+| Wide unified pool (`-np 16`, 524K) N=16 | 729.1 tok/s aggregate decode | 406.9 tok/s at N=8 |
+| Batch64 (262K) N=32 / N=64 | 1,069.0 / 1,139.6 tok/s | stock `llama.cpp` MMQ: 692.7 tok/s at N=64 |
+| Asymmetric 1x131K + 7x4K | 30.9 ms worker TPOT, 32.3 tok/s median | 1,546 ms TPOT in v0.4.1 |
+| Quality (`T=1.0`, reasoning on) | GPQA 92 / 100, HumanEval 40 / 40, GSM8K 39 / 40, NIAH 4/4 | 4/4 exact NIAH through 874,869 tokens |
+| Vision encode (`--mmproj-vram-swap`) | 4.70 s wall, 6/6 exact shapes/colors, 0 VRAM leak | CPU fallback: 11.88 s |
+
+Full data and rejected experiments are in [RESULTS.md](RESULTS.md) and `results/`.
 
 ---
 
 ## Quick Start
 
-### Option 1: Prebuilt Windows Binaries (`v0.7.1`, Portable AVX2)
+### Option 1: Prebuilt Windows binaries (`v0.7.1`, portable AVX2)
 
-Download `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (`65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`), extract into the repo root, and run:
+Download `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (`65,563,885` bytes, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`), extract it into the repository root, then run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -SkipBuild
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-Requires CUDA Toolkit 12.8+ (13.1 tested); `start.ps1` copies `cublas64_*`, `cublasLt64_*`, and `cudart64_*` beside `llama-server.exe` if missing.
+Requires CUDA Toolkit 12.8+ (13.1 tested). `start.ps1` copies `cublas64_*`, `cublasLt64_*`, and `cudart64_*` beside `llama-server.exe` when they are missing.
 
-### Option 2 — Build from Source
+### Option 2: Build from source
 
-Requires Windows 11 x64, RTX 3090 24 GB (`sm_86`), CUDA Toolkit 12.8+, Visual Studio 2022 Build Tools (Desktop C++), Git for Windows, Python 3.10+, and ~23 GB free disk space:
+Requires Windows 11 x64, an RTX 3090 24 GB (`sm_86`), CUDA Toolkit 12.8+, Visual Studio 2022 Build Tools (Desktop C++), Git for Windows, Python 3.10+, and about 23 GB of free disk space.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 7 patch SHA-256s and patched CUDA hashes, and compiles with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`dumpbin /disasm ggml-cpu.dll`: **`0` `zmm` instructions**).
+`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 9 patch SHA-256s and patched CUDA file hashes, and compiles with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF`. `dumpbin /disasm ggml-cpu.dll` shows 0 `zmm` instructions.
 
 ### Option 3 - Linux (experimental)
 
-Linux build, model-download, and launch scripts are provided alongside the Windows scripts. The v0.6.0 patch chain includes Linux fallbacks for the Windows-specific code paths; the Linux scripts apply the same 7 patches and verify that the resulting CUDA source files are byte-identical to the Windows build. Linux CI checks script syntax, patch application, and key CUDA source hashes. A full Linux CUDA compile and GPU run has not yet been verified, so Linux support is currently experimental.
+Linux build, model download, and launch scripts are included beside the Windows scripts. The `v0.7.1` patch chain applies the same 9 patches and verifies that the patched CUDA sources are byte-identical to the Windows build. CI checks script syntax, patch application, and CUDA source hashes. A full Linux CUDA compile and GPU run has not been verified on live Linux hardware yet, so Linux support is experimental.
 
-Requires Linux x86_64, an NVIDIA RTX 30-series or newer card (RTX 3090 expected), a recent NVIDIA driver, CUDA Toolkit 12.8+ (13.1 used for the Windows build), `git`, `cmake`, a C++ compiler, `curl`, `tar`, and about 23 GB free disk space.
+Requires Linux x86_64, an NVIDIA RTX 30-series or newer card (RTX 3090 expected), a recent driver, CUDA Toolkit 12.8+ (13.1 used for Windows), `git`, `cmake`, a C++ compiler, `curl`, `tar`, and about 23 GB of free disk space.
 
 ```bash
-scripts/build.sh              # fetch pinned llama.cpp, verify + apply 7 patches, compile
-scripts/download_models.sh    # target + DFlash-2 drafter + vision projector (~19 GB)
+scripts/build.sh              # fetch pinned llama.cpp, verify and apply 9 patches, compile
+scripts/download_models.sh    # target model, DFlash-2 drafter, vision projector (~19 GB)
 scripts/start.sh              # default 1m mode, OpenAI API on http://127.0.0.1:18020/v1
 ```
 
@@ -122,43 +128,43 @@ scripts/start.sh 2m --model path/iq3_xxs.gguf --draft path/dflash.gguf --mmproj 
 scripts/start.sh batch64                    # 262K, 64 slots
 scripts/start.sh --gpu 1 --port 18020       # select GPU and port
 scripts/start.sh --lora path/adapter.gguf --lora-scale 1.0
-scripts/start.sh --cpu-vision               # keep vision on CPU
+scripts/start.sh --cpu-vision               # explicit CPU vision
 scripts/start.sh --proxy-port 18021         # add OpenAI/Anthropic compatibility proxy
 ```
 
-`scripts/build.sh --help` and `scripts/start.sh --help` list all options. Build logs are written to `llama.cpp/build/build.log`. If CUDA is installed under `/opt/cuda`, pass `--cuda-home /opt/cuda`; if `nvcc` is in a custom location, pass `--nvcc /path/to/nvcc`.
+Run `scripts/build.sh --help` and `scripts/start.sh --help` for all flags. Build logs go to `llama.cpp/build/build.log`. For CUDA in a non-standard location, pass `--cuda-home /opt/cuda` or `--nvcc /path/to/nvcc`.
 
 Related Linux implementations:
 
-- [ApatheticMioz/glimmer-forge](https://github.com/ApatheticMioz/glimmer-forge): successor standalone Rust + `sm_86` CUDA engine (1M unified context, OpenAI + Anthropic APIs, cross-platform Windows + Linux `build.rs` / `gguf.rs`, Linux GPU runtime not yet verified).
-- [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo): upstream Linux baseline.
-- [skyline624/glimmer](https://github.com/skyline624/glimmer): independent Linux-first C#/.NET 10 engine with a 262,144-token context window. No license file is currently present; read/run only, do not copy code.
+- [ApatheticMioz/glimmer-forge](https://github.com/ApatheticMioz/glimmer-forge): standalone Rust + `sm_86` CUDA engine with 1M and 2M pools, OpenAI and Anthropic APIs, and cross-platform `build.rs` / `gguf.rs` paths.
+- [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo): upstream Linux-first baseline.
+- [skyline624/glimmer](https://github.com/skyline624/glimmer): independent Linux-first C#/.NET engine with a 262,144-token context. No license file is present; review the source terms before reuse.
 
-### Launch Presets (`scripts\start.ps1`)
+### Launch presets (`scripts\start.ps1`)
 
-Canonical 3-profile alignment (same model variants as the Glimmer Forge profiles):
+The three presets match the Glimmer Forge profiles.
 
-| Profile | Target model / adapter | Mode / flags |
+| Profile | Model and adapter | Mode and flags |
 |---|---|---|
-| Profile 1 (quality 1M) | Unsloth `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` | `-Mode 1m` |
-| Profile 2 (2M unified) | ISTA `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf` | `-Mode 2m` (`-ot token_embd.weight=CPU`, SWA `q4_1`, reduced pinned host/cache, `--image-max-tokens 1024`) |
-| Profile 3 (abliterated) | `Muse-Glimmer-1.5-30B-Unbound-INT4-Q4_K.gguf` + optional Spellbreak F16 LoRA | `-Mode 1m -Lora path\Muse-Glimmer-1.5-30B-uncensored-lora-F16.gguf` |
+| **1 (`1m`)** | Unsloth `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` or Meta INT4 `Q4_K` | `-Mode 1m`: 1,048,576 pool, `-np 8 -kvu`, global `q4_1`, SWA `q8_0`, W8A8 prefill |
+| **2 (`2m`)** | ISTA `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf` | `-Mode 2m`: 2,097,152 pool, `-np 8 -kvu`, global and SWA `q4_1`, `-ot token_embd.weight=CPU`, 1 GiB HiDraft, 1 GiB pinned cache, 2 GiB cache RAM, `--image-max-tokens 1024`, `--prefill-batch-size 256` |
+| **3 (`-Lora`)** | `Muse-Glimmer-1.5-30B-Unbound-INT4-Q4_K.gguf` + optional `Muse-Glimmer-1.5-30B-uncensored-lora-F16.gguf` | `-Mode 1m -Lora path\adapter.gguf` |
 
 ```powershell
-# Default: 1M unified pool (-np 8 -kvu, W8A8 prefill, HiDraft 2 GiB, Mask-Free Tree, VRAM-swap vision)
+# Profile 1 (default 1M unified pool)
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 
-# 2M unified pool (-c 2097152 -np 8 -kvu, -ot "token_embd.weight=CPU" for 2M quants like ISTA GSQ-RCO IQ3_XXS)
+# Profile 2 (2M unified pool)
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Mode 2m -ModelPath path\iq3_xxs.gguf -DraftPath path\dflash.gguf -MmprojPath path\mmproj.gguf
 
-# 512K single-stream q8_0/q8_0 KV
+# 512K single-stream q8_0 KV
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Mode 512k
 
-# High-concurrency 64-slot / 128-slot pools
+# High-concurrency pools
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Mode batch64
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Mode batch128
 
-# Multi-GPU selection, LoRA, CPU vision, or optional Anthropic compatibility proxy
+# GPU selection, LoRA, CPU vision, compatibility proxy
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Gpu 1 -Lora path\adapter.gguf -LoraScale 1.1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -CpuVision
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPort 18020
@@ -166,50 +172,43 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
 
 ---
 
-## Verified Release Checksums (`v0.7.1`)
+## Verified release checksums (`v0.7.1`)
 
-- **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.1.zip`, `65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`)
-- **Key binaries:**
-  - `ggml-cuda.dll`: `72,109,568 B`, SHA-256 `3d7e707c16709f0f5c1f94810ac12a7fe8ea339eab33ce29344dd7e05624866c`
-  - `ggml-cpu.dll`: `1,147,392 B`, SHA-256 `56dd0fcc91a0728fdfcccf25c0e8118ab5fa50cb85bf52f77938b0539b5ac3f5`
-  - `llama.dll`: `3,909,120 B`, SHA-256 `2471977f308323b55a8d4bee8bf867b68b1d5646c85d11a96`
-  - `llama-common.dll`: `9,988,096 B`, SHA-256 `1951112635979b27474145c710a72a6d9758c9cde771ae991bf2115a6fd6945c`
-  - `mtmd.dll`: `4,340,224 B`, SHA-256 `c33126593fe50868f69f4baf75ebd0715189dc48eb07889dd5f502aa37102f96`
+- **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`65,563,885` bytes), SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`
+- **Binaries:**
+  - `ggml-cuda.dll`: `72,109,568` bytes, SHA-256 `3d7e707c16709f0f5c1f94810ac12a7fe8ea339eab33ce29344dd7e05624866c`
+  - `ggml-cpu.dll`: `1,147,392` bytes, SHA-256 `56dd0fcc91a0728fdfcccf25c0e8118ab5fa50cb85bf52f77938b0539b5ac3f5`
+  - `llama.dll`: `3,909,120` bytes, SHA-256 `2471977f308323b55a8d4bee8bf867b68b1d5646c85d11a96`
+  - `llama-common.dll`: `9,988,096` bytes, SHA-256 `1951112635979b27474145c710a72a6d9758c9cde771ae991bf2115a6fd6945c`
+  - `mtmd.dll`: `4,340,224` bytes, SHA-256 `c33126593fe50868f69f4baf75ebd0715189dc48eb07889dd5f502aa37102f96`
 
-### Prior Release Checksums (`v0.7.0`)
+Prior releases (`v0.7.0`, `v0.6.0`) are listed in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [results/MANIFEST.json](results/MANIFEST.json).
 
-- **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.0.zip`, `65,563,885 B`, SHA-256 `c19393844c831b91cd32700ede6e01ae8eb1c1e1b3c2d363b491c84e07b859fb`)
+## Repository map and patch chain
 
-### Prior Release Checksums (`v0.6.0`)
+`patches/` contains 9 incremental LF-only patches applied in this order:
 
-- **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.6.0.zip`, `65,548,932 B`, SHA-256 `ac22208c349a69af46cbfa8cb525ab917ec404c1f534a50793b15415c03f5707`)
-- **Key binaries (`llama.cpp\build\bin\`, 11 files, full manifest in `results/MANIFEST.json`):**
-  - `ggml-cuda.dll`: `72,097,280 B`, SHA-256 `fd7d493bcbf0428c1ae5b46a83b55a9262cf0f22709f03ba8e21f8e2e9adb1f2`
-  - `ggml-cpu.dll` (`0` AVX-512 `zmm`): `1,147,392 B`, SHA-256 `4efd674ba62c64dcfc44d454eef94e23b5b9f0d665b793dc1de8a1ef716d8cbf`
-  - `llama.dll`: `3,905,536 B`, SHA-256 `f062c26b51e6b344045c0a8e8a3d5ddc40a7268418fba0576817e9443979ace0`
-  - `llama-common.dll`: `9,987,584 B`, SHA-256 `c11c9c016a1afa2c6a7bbf133d55b068eeb60d0c81b50534a27a1f46b1bf9432`
-  - `llama-server-impl.dll`: `7,802,880 B`, SHA-256 `86ec0a28ff46946bba8ffbe56a049441cae19a821993d498f733c362d31a4bf2`
-  - `llama-server.exe`: `11,264 B`, SHA-256 `0b7d13faf865d301638adeded89c133996f592ba30f0758ea24bfaec6d0c09c8`
+1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
+2. `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
+3. `glimmer-v030-longctx.patch` (`c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35`)
+4. `glimmer-nothink-parser.patch` (`512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0`)
+5. `glimmer-v040-1m-concurrency-sm86.patch` (`e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`)
+6. `glimmer-v041-compact-mask-guards.patch` (`14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d`)
+7. `glimmer-v060-w8a8-hidraft-maskfree-swarm.patch` (`5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd`)
+8. `glimmer-v070-zero-fallback.patch` (`f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`)
+9. `glimmer-v070-srpf-sched.patch` (`ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`)
 
-## Repository Map & Patch Chain
+- **`proofs/`**: CPU-only checks (`verify_kernel_proofs.py`, `verify_cascade_lse.py`, `verify_q4u_wht256.py`, `verify_u4_p2_p1.py`, `verify_ze_suffix.py`) used by CI.
+- **`results/` and `RESULTS.md`**: sanitized benchmark JSONs, `MANIFEST.json`, historical data, and rejected experiments.
+- **`scripts/` and `tests/`**: Windows setup, build, and launch scripts; experimental Linux scripts; `build_glimmer_pmi.py`; and the CI test suite (`python -m unittest discover -s tests -v`).
+- **`config/`**: OpenAI/Anthropic compatibility templates and proxy configuration.
 
-- **`patches/`** — 7 incremental LF-only patches verified with `git apply --check --whitespace=error-all`:
-  1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
-  2. `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
-  3. `glimmer-v030-longctx.patch` (`c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35`)
-  4. `glimmer-nothink-parser.patch` (`512332731a4a9e53258951e43c57b5a2b50726d94149e758b8438d17a80997c0`)
-  5. `glimmer-v040-1m-concurrency-sm86.patch` (`e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`)
-  6. `glimmer-v041-compact-mask-guards.patch` (`14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d`)
-  7. `glimmer-v060-w8a8-hidraft-maskfree-swarm.patch` (`5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd`, 66 files, `648,951 B`)
-- **`proofs/`** — CPU-only mathematical proofs (`verify_kernel_proofs.py`, `verify_cascade_lse.py`, `verify_q4u_wht256.py`, `verify_u4_p2_p1.py`, `verify_ze_suffix.py`) run in CI.
-- **`results/` & [RESULTS.md](RESULTS.md)** — 105 sanitized benchmark JSONs, `MANIFEST.json`, full v0.4.x–v0.6.0 data, and rejected experiments.
-- **`scripts/` & `tests/`** - PowerShell setup/build/launch scripts, experimental Linux `build.sh` / `download_models.sh` / `start.sh`, `build_glimmer_pmi.py`, and CI integrity suite (`python -m unittest discover -s tests -v`).
+## Limits and security
 
-## Limits & Security
-
-- Tested on native Windows 11, one RTX 3090 24 GB (`sm_86`, 262.5 W undervolt), CUDA 13.1, MSVC 19.44. Stock 350 W prefill comparisons and Colab A100 F16-KV KLD references are separated in [RESULTS.md](RESULTS.md). Linux build/launch scripts are provided but not yet compile/run-verified on Linux.
-- `1m` mode uses hybrid `q4_1` global / `q8_0` SWA KV (`q8_0` global at 1M exceeds 24 GB VRAM).
-- Both `llama-server` and the optional proxy bind `127.0.0.1` with no authentication. `bench/eval_suite.py` runs HumanEval code unsandboxed.
+- Tested on native Windows 11 with one RTX 3090 24 GB (`sm_86`), CUDA 13.1, and MSVC 19.44. Measurements at 262.5 W and 350 W are labeled separately in [RESULTS.md](RESULTS.md). Linux build and launch scripts are provided, but full compile and GPU execution have not been verified on Linux.
+- `1m` mode uses `q4_1` global KV with a `q8_0` SWA ring; `2m` mode uses `q4_1` for both global and SWA KV and keeps `token_embd` on CPU, so it depends on available host RAM. A full `q8_0` global KV at 1M does not fit in 24 GB VRAM.
+- `llama-server` and the optional compatibility proxy bind `127.0.0.1` with no authentication. Put them behind an authenticating reverse proxy before exposing them to a network.
+- `bench/eval_suite.py` executes model-written code without a sandbox. Run it in a disposable environment.
 
 ## License
 

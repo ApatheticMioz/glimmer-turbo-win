@@ -18,7 +18,7 @@ jobs:
         run: python -m py_compile bench/fast_roi_bench.py proofs/verify_kernel_proofs.py proofs/verify_cascade_lse.py proofs/verify_q4u_wht256.py proofs/verify_u4_p2_p1.py proofs/verify_ze_suffix.py scripts/build_glimmer_pmi.py tests/test_fast_roi_bench.py tests/test_repo.py tests/test_compat.py proxy/anthropic_compat_proxy.py
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Verify v0.6.0 patch chain on pinned llama.cpp
+      - name: Verify patch chain on pinned llama.cpp
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -39,11 +39,12 @@ jobs:
           $patches = @(
             'glimmer-turbo.patch','glimmer-w8-attn.patch','glimmer-v030-longctx.patch',
             'glimmer-nothink-parser.patch','glimmer-v040-1m-concurrency-sm86.patch',
-            'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch'
+            'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch',
+            'glimmer-v070-zero-fallback.patch','glimmer-v070-srpf-sched.patch'
           )
           foreach ($p in $patches) {
             $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
-            $ws = if ($p -like 'glimmer-v060-*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
+            $ws = if ($p -like 'glimmer-v06*' -or $p -like 'glimmer-v070-*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
             & git -C $stage apply --check $ws $pp
             if ($LASTEXITCODE -ne 0) { throw "git apply --check failed: $p" }
             & git -C $stage apply $ws $pp
@@ -62,14 +63,16 @@ jobs:
             @('ggml/src/ggml-cuda/smallops.cu','smallops_attn_q8blk_s1_cascade_shared'),
             @('src/llama-graph.cpp','GLIMMER_TREE_MASK_FREE'),
             @('ggml/src/ggml-cuda/bf16.cu','ggml_nrows(x) <= 128'),
-            @('tests/CMakeLists.txt','test-q4u-w8a8.cpp')
+            @('tests/CMakeLists.txt','test-q4u-w8a8.cpp'),
+            @('tools/mtmd/mtmd.cpp','zero-fallback'),
+            @('tools/server/server-context.cpp','prompt_skips')
           )
           foreach ($c in $checks) {
             if (-not (Select-String -LiteralPath (Join-Path $stage $c[0]) -SimpleMatch $c[1] -Quiet)) {
               throw "missing marker $($c[1]) in $($c[0])"
             }
           }
-          Write-Host 'PATCH_CHAIN_OK: 7 patches applied; v0.6.0 markers verified'
+          Write-Host 'PATCH_CHAIN_OK: 9 patches applied; v0.6.0 and v0.7.x markers verified'
 
   linux-scripts:
     runs-on: ubuntu-latest
@@ -93,9 +96,10 @@ jobs:
           git -C "$stage" config core.autocrlf false
           for p in glimmer-turbo.patch glimmer-w8-attn.patch glimmer-v030-longctx.patch \
                    glimmer-nothink-parser.patch glimmer-v040-1m-concurrency-sm86.patch \
-                   glimmer-v041-compact-mask-guards.patch glimmer-v060-w8a8-hidraft-maskfree-swarm.patch; do
+                   glimmer-v041-compact-mask-guards.patch glimmer-v060-w8a8-hidraft-maskfree-swarm.patch \
+                   glimmer-v070-zero-fallback.patch glimmer-v070-srpf-sched.patch; do
             case "$p" in
-              glimmer-v060-*) ws=--whitespace=error-all ;;
+              glimmer-v06*|glimmer-v070-*) ws=--whitespace=error-all ;;
               *) ws=--whitespace=nowarn ;;
             esac
             pp="$GITHUB_WORKSPACE/patches/$p"
@@ -110,4 +114,6 @@ jobs:
           bf5901ea81f9b63ad5b630e6b4235795afd465a7d7ae5cac5ba7df04430b5a1f  ggml/src/ggml-cuda/u4.cu
           89b5d5b781cdbf6a5260b3e044139b8dd748143fa92700902490f1dcd8ee2b2f  ggml/src/ggml-cuda/bf16.cu
           EOF
+          grep -q 'zero-fallback' tools/mtmd/mtmd.cpp
+          grep -q 'prompt_skips' tools/server/server-context.cpp
           echo 'LINUX_PATCH_CHAIN_OK'
