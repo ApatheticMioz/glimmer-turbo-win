@@ -1,6 +1,6 @@
 #requires -Version 5.1
 <#
-  Launch glimmer-turbo v0.6.0 on Windows with Meta's recommended sampling
+  Launch glimmer-turbo v0.7.0 on Windows with Meta's recommended sampling
   (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0), GPU VRAM-swap vision
   (--mmproj-vram-swap; pass -CpuVision for --no-mmproj-offload), and the v0.6.0
   lossless kernels: W8A8 prefill (WHT-256 paired 48-reg dequant + fused SwiGLU->down),

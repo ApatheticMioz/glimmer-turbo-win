@@ -21,24 +21,24 @@ EXPECTED = {
     "patches/glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.6.0",
+    "release": "v0.7.0",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.6.0.zip",
-    "bytes": 65548932,
-    "sha256": "ac22208c349a69af46cbfa8cb525ab917ec404c1f534a50793b15415c03f5707",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.0.zip",
+    "bytes": 65563885,
+    "sha256": "c19393844c831b91cd32700ede6e01ae8eb1c1e1b3c2d363b491c84e07b859fb",
 }
 EXPECTED_BINARIES = {
-    "ggml-base.dll": (748544, "4592d8f7733594984775129e8b6a5b02db03e87ad631b8c631a5744685065543"),
-    "ggml-cpu.dll": (1147392, "4efd674ba62c64dcfc44d454eef94e23b5b9f0d665b793dc1de8a1ef716d8cbf"),
-    "ggml-cuda.dll": (72097280, "fd7d493bcbf0428c1ae5b46a83b55a9262cf0f22709f03ba8e21f8e2e9adb1f2"),
-    "ggml.dll": (61440, "36dab003d270121d3b5530a26a25ae99a336c5ed3a827f71c40b2cd4bc1400ef"),
-    "llama-common.dll": (9987584, "c11c9c016a1afa2c6a7bbf133d55b068eeb60d0c81b50534a27a1f46b1bf9432"),
-    "llama-perplexity-impl.dll": (346112, "d9083d4840ef49f660bf64f0e8b25d5804a878b2ac1482e76f3944b6056cf991"),
-    "llama-perplexity.exe": (11264, "9f6585a91546033b85ed2bd6c60675cfdf204b15f9c275a75d5a6228ccf3fa5e"),
-    "llama-server-impl.dll": (7802880, "86ec0a28ff46946bba8ffbe56a049441cae19a821993d498f733c362d31a4bf2"),
-    "llama-server.exe": (11264, "0b7d13faf865d301638adeded89c133996f592ba30f0758ea24bfaec6d0c09c8"),
-    "llama.dll": (3905536, "f062c26b51e6b344045c0a8e8a3d5ddc40a7268418fba0576817e9443979ace0"),
-    "mtmd.dll": (4339712, "e9c96d626ed0b2dec6698ac136c7d310436034f00cb485fa9d16bd49d9b9ac8f"),
+    "ggml-base.dll": (748544, "c175a0757f7dc7a671d11102d89bf54e2d3b6dae5c3e06793675bfc3a00923f5"),
+    "ggml-cpu.dll": (1147392, "56dd0fcc91a0728fdfcccf25c0e8118ab5fa50cb85bf52f77938b0539b5ac3f5"),
+    "ggml-cuda.dll": (72109568, "3d7e707c16709f0f5c1f94810ac12a7fe8ea339eab33ce29344dd7e05624866c"),
+    "ggml.dll": (61440, "344920d3fefdaee511f837b0bf8a713739fc600088f983a67d4faf918e65016e"),
+    "llama-common.dll": (9988096, "1951112635979b27474145c710a72a6d9758c9cde771ae991bf2115a6fd6945c"),
+    "llama-perplexity-impl.dll": (346112, "8cb973565cfcaab4a8ea4690bb590c6794b61139315ff73acd9a368c4927fa35"),
+    "llama-perplexity.exe": (11264, "2c64c41185c711dccf1151809a3ed2929a39fa36f0cfbc93878f4351be3c22ed"),
+    "llama-server-impl.dll": (7809536, "5015685387333e9716382ef0ad269badaa9169f7a4d4fad2ed95491c58364135"),
+    "llama-server.exe": (11264, "02d6736ed5a6aaa2faa7775ef8b35a5132b65ba6e269a494deb85e61a2448de7"),
+    "llama.dll": (3909120, "2471977f308323b55a8d4bee8bf867b68b1d5646c85d11a96"),
+    "mtmd.dll": (4340224, "c33126593fe50868f69f4baf75ebd0715189dc48eb07889dd5f502aa37102f96"),
 }
 
 
@@ -934,12 +934,14 @@ class RepoTests(unittest.TestCase):
             EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
             EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"],
             EXPECTED["patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"],
+            EXPECTED["patches/glimmer-v070-zero-fallback.patch"],
+            EXPECTED["patches/glimmer-v070-srpf-sched.patch"],
             EXPECTED_RELEASE["sha256"],
             EXPECTED_BINARIES["ggml-cuda.dll"][1],
             EXPECTED_BINARIES["ggml-cpu.dll"][1],
             EXPECTED_BINARIES["llama.dll"][1],
         ):
-            self.assertIn(token, readme, f"README missing v0.6.0 fact {token!r}")
+            self.assertIn(token, readme, f"README missing v0.7.0 fact {token!r}")
         for token in (
             "1,947.0", "1,487.0", "775.0", "537.7",
             "1,056.7", "358.5", "211.9", "85.6", "64.1",
@@ -954,9 +956,11 @@ class RepoTests(unittest.TestCase):
             EXPECTED["patches/glimmer-v040-1m-concurrency-sm86.patch"],
             EXPECTED["patches/glimmer-v041-compact-mask-guards.patch"],
             EXPECTED["patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch"],
+            EXPECTED["patches/glimmer-v070-zero-fallback.patch"],
+            EXPECTED["patches/glimmer-v070-srpf-sched.patch"],
             EXPECTED_RELEASE["sha256"],
         ):
-            self.assertIn(token, results, f"RESULTS missing v0.6.0/archive fact {token!r}")
+            self.assertIn(token, results, f"RESULTS missing v0.7.0/archive fact {token!r}")
         start = (ROOT / "scripts/start.ps1").read_text(encoding="utf-8")
         for token in ("--mmproj-vram-swap", "--prefill-batch-size",
                       "GLIMMER_U4_P2", "GLIMMER_PINNED_CACHE_MB",

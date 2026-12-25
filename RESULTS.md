@@ -7,6 +7,19 @@ undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 3
 unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
 Linux VM** and are strictly separated below.
 
+## v0.7.0 (Windows 11 RTX 3090 + WSL Ubuntu, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
+
+**Build:** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus the seven `v0.6.0` patches, `patches/glimmer-v070-zero-fallback.patch` (`8,535 B`, SHA-256 `f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`), and `patches/glimmer-v070-srpf-sched.patch` (`13,020 B`, SHA-256 `ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`).
+
+**Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.0.zip`, `65,563,885 B`, SHA-256 `c19393844c831b91cd32700ede6e01ae8eb1c1e1b3c2d363b491c84e07b859fb`).
+**Key binary SHA-256s:** `ggml-cuda.dll` `3d7e707c16709f0f5c1f94810ac12a7fe8ea339eab33ce29344dd7e05624866c`, `ggml-cpu.dll` `56dd0fcc91a0728fdfcccf25c0e8118ab5fa50cb85bf52f77938b0539b5ac3f5`, `llama.dll` `2471977f308323b55a8d4bee8bf867b68b1d5646c85d11a96`, `llama-common.dll` `1951112635979b27474145c710a72a6d9758c9cde771ae991bf2115a6fd6945c`, `mtmd.dll` `c33126593fe50868f69f4baf75ebd0715189dc48eb07889dd5f502aa37102f96`.
+
+**Verified v0.7.0 Highlights:**
+- Profile 2 (`-Mode 2m`, `ISTA GSQ-RCO IQ3_XXS`, `350 W`): `1,214,114` active prompt tokens across `8/8` concurrent workers (`max_single_seq_tokens = 163,863`, `exceeds_1m_pool = true`), `16,384` completion tokens in `1,677.738 s`, `8/8` recalled, `0` leaks, `23,939 MiB` peak VRAM.
+- Profile 1 (`-Mode 1m`, Meta INT4): HumanEval `30/30`, GSM8K `29/30`, GPQA-Diamond `24/30` (`8K` cap, `xhigh`); OpenCode coding loop `20.677 s` (`6` steps, `7` tools, `84.2%` cache hit, `3/3` unit tests); `N=64` `0` isolation leaks.
+- Profile 3 (`Unbound + Spellbreak F16 LoRA`): `5/5` capability, `12/12` benign, `0/16` harmful refusals (`Spellbreak`), `sse` gate passed.
+- CPU suite: `41/41` `unittest` passed on native Windows 11 and WSL Ubuntu (`26.3 s`).
+
 ## v0.6.0 (Native Windows 11 RTX 3090, 262.50 W, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
 
 **Build:** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` (tarball SHA-256 `f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89`) plus the six v0.4.1 patches and `patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch` (`648,951 B`, SHA-256 `5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd`; 66 files: 54 modified + 12 new, LF-only, verified with `git apply --check --whitespace=error-all`). Portable non-AVX-512 CPU build (`-DGGML_NATIVE=OFF -DGGML_AVX512=OFF`; `dumpbin /disasm ggml-cpu.dll`: **`0` `zmm` instructions**).
