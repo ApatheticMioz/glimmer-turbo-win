@@ -21,11 +21,11 @@ EXPECTED = {
     "patches/glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.7.0",
+    "release": "v0.7.1",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.0.zip",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.1.zip",
     "bytes": 65563885,
-    "sha256": "c19393844c831b91cd32700ede6e01ae8eb1c1e1b3c2d363b491c84e07b859fb",
+    "sha256": "0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5",
 }
 EXPECTED_BINARIES = {
     "ggml-base.dll": (748544, "c175a0757f7dc7a671d11102d89bf54e2d3b6dae5c3e06793675bfc3a00923f5"),

@@ -13,13 +13,13 @@ High-throughput native Windows 11 (`sm_86`) inference engine for **Muse Glimmer 
 > [!IMPORTANT]
 > **Successor Engine Available: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.0`)**
 >
-> This repository (`v0.7.0`) remains available as the `llama.cpp`-based Windows/Linux build (including `--lora-scaled` adapter support, SRPF scheduling, zero-fallback vision guards, and verified `2M` `ISTA GSQ-RCO IQ3_XXS` unified KV pool support). Active development of the next-generation engine has moved to **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**, a standalone single-binary **Rust + `sm_86` CUDA/PTX** engine covering Profile 1 (`1M` Meta/Unsloth `Q4_K`), Profile 2 (`2M` `ISTA GSQ-RCO IQ3_XXS` with WHT-256 INT8 Tensor Core prefill), and Profile 3 (`Unbound + Spellbreak F16 LoRA`).
+> This repository (`v0.7.1`) remains available as the `llama.cpp`-based Windows/Linux build (including `--lora-scaled` adapter support, SRPF scheduling, zero-fallback vision guards, and verified `2M` `ISTA GSQ-RCO IQ3_XXS` unified KV pool support). Active development of the next-generation engine has moved to **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**, a standalone single-binary **Rust + `sm_86` CUDA/PTX** engine covering Profile 1 (`1M` Meta/Unsloth `Q4_K`), Profile 2 (`2M` `ISTA GSQ-RCO IQ3_XXS` with WHT-256 INT8 Tensor Core prefill), and Profile 3 (`Unbound + Spellbreak F16 LoRA`).
 >
 > **Running local coding agents?** Pair either engine with **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)), an open-source MCP local execution harness that delegates codebase reading, edits, and test runs to the local GPU while keeping cloud models focused on planning and review.
 
 ---
 
-## Highlights (`v0.7.0`)
+## Highlights (`v0.7.1`)
 
 - **SRPF Prompt Scheduler (`patches/glimmer-v070-srpf-sched.patch`, SHA-256 `ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`):** Orders pending prompt admission by shortest remaining prompt tokens with anti-starvation aging.
 - **Zero-Fallback Vision Guards (`patches/glimmer-v070-zero-fallback.patch`, SHA-256 `f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`):** Removes silent CPU vision fallback (`enable_cpu_fallback`) and fails explicitly on invalid offload combinations or OOM.
@@ -80,9 +80,9 @@ All `v0.6.0` numbers measured on one native Windows 11 box (`RTX 3090 24 GB`, `s
 
 ## Quick Start
 
-### Option 1 — Prebuilt Windows Binaries (`v0.6.0`, Portable AVX2)
+### Option 1: Prebuilt Windows Binaries (`v0.7.1`, Portable AVX2)
 
-Download `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (`65,548,932 B`, SHA-256 `ac22208c349a69af46cbfa8cb525ab917ec404c1f534a50793b15415c03f5707`), extract into the repo root, and run:
+Download `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (`65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`), extract into the repo root, and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -SkipBuild
@@ -166,15 +166,19 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
 
 ---
 
-## Verified Release Checksums (`v0.7.0`)
+## Verified Release Checksums (`v0.7.1`)
 
-- **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.0.zip`, `65,563,885 B`, SHA-256 `c19393844c831b91cd32700ede6e01ae8eb1c1e1b3c2d363b491c84e07b859fb`)
+- **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.1.zip`, `65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`)
 - **Key binaries:**
   - `ggml-cuda.dll`: `72,109,568 B`, SHA-256 `3d7e707c16709f0f5c1f94810ac12a7fe8ea339eab33ce29344dd7e05624866c`
   - `ggml-cpu.dll`: `1,147,392 B`, SHA-256 `56dd0fcc91a0728fdfcccf25c0e8118ab5fa50cb85bf52f77938b0539b5ac3f5`
   - `llama.dll`: `3,909,120 B`, SHA-256 `2471977f308323b55a8d4bee8bf867b68b1d5646c85d11a96`
   - `llama-common.dll`: `9,988,096 B`, SHA-256 `1951112635979b27474145c710a72a6d9758c9cde771ae991bf2115a6fd6945c`
   - `mtmd.dll`: `4,340,224 B`, SHA-256 `c33126593fe50868f69f4baf75ebd0715189dc48eb07889dd5f502aa37102f96`
+
+### Prior Release Checksums (`v0.7.0`)
+
+- **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.0.zip`, `65,563,885 B`, SHA-256 `c19393844c831b91cd32700ede6e01ae8eb1c1e1b3c2d363b491c84e07b859fb`)
 
 ### Prior Release Checksums (`v0.6.0`)
 

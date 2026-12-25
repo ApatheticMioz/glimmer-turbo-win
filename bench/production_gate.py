@@ -499,7 +499,8 @@ def gate_sse(args: argparse.Namespace) -> dict[str, Any]:
     model = args.model
     checks: dict[str, Any] = {}
 
-    # 1. Greedy stream:true vs stream:false parity (use reasoning_effort=low & 256 tokens so content is non-empty)
+    # 1. Greedy stream:true vs stream:false parity (use reasoning_effort=low, 256 tokens, and
+    # cache_prompt=false so both requests take identical cold-prefill paths without warm-cache drift).
     greedy_prompt = "List the first five prime numbers separated by commas. Output only the list."
     base_req = {
         "model": model,
@@ -510,6 +511,7 @@ def gate_sse(args: argparse.Namespace) -> dict[str, Any]:
         "top_k": 1,
         "reasoning_effort": "low",
         "seed": 42,
+        "cache_prompt": False,
     }
     ns_resp = post_json(base_url, {**base_req, "stream": False})
     s_resp = post_sse(base_url, base_req)

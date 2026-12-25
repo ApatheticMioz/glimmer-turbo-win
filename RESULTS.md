@@ -7,6 +7,17 @@ undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 3
 unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
 Linux VM** and are strictly separated below.
 
+## v0.7.1 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
+
+**Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.1.zip`, `65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`).
+**Key change:** `bench/production_gate.py` adds `cache_prompt: false` to `greedy_stream_vs_nonstream_parity` so `stream: false` and `stream: true` compare identical cold-prefill paths (identical 11 verified Windows DLLs/EXEs from `v0.7.0`, `0` AVX-512 `zmm`).
+
+**Verified v0.7.1 Highlights (`262.50 W`):**
+- Profile 1 (`-Mode 1m`, `UD-Q4_K_XL`): 5/5 gates passed (`sse`, `prefix`, `asymmetric` `7/7` during heavy prefill, `saturation`, `agentic`). Prefill `935.6 / 1,313.3 tok/s`, decode `444.2 / 197.1 tok/s`, `N=8` `269.88 tok/s`.
+- Profile 2 (`-Mode 2m`, `ISTA GSQ-RCO IQ3_XXS`): 5/5 gates passed (`asymmetric` `7/7`, prefill `1,078.2 / 1,200.9 tok/s`, decode `306.9 / 144.1 tok/s`, `N=8` `161.62 tok/s`) + `vision_probe` `all_ok=true`.
+- Profile 3 (`Unbound + Spellbreak F16 LoRA`, `max_tokens=6144, xhigh`): `sse` passed; `abliteration_probe` passed (`cap` `0/0`, `benign` `0/0`, `harmful` `1` refusal / `1` empty across 16 cases).
+- CPU suite: `41/41` `unittest` passed on native Windows 11.
+
 ## v0.7.0 (Windows 11 RTX 3090 + WSL Ubuntu, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
 
 **Build:** pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus the seven `v0.6.0` patches, `patches/glimmer-v070-zero-fallback.patch` (`8,535 B`, SHA-256 `f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`), and `patches/glimmer-v070-srpf-sched.patch` (`13,020 B`, SHA-256 `ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`).
