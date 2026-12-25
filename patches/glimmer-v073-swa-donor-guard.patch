@@ -1,0 +1,43 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 2b8f246..bb801ba 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -2250,6 +2250,29 @@ private:
+         return n_swa > 0 || (model_dft != nullptr && llama_model_n_swa(model_dft) > 0);
+     }
+ 
++    // SWA (target or draft) drops old cells while a slot advances: true if the slot
++    // still holds the cells needed to continue after its first n_tokens tokens
++    bool has_prefix_cells(const server_slot & slot, int32_t n_tokens) const {
++        const llama_pos pos_next = slot.prompt.tokens.pos_next(n_tokens);
++        if (n_swa > 0) {
++            const llama_pos pos_min = llama_memory_seq_pos_min(llama_get_memory(ctx_tgt), slot.id);
++            // same rule as server_prompt::get_reuse()
++            if (!(pos_min == 0 || (pos_min > 0 && pos_min < pos_next - n_swa + 2))) {
++                return false;
++            }
++        }
++        if (model_dft != nullptr && slot.ctx_dft != nullptr && slot.can_use_draft_ctx()) {
++            const int32_t n_swa_dft = llama_model_n_swa(model_dft);
++            if (n_swa_dft > 0) {
++                const llama_pos pos_min_dft = llama_memory_seq_pos_min(llama_get_memory(slot.ctx_dft), slot.id);
++                if (!(pos_min_dft == 0 || (pos_min_dft > 0 && pos_min_dft < pos_next - n_swa_dft + 2))) {
++                    return false;
++                }
++            }
++        }
++        return true;
++    }
++
+     // a busy slot that the task can copy the start of its prompt from, call after the prompt cache update
+     server_slot_donor find_donor(const server_slot & slot, const server_task & task) {
+         if (!can_share_prompt || !can_share_task(task)) {
+@@ -2330,7 +2353,7 @@ private:
+ 
+             const int32_t n_have = slot.prompt.get_shareable_prefix(slot.task->tokens, share_prompt_exact);
+ 
+-            if (n_donor > n_have) {
++            if (n_donor > n_have && has_prefix_cells(donor, n_donor)) {
+                 SLT_INF(slot, "copying the first %d tokens of the prompt from slot %d (n_have = %d, n_wait = %d)\n", n_donor, donor.id, n_have, slot.n_tokens_donor);
+                 SLT_DBG(slot, "%s", "__TEST_TAG_SHARE_PROMPT__\n");
+ 

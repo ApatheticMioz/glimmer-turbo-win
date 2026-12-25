@@ -40,11 +40,12 @@ jobs:
             'glimmer-turbo.patch','glimmer-w8-attn.patch','glimmer-v030-longctx.patch',
             'glimmer-nothink-parser.patch','glimmer-v040-1m-concurrency-sm86.patch',
             'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch',
-            'glimmer-v070-zero-fallback.patch','glimmer-v070-srpf-sched.patch'
+            'glimmer-v070-zero-fallback.patch','glimmer-v070-srpf-sched.patch',
+            'glimmer-v073-swa-donor-guard.patch'
           )
           foreach ($p in $patches) {
             $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
-            $ws = if ($p -like 'glimmer-v06*' -or $p -like 'glimmer-v070-*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
+            $ws = if ($p -like 'glimmer-v06*' -or $p -like 'glimmer-v07*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
             & git -C $stage apply --check $ws $pp
             if ($LASTEXITCODE -ne 0) { throw "git apply --check failed: $p" }
             & git -C $stage apply $ws $pp
@@ -65,14 +66,15 @@ jobs:
             @('ggml/src/ggml-cuda/bf16.cu','ggml_nrows(x) <= 128'),
             @('tests/CMakeLists.txt','test-q4u-w8a8.cpp'),
             @('tools/mtmd/mtmd.cpp','zero-fallback'),
-            @('tools/server/server-context.cpp','prompt_skips')
+            @('tools/server/server-context.cpp','prompt_skips'),
+            @('tools/server/server-context.cpp','has_prefix_cells')
           )
           foreach ($c in $checks) {
             if (-not (Select-String -LiteralPath (Join-Path $stage $c[0]) -SimpleMatch $c[1] -Quiet)) {
               throw "missing marker $($c[1]) in $($c[0])"
             }
           }
-          Write-Host 'PATCH_CHAIN_OK: 9 patches applied; v0.6.0 and v0.7.x markers verified'
+          Write-Host 'PATCH_CHAIN_OK: 10 patches applied; v0.6.0 and v0.7.x markers verified'
 
   linux-scripts:
     runs-on: ubuntu-latest
@@ -97,9 +99,10 @@ jobs:
           for p in glimmer-turbo.patch glimmer-w8-attn.patch glimmer-v030-longctx.patch \
                    glimmer-nothink-parser.patch glimmer-v040-1m-concurrency-sm86.patch \
                    glimmer-v041-compact-mask-guards.patch glimmer-v060-w8a8-hidraft-maskfree-swarm.patch \
-                   glimmer-v070-zero-fallback.patch glimmer-v070-srpf-sched.patch; do
+                   glimmer-v070-zero-fallback.patch glimmer-v070-srpf-sched.patch \
+                   glimmer-v073-swa-donor-guard.patch; do
             case "$p" in
-              glimmer-v06*|glimmer-v070-*) ws=--whitespace=error-all ;;
+              glimmer-v06*|glimmer-v07*) ws=--whitespace=error-all ;;
               *) ws=--whitespace=nowarn ;;
             esac
             pp="$GITHUB_WORKSPACE/patches/$p"
@@ -116,4 +119,5 @@ jobs:
           EOF
           grep -q 'zero-fallback' tools/mtmd/mtmd.cpp
           grep -q 'prompt_skips' tools/server/server-context.cpp
+          grep -q 'has_prefix_cells' tools/server/server-context.cpp
           echo 'LINUX_PATCH_CHAIN_OK'

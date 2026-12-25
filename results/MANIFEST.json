@@ -1,10 +1,10 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.7.2",
+  "release": "v0.7.3",
   "binaries_release_asset": "glimmer-turbo-win-cu131-sm86.zip",
-  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.7.2.zip",
-  "binary_asset_bytes": 65563885,
-  "binary_asset_sha256": "0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5",
+  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.7.3.zip",
+  "binary_asset_bytes": 65564224,
+  "binary_asset_sha256": "239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101",
   "binaries": {
     "ggml-base.dll": {
       "bytes": 748544,
@@ -36,7 +36,7 @@
     },
     "llama-server-impl.dll": {
       "bytes": 7809536,
-      "sha256": "5015685387333e9716382ef0ad269badaa9169f7a4d4fad2ed95491c58364135"
+      "sha256": "bb15a6f309e051d4722bd32aa1167eeef00196a7c174d8f619198e4003b9d3a2"
     },
     "llama-server.exe": {
       "bytes": 11264,
@@ -60,7 +60,8 @@
     "glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d",
     "glimmer-v060-w8a8-hidraft-maskfree-swarm.patch": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd",
     "glimmer-v070-zero-fallback.patch": "f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908",
-    "glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2"
+    "glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
+    "glimmer-v073-swa-donor-guard.patch": "acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67"
   },
   "patch_details": [
     {
@@ -107,6 +108,11 @@
       "file": "glimmer-v070-srpf-sched.patch",
       "bytes": 13020,
       "sha256": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2"
+    },
+    {
+      "file": "glimmer-v073-swa-donor-guard.patch",
+      "bytes": 2237,
+      "sha256": "acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67"
     }
   ],
   "results": [

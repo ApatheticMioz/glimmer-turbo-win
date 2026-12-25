@@ -22,12 +22,12 @@
 
 </div>
 
-`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **9 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
+`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **10 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
-> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.2`)**
+> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.3`)**
 >
-> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint, and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.7.2`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
+> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint, and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.7.3`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
 > Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that routes repository reads, edits, and test runs to the local 3090.
 
@@ -111,9 +111,9 @@ The `v0.7.2` binaries carry the same W8A8 prefill and speculative decode kernels
 
 ## Quickstart
 
-### Option 1: Prebuilt Windows binaries (`v0.7.2`, portable AVX2)
+### Option 1: Prebuilt Windows binaries (`v0.7.3`, portable AVX2)
 
-Download `glimmer-turbo-win-cu131-sm86.zip` (`65,563,885` bytes, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`) from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), extract into the repo root, and run:
+Download `glimmer-turbo-win-cu131-sm86.zip` (`65,564,224` bytes, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`) from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), extract into the repo root, and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -SkipBuild
@@ -131,14 +131,14 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 9 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
+`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 10 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
 
 ### Option 3 - Linux (experimental)
 
-The Linux scripts apply the identical 9-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
+The Linux scripts apply the identical 10-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
 
 ```bash
-scripts/build.sh              # fetch pinned llama.cpp, verify & apply 9 patches, compile
+scripts/build.sh              # fetch pinned llama.cpp, verify & apply 10 patches, compile
 scripts/download_models.sh    # target, DFlash-2 drafter, vision projector (~19 GB)
 scripts/start.sh              # default 1m mode on http://127.0.0.1:18020/v1
 ```
@@ -151,7 +151,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Patch Chain
 
-`patches/` contains 9 incremental LF-only patches applied in order:
+`patches/` contains 10 incremental LF-only patches applied in order:
 
 1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
 2. `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
@@ -162,6 +162,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 7. `glimmer-v060-w8a8-hidraft-maskfree-swarm.patch` (`5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd`)
 8. `glimmer-v070-zero-fallback.patch` (`f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`): removes silent CPU vision fallback (`--no-mmproj-offload` for explicit CPU vision)
 9. `glimmer-v070-srpf-sched.patch` (`ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`): SRPF shortest-remaining prompt admission with anti-starvation aging
+10. `glimmer-v073-swa-donor-guard.patch` (`acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67`): guards SWA donor prefix copies when target or draft cells were evicted (adapted from PR #10 by `@liljom`)
 
 | Directory | Contents |
 |---|---|
@@ -176,7 +177,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Checksums
 
-Verified `v0.7.2` release artifacts (`glimmer-turbo-win-cu131-sm86.zip`, `65,563,885` B, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`):
+Verified `v0.7.3` release artifacts (`glimmer-turbo-win-cu131-sm86.zip`, `65,564,224` B, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`):
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
@@ -184,6 +185,7 @@ Verified `v0.7.2` release artifacts (`glimmer-turbo-win-cu131-sm86.zip`, `65,563
 | `ggml-cpu.dll` | `1,147,392` | `56dd0fcc91a0728fdfcccf25c0e8118ab5fa50cb85bf52f77938b0539b5ac3f5` |
 | `llama.dll` | `3,909,120` | `2471977f308323b55a8d4bee8bf867b68b1d5646c85d11a96` |
 | `llama-common.dll` | `9,988,096` | `1951112635979b27474145c710a72a6d9758c9cde771ae991bf2115a6fd6945c` |
+| `llama-server-impl.dll` | `7,809,536` | `bb15a6f309e051d4722bd32aa1167eeef00196a7c174d8f619198e4003b9d3a2` |
 | `mtmd.dll` | `4,340,224` | `c33126593fe50868f69f4baf75ebd0715189dc48eb07889dd5f502aa37102f96` |
 
 Release history is in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [results/MANIFEST.json](results/MANIFEST.json).

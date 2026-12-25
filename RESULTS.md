@@ -7,6 +7,11 @@ undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 3
 unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
 Linux VM** and are strictly separated below.
 
+## v0.7.3 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
+
+**Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.3.zip`, `65,564,224 B`, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`).
+**Key changes:** Adds `patches/glimmer-v073-swa-donor-guard.patch` (`2,237 B`, SHA-256 `acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67`, adapted from PR #10 by `@liljom`) guarding `start_waiting_slots()` with `has_prefix_cells()` for both target and draft SWA windows; rebuilt `llama-server-impl.dll` (`7,809,536 B`, SHA-256 `bb15a6f309e051d4722bd32aa1167eeef00196a7c174d8f619198e4003b9d3a2`). All other 10 DLLs/EXEs remain byte-identical to `v0.7.2` (`0` AVX-512 `zmm`).
+
 ## v0.7.2 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
 
 **Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.2.zip`, `65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`).

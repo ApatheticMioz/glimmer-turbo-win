@@ -19,13 +19,14 @@ EXPECTED = {
     "patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd",
     "patches/glimmer-v070-zero-fallback.patch": "f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908",
     "patches/glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
+    "patches/glimmer-v073-swa-donor-guard.patch": "acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.7.2",
+    "release": "v0.7.3",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.2.zip",
-    "bytes": 65563885,
-    "sha256": "0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.3.zip",
+    "bytes": 65564224,
+    "sha256": "239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101",
 }
 EXPECTED_BINARIES = {
     "ggml-base.dll": (748544, "c175a0757f7dc7a671d11102d89bf54e2d3b6dae5c3e06793675bfc3a00923f5"),
@@ -35,7 +36,7 @@ EXPECTED_BINARIES = {
     "llama-common.dll": (9988096, "1951112635979b27474145c710a72a6d9758c9cde771ae991bf2115a6fd6945c"),
     "llama-perplexity-impl.dll": (346112, "8cb973565cfcaab4a8ea4690bb590c6794b61139315ff73acd9a368c4927fa35"),
     "llama-perplexity.exe": (11264, "2c64c41185c711dccf1151809a3ed2929a39fa36f0cfbc93878f4351be3c22ed"),
-    "llama-server-impl.dll": (7809536, "5015685387333e9716382ef0ad269badaa9169f7a4d4fad2ed95491c58364135"),
+    "llama-server-impl.dll": (7809536, "bb15a6f309e051d4722bd32aa1167eeef00196a7c174d8f619198e4003b9d3a2"),
     "llama-server.exe": (11264, "02d6736ed5a6aaa2faa7775ef8b35a5132b65ba6e269a494deb85e61a2448de7"),
     "llama.dll": (3909120, "2471977f308323b55a8d4bee8bf867b68b1d5646c85d11a96"),
     "mtmd.dll": (4340224, "c33126593fe50868f69f4baf75ebd0715189dc48eb07889dd5f502aa37102f96"),
