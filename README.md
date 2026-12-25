@@ -11,16 +11,18 @@
 `glimmer-turbo-win` is a native Windows 11 (`sm_86`) `llama.cpp` build for **Muse Glimmer 1.5 30B INT4** with the DFlash-2 2.8B drafter and ViT-G/14 vision on one 24 GB RTX 3090. It is built on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and pinned `llama.cpp` (`e922afc6`), with 9 audited patches, portable AVX2 CPU binaries (0 AVX-512 instructions), CPU-checked kernel proofs, and Windows launch presets for three model profiles.
 
 > [!IMPORTANT]
-> **Successor engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.1`)**
+> **Successor engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.2`)**
 >
-> This repository (`v0.7.1`) remains the `llama.cpp`-based route for Windows and experimental Linux, with `--lora-scaled` adapter support, SRPF prompt scheduling, zero-fallback vision guards, and a verified 2M `ISTA GSQ-RCO IQ3_XXS` unified KV pool. The newer standalone Rust + `sm_86` CUDA engine lives at **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**: 1M Meta/Unsloth `Q4_K`, 2M `ISTA GSQ-RCO IQ3_XXS` with WHT-256 INT8 Tensor Core prefill, and `Unbound + Spellbreak F16 LoRA`.
+> This repository (`v0.7.2`) remains the `llama.cpp`-based route for Windows and experimental Linux, with `--lora-scaled` adapter support, SRPF prompt scheduling, zero-fallback vision guards, and a verified 2M `ISTA GSQ-RCO IQ3_XXS` unified KV pool. The newer standalone Rust + `sm_86` CUDA engine lives at **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**: 1M Meta/Unsloth `Q4_K`, 2M `ISTA GSQ-RCO IQ3_XXS` with WHT-256 INT8 Tensor Core prefill, and `Unbound + Spellbreak F16 LoRA`.
 >
 > Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that sends repository reading, edits, and test runs to the local 3090.
 
 ---
 
-## Highlights (`v0.7.1`)
+## Highlights (`v0.7.2`)
 
+- **W8A8 short-prompt prefill batch (`scripts/start.ps1`):** raises default `PrefillBatch` to `1024` on `1m` (from `512`) and `2m` (from `256`) so `GLIMMER_PREFILL_W8A8_MIN_M=768` engages on short and medium prompts (`1m` `831`-token prefill `935.6 -> 1,156.1 tok/s`, `+23.6%`).
+- **Roofline speculative ceiling separation (`bench/roofline.py`):** distinguishes speculative from unspeculated `batched_decode` `N=8` checks against RTX 3090 physical peaks (`843.6 GB/s` practical / `936.2 GB/s` nominal HBM, `142 TFLOPS` FP16 TC, `284 TOPS` INT8 TC).
 - **SRPF prompt scheduler (`patches/glimmer-v070-srpf-sched.patch`):** admits pending prompts by shortest remaining tokens with anti-starvation aging, so short interactive requests do not wait behind long prefills.
 - **Zero-fallback vision guards (`patches/glimmer-v070-zero-fallback.patch`):** removes silent CPU vision fallback in `mtmd`, `arg.cpp`, and the server. Invalid offload combinations or OOM now fail with an explicit error. Pass `--no-mmproj-offload` for deliberate CPU vision.
 - **Canonical three-profile presets (`scripts/start.ps1`, `scripts/start.sh`):**
@@ -29,14 +31,14 @@
   - Profile 3 (`-Lora`): `Unbound INT4-Q4_K` with optional `Spellbreak F16 LoRA`.
 - **Deterministic SSE parity gate (`bench/production_gate.py`):** sets `cache_prompt: false` in stream versus non-stream checks so cold and warm cache states cannot masquerade as parser divergence.
 
-## Verified results (`v0.7.1`, RTX 3090 24 GB, Windows 11, 262.5 W)
+## Verified results (`v0.7.2`, RTX 3090 24 GB, Windows 11, 262.5 W)
 
 ### Latest profile verification
 
 | Profile | Model | Gate result | Prefill (tok/s) | Decode (tok/s) | Aggregate N=8 |
 |---|---|---|---:|---:|---:|
-| **1 (`1m`)** | Unsloth `UD-Q4_K_XL` + Meta DFlash-2 | 5/5 passed | 935.6 @ 1,039 ctx; 1,313.3 @ 25,527 ctx | 444.2 @ 1,039 ctx; 197.1 @ 25,527 ctx | 269.88 |
-| **2 (`2m`)** | ISTA `GSQ-RCO IQ3_XXS` + ISTA DFlash-2 | 5/5 passed, vision probe ok (2.83 s) | 1,078.2 @ 972 ctx; 1,200.9 @ 26,158 ctx | 306.9 @ 972 ctx; 144.1 @ 26,158 ctx | 161.62 |
+| **1 (`1m`)** | Unsloth `UD-Q4_K_XL` + Meta DFlash-2 | 5/5 passed | 1,156.1 @ 831 ctx; 1,297.1 @ 25,522 ctx | 445.6 @ 976 ctx; 121.1 @ 25,522 ctx | 265.39 |
+| **2 (`2m`)** | ISTA `GSQ-RCO IQ3_XXS` + ISTA DFlash-2 | 5/5 passed | 1,094.1 @ 784 ctx; 1,194.4 @ 25,562 ctx | 401.6 @ 929 ctx; 77.9 @ 25,562 ctx | 161.01 |
 
 | Profile 3 (`Unbound + Spellbreak F16 LoRA`, `xhigh`, 6144 cap) | Result |
 |---|---|
@@ -63,7 +65,7 @@ The 2M pool probe ran eight concurrent streams over the unified KV pool on one 2
 
 ## Long-context baseline (`v0.6.0`, RTX 3090 24 GB, 262.5 W)
 
-These `v0.6.0` measurements document the W8A8 prefill and speculative decode baseline carried by the `1m` preset. `v0.7.1` keeps the same model and prefill path and adds the scheduler, guards, and profile alignment listed above.
+These `v0.6.0` measurements document the W8A8 prefill and speculative decode baseline carried by the `1m` preset. `v0.7.2` keeps the same model and prefill path and adds the scheduler, guards, profile alignment, and `PrefillBatch=1024` default listed above.
 
 | Workload | Result | Reference point |
 |---|---|---|
@@ -86,7 +88,7 @@ Full data and rejected experiments are in [RESULTS.md](RESULTS.md) and `results/
 
 ## Quick Start
 
-### Option 1: Prebuilt Windows binaries (`v0.7.1`, portable AVX2)
+### Option 1: Prebuilt Windows binaries (`v0.7.2`, portable AVX2)
 
 Download `glimmer-turbo-win-cu131-sm86.zip` from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest) (`65,563,885` bytes, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`), extract it into the repository root, then run:
 
@@ -110,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 
 ### Option 3 - Linux (experimental)
 
-Linux build, model download, and launch scripts are included beside the Windows scripts. The `v0.7.1` patch chain applies the same 9 patches and verifies that the patched CUDA sources are byte-identical to the Windows build. CI checks script syntax, patch application, and CUDA source hashes. A full Linux CUDA compile and GPU run has not been verified on live Linux hardware yet, so Linux support is experimental.
+Linux build, model download, and launch scripts are included beside the Windows scripts. The `v0.7.2` patch chain applies the same 9 patches and verifies that the patched CUDA sources are byte-identical to the Windows build. CI checks script syntax, patch application, and CUDA source hashes. A full Linux CUDA compile and GPU run has not been verified on live Linux hardware yet, so Linux support is experimental.
 
 Requires Linux x86_64, an NVIDIA RTX 30-series or newer card (RTX 3090 expected), a recent driver, CUDA Toolkit 12.8+ (13.1 used for Windows), `git`, `cmake`, a C++ compiler, `curl`, `tar`, and about 23 GB of free disk space.
 
@@ -172,7 +174,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
 
 ---
 
-## Verified release checksums (`v0.7.1`)
+## Verified release checksums (`v0.7.2`)
 
 - **Archive:** `glimmer-turbo-win-cu131-sm86.zip` (`65,563,885` bytes), SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`
 - **Binaries:**

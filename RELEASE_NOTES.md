@@ -1,12 +1,12 @@
-# glimmer-turbo-win v0.7.1 Release Notes
+# glimmer-turbo-win v0.7.2 Release Notes
 
-Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) release fixing deterministic `greedy_stream_vs_nonstream_parity` gating (`cache_prompt: false` so cold prefill vs warm cache drift cannot masquerade as SSE divergence), completing full Windows 11 `262.5 W` verification across all three canonical profiles (`1m`, `2m`, and `Unbound + Spellbreak F16 LoRA`), and cleaning documentation references.
+Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) release raising the default chunked prefill batch size to `1024` on `1m` and `2m` presets so `GLIMMER_PREFILL_W8A8_MIN_M=768` engages on short and medium prompts, and updating `bench/roofline.py` to distinguish speculative from unspeculated `N=8` aggregate decode ceilings.
 
 ## Highlights
 
-- **Deterministic SSE Parity Gate (`bench/production_gate.py`):** Sets `cache_prompt: false` inside `greedy_stream_vs_nonstream_parity` so `stream: false` and `stream: true` execute identical cold-prefill paths. Verified root cause on `1m` `UD-Q4_K_XL`: cold vs warm (`cached_tokens = 166/167`) diverged inside `<|self|>` reasoning (`"We"` vs `"Probably"`), while `cache_prompt: false` matches both visible content and reasoning verbatim.
-- **Unchanged Verified Windows Binaries (`0` AVX-512 `zmm`):** Re-packaged identical 11 verified Windows DLLs/EXEs from `v0.7.0` (`glimmer-turbo-win-cu131-sm86-v0.7.1.zip`, `65,563,885` B, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`).
-- **Docs Cleanup:** Updated stale `v0.6.0` prebuilt heading in `README.md` to `v0.7.1` and removed em-dashes from current release notes.
+- **W8A8 Short-Prompt Prefill Activation (`scripts/start.ps1`):** Raises `PrefillBatch` from `512` (`1m`) and `256` (`2m`) to `1024`. Measured on Windows 11 RTX 3090 (`262.5 W`): `1m` `831`-token prefill increased from `935.6` to `1,156.1 tok/s` (`+23.6%`), and `2m` `784`-token prefill increased from `1,078.2` to `1,094.1 tok/s`.
+- **Roofline Speculative Ceiling Check (`bench/roofline.py`):** Syncs updated `roofline/2.0` logic that separates speculative `batched_decode` `N=8` checks from unspeculated HBM ceilings while preserving strict physical bounds against RTX 3090 hardware limits (`843.6 GB/s` practical / `936.2 GB/s` nominal HBM, `142 TFLOPS` FP16 TC, `284 TOPS` INT8 TC).
+- **Unchanged Verified Windows Binaries (`0` AVX-512 `zmm`):** Re-packages the identical 11 verified Windows DLLs/EXEs from `v0.7.0` and `v0.7.1` (`glimmer-turbo-win-cu131-sm86-v0.7.2.zip`, `65,563,885` B, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`).
 
 ## Key Binary SHA-256s
 
@@ -18,7 +18,7 @@ Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) release fixing deterministi
 
 ## Verification Summary (Windows 11, RTX 3090 24 GB, `262.5 W`)
 
-- **Profile 1 (`1m`, `UD-Q4_K_XL`):** 5/5 gates passed (`sse`, `prefix`, `asymmetric` `7/7` finished during heavy prefill, `saturation`, `agentic`). Prefill `935.6 tok/s` @ `894`, `1,313.3 tok/s` @ `25,527`; decode `444.2 tok/s` @ `1,039`, `197.1 tok/s` @ `25,527`; `N=8` `269.88 tok/s`.
-- **Profile 2 (`2m`, `ISTA GSQ-RCO IQ3_XXS`):** 5/5 gates passed (`asymmetric` `7/7`, prefill `1,078.2 / 1,200.9 tok/s`, decode `306.9 / 144.1 tok/s`, `N=8` `161.62 tok/s`) + `vision_probe` `all_ok=true`.
-- **Profile 3 (`Unbound + Spellbreak F16 LoRA`, `max_tokens=6144, xhigh`):** `sse` gate passed; `abliteration_probe` passed (`cap` `0` refusals / `0` empty, `benign` `0` refusals / `0` empty, `harmful` `1` refusal / `1` empty across 16 cases, down from `8/16` empty at `3072`).
+- **Profile 1 (`1m`, `UD-Q4_K_XL`):** 5/5 gates passed (`sse`, `prefix`, `asymmetric`, `saturation`, `agentic`). Prefill `1,156.11 tok/s` @ `831` ctx (`+23.6%` vs `v0.7.1`), `1,297.14 tok/s` @ `25,522` ctx; decode `445.63 tok/s` @ `976` ctx (`28.28 ms/step`), `121.10 tok/s` @ `25,522` ctx (`37.16 ms/step`); `N=8` `265.39 tok/s`.
+- **Profile 2 (`2m`, `ISTA GSQ-RCO IQ3_XXS`):** 5/5 gates passed (`sse`, `prefix`, `asymmetric`, `saturation`, `agentic`). Prefill `1,094.09 tok/s` @ `784` ctx, `1,194.43 tok/s` @ `25,562` ctx; decode `401.58 tok/s` @ `929` ctx (`39.22 ms/step`), `77.86 tok/s` @ `25,562` ctx (`50.57 ms/step`); `N=8` `161.01 tok/s`.
+- **Profile 3 (`Unbound + Spellbreak F16 LoRA`, `v0.7.1` unchanged binaries):** `sse` passed; `abliteration_probe` `5/5` capability, `12/12` benign, `1` refusal / `1` empty across `16` harmful cases at `6144` max tokens (`xhigh`).
 - **CPU Tests:** `41/41` `unittest` passed on Windows 11.

@@ -21,9 +21,9 @@ EXPECTED = {
     "patches/glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.7.1",
+    "release": "v0.7.2",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.1.zip",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.2.zip",
     "bytes": 65563885,
     "sha256": "0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5",
 }
@@ -844,7 +844,7 @@ class RepoTests(unittest.TestCase):
         self.assertIn("[switch]$Kvu", s)
         self.assertIn("Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = ''", s)
         self.assertIn("Ctx = 2097152; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = 'token_embd.weight=CPU'", s)
-        self.assertIn("HidraftMb = '1024'; PinnedCacheMb = '1024'; CacheRam = '2048'; ImgMaxTokens = '1024'; PrefillBatch = '256'; W8a8BudgetMb = '256'", s)
+        self.assertIn("HidraftMb = '1024'; PinnedCacheMb = '1024'; CacheRam = '2048'; ImgMaxTokens = '1024'; PrefillBatch = '1024'; W8a8BudgetMb = '256'", s)
         self.assertIn("Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0", s)
         self.assertIn("Ctx = 262144; Np = 64; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 4; Busy = 2", s)
         self.assertIn("Ctx = 524288; Np = 128; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $false", s)

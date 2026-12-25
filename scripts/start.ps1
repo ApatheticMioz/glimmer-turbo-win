@@ -1,11 +1,11 @@
 #requires -Version 5.1
 <#
-  Launch glimmer-turbo v0.7.0 on Windows with Meta's recommended sampling
+  Launch glimmer-turbo v0.7.2 on Windows with Meta's recommended sampling
   (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0), GPU VRAM-swap vision
   (--mmproj-vram-swap; pass -CpuVision for --no-mmproj-offload), and the v0.6.0
   lossless kernels: W8A8 prefill (WHT-256 paired 48-reg dequant + fused SwiGLU->down),
   HiDraft (2 GiB pinned host), Mask-Free Tree Attention, ZE + SuffixDrafterV5 M=32,
-  Cascade S1 + Swarm prompt sharing, Sarathi chunked prefill (--prefill-batch-size 512),
+  Cascade S1 + Swarm prompt sharing, Sarathi chunked prefill (--prefill-batch-size 1024),
   and Win11-friendly host footprint (-t 4 --poll 0, 2+2 GiB pinned RAM).
   Existing env values always win over the defaults set below.
   Canonical 3-profile alignment (same models as glimmer-forge profiles):
@@ -81,10 +81,10 @@ $Template = Join-Path $Root 'config\glimmer-compat.jinja'
 $preset = @{}
 switch ($Mode) {
     '1m' {
-        $preset = @{ Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = ''; HidraftMb = '2048'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = '512'; W8a8BudgetMb = '384' }
+        $preset = @{ Ctx = 1048576; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = ''; HidraftMb = '2048'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = '1024'; W8a8BudgetMb = '384' }
     }
     '2m' {
-        $preset = @{ Ctx = 2097152; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = 'token_embd.weight=CPU'; HidraftMb = '1024'; PinnedCacheMb = '1024'; CacheRam = '2048'; ImgMaxTokens = '1024'; PrefillBatch = '256'; W8a8BudgetMb = '256' }
+        $preset = @{ Ctx = 2097152; Np = 8; Kvu = $true; Ctk = 'q4_1'; Ctv = 'q4_1'; Ctks = 'q4_1'; Ctvs = 'q4_1'; Draft = $true; TreeN = '16'; DraftNp = 8; Busy = 0; Ot = 'token_embd.weight=CPU'; HidraftMb = '1024'; PinnedCacheMb = '1024'; CacheRam = '2048'; ImgMaxTokens = '1024'; PrefillBatch = '1024'; W8a8BudgetMb = '256' }
     }
     '512k' {
         $preset = @{ Ctx = 524288; Np = 1; Kvu = $false; Ctk = 'q8_0'; Ctv = 'q8_0'; Ctks = 'q8_0'; Ctvs = 'q8_0'; Draft = $true; TreeN = '32'; DraftNp = 0; Busy = 0; Ot = ''; HidraftMb = '2048'; PinnedCacheMb = '2048'; CacheRam = '4096'; ImgMaxTokens = '4096'; PrefillBatch = ''; W8a8BudgetMb = '384' }

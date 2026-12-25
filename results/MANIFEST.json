@@ -1,8 +1,8 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.7.1",
+  "release": "v0.7.2",
   "binaries_release_asset": "glimmer-turbo-win-cu131-sm86.zip",
-  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.7.1.zip",
+  "binary_asset_file": "glimmer-turbo-win-cu131-sm86-v0.7.2.zip",
   "binary_asset_bytes": 65563885,
   "binary_asset_sha256": "0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5",
   "binaries": {

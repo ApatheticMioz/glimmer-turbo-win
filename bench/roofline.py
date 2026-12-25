@@ -217,6 +217,11 @@ KV_FORMAT_BITS_PER_VAL: dict[str, float] = {
 }
 
 
+def _canon_engine(engine: str) -> str:
+    """Canonical engine name; 'llama' is accepted as an alias for 'turbo-win'."""
+    return "forge" if str(engine).strip().lower() == "forge" else "turbo-win"
+
+
 def kv_bytes_per_token(
     fmt: str,
     n_layers: int,
@@ -253,6 +258,7 @@ def swa_ring_bytes(
     """
     if n_swa_layers <= 0 or swa_window <= 0:
         return {"bytes_per_tok": 0.0, "per_slot_mib": 0.0, "total_mib": 0.0, "total_gib": 0.0}
+    engine = _canon_engine(engine)
     bpt = kv_bytes_per_token(fmt, n_swa_layers, n_kv_heads, head_dim)
     logical_slot_bytes = swa_window * bpt
     if engine == "forge" and fmt == "q8_0" and n_swa_layers == 39 and n_kv_heads == 2 and head_dim == 128:
@@ -494,6 +500,7 @@ def compute_vram_budget(
     engine: str,
     include_draft: bool = True,
 ) -> dict[str, Any]:
+    engine = _canon_engine(engine)
     n_global = int(profile["n_global_layers"])
     n_swa = int(profile["n_swa_layers"])
     swa_win = int(profile["swa_window"])
@@ -679,6 +686,7 @@ def analyze_measurement(
     measured: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Produce full analytical roofline report separating physical hardware floors vs baselines beaten."""
+    engine = _canon_engine(engine)
     gflop_active = float(profile["gflop_per_tok_active"])
     gflop_total = float(profile["gflop_per_tok_total"])
     w_gb = float(profile["step_weight_read_gb"])
@@ -837,10 +845,27 @@ def analyze_measurement(
             })
 
         elif stage == "batched_decode":
-            # Batch N amortizes weights across N concurrent sequences; at N=1 speculative decoding emits >1 tok/step
+            # Batch N amortizes weights across N concurrent sequences. The plain ceiling below
+            # assumes each stream emits exactly one token per model step; batched speculative
+            # decode (e.g. ZE trees in Forge / llama.cpp) can emit >1 token per stream per step,
+            # so exceeding this plain ceiling WITHOUT step_ms is not a physical violation.
             batch_step_floor_ms = (tr["total_step_traffic_gb"] / bw_nominal) * 1000.0
             batch_hbm_ceiling_tps = (conc * 1000.0) / batch_step_floor_ms
-            if conc == 1 and tps > batch_hbm_ceiling_tps:
+            rec_step_ms = rec.get("step_ms")
+            if rec_step_ms is not None and float(rec_step_ms) > 0:
+                meas_step_ms = float(rec_step_ms)
+                achieved_bw_gbs = tr["total_step_traffic_gb"] / (meas_step_ms / 1000.0)
+                bw_pct_nom = 100.0 * achieved_bw_gbs / bw_nominal
+                physical_evals.append({
+                    "label": label,
+                    "stage": stage,
+                    "concurrency": conc,
+                    "measured_step_ms": round(meas_step_ms, 3),
+                    "achieved_bw_gbs": round(achieved_bw_gbs, 2),
+                    "hbm_saturation_nominal_pct": round(bw_pct_nom, 2),
+                    "physical_bound_valid": bw_pct_nom <= 100.0,
+                })
+            elif conc == 1 and tps > batch_hbm_ceiling_tps:
                 # Speculative N=1 emits multiple tokens per step (cannot compute step BW without step_ms)
                 physical_evals.append({
                     "label": label,
@@ -851,6 +876,18 @@ def analyze_measurement(
                     "hbm_saturation_nominal_pct": None,
                     "physical_bound_valid": True,
                     "note": "Speculative decode at N=1 emits multiple tokens per step; step_ms required for HBM %.",
+                })
+            elif tps > batch_hbm_ceiling_tps:
+                # Batched speculation at N>1: physically valid until proven otherwise with step_ms.
+                physical_evals.append({
+                    "label": label,
+                    "stage": stage,
+                    "concurrency": conc,
+                    "batched_hbm_ceiling_nominal_tps": round(batch_hbm_ceiling_tps, 2),
+                    "measured_aggregate_tps": round(tps, 2),
+                    "hbm_saturation_nominal_pct": None,
+                    "physical_bound_valid": True,
+                    "note": "Batched speculative decode emits >1 token/stream/step; aggregate output can exceed the plain one-token-per-stream ceiling. step_ms required for HBM saturation %.",
                 })
             else:
                 sat_pct = 100.0 * tps / batch_hbm_ceiling_tps
@@ -940,7 +977,7 @@ def main() -> None:
     ap.add_argument("--slots", type=int, default=8, help="Concurrent serving slots (-np)")
     ap.add_argument("--kv-global", default="q4_1", choices=sorted(KV_FORMAT_BITS_PER_VAL.keys()))
     ap.add_argument("--kv-swa", default="q8_0", choices=sorted(KV_FORMAT_BITS_PER_VAL.keys()))
-    ap.add_argument("--engine", default="turbo-win", choices=["turbo-win", "forge"])
+    ap.add_argument("--engine", default="turbo-win", choices=["turbo-win", "llama", "forge"])
     ap.add_argument("--measured-json", default=None, help="Optional measured benchmark JSON to analyze")
     ap.add_argument("--power-w", type=float, default=DEFAULT_POWER_CAP_W)
     ap.add_argument("--bw-nominal", type=float, default=RTX3090_BW_NOMINAL_GBS)

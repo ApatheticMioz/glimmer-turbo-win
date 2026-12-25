@@ -7,6 +7,16 @@ undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 3
 unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
 Linux VM** and are strictly separated below.
 
+## v0.7.2 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
+
+**Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.2.zip`, `65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`).
+**Key changes:** `scripts/start.ps1` raises default `PrefillBatch` to `1024` on `1m` (from `512`) and `2m` (from `256`) so `GLIMMER_PREFILL_W8A8_MIN_M=768` engages on short/medium prompts; `bench/roofline.py` separates speculative from unspeculated `batched_decode` `N=8` ceiling checks (identical 11 verified Windows DLLs/EXEs from `v0.7.0`/`v0.7.1`, `0` AVX-512 `zmm`).
+
+**Verified v0.7.2 Highlights (`262.50 W`, RTX 3090 peaks: `843.6 GB/s` prac / `936.2 GB/s` nom HBM, `142 TFLOPS` FP16 TC, `284 TOPS` INT8 TC):**
+- Profile 1 (`-Mode 1m`, `UD-Q4_K_XL`): 5/5 gates passed (`sse`, `prefix`, `asymmetric`, `saturation`, `agentic`). Prefill `1,156.11 tok/s` @ `831` ctx (`+23.6%` vs `v0.7.1`), `1,297.14 tok/s` @ `25,522` ctx; decode `445.63 tok/s` @ `976` ctx (`28.28 ms/step`), `121.10 tok/s` @ `25,522` ctx (`37.16 ms/step`); `N=8` `265.39 tok/s`.
+- Profile 2 (`-Mode 2m`, `ISTA GSQ-RCO IQ3_XXS`): 5/5 gates passed (`sse`, `prefix`, `asymmetric`, `saturation`, `agentic`). Prefill `1,094.09 tok/s` @ `784` ctx, `1,194.43 tok/s` @ `25,562` ctx; decode `401.58 tok/s` @ `929` ctx (`39.22 ms/step`), `77.86 tok/s` @ `25,562` ctx (`50.57 ms/step`); `N=8` `161.01 tok/s`.
+- CPU suite: `41/41` `unittest` passed on native Windows 11.
+
 ## v0.7.1 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
 
 **Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.1.zip`, `65,563,885 B`, SHA-256 `0bd8b350349264cfaf909ac7d4967fd3382672f9523d7a5ec4dca501f28e30a5`).
