@@ -39,11 +39,12 @@ jobs:
           $patches = @(
             'glimmer-turbo.patch','glimmer-w8-attn.patch','glimmer-v030-longctx.patch',
             'glimmer-nothink-parser.patch','glimmer-v040-1m-concurrency-sm86.patch',
-            'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch'
+            'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch',
+            'glimmer-v061-swa-donor-guard.patch'
           )
           foreach ($p in $patches) {
             $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
-            $ws = if ($p -like 'glimmer-v060-*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
+            $ws = if ($p -like 'glimmer-v06*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
             & git -C $stage apply --check $ws $pp
             if ($LASTEXITCODE -ne 0) { throw "git apply --check failed: $p" }
             & git -C $stage apply $ws $pp
@@ -62,14 +63,15 @@ jobs:
             @('ggml/src/ggml-cuda/smallops.cu','smallops_attn_q8blk_s1_cascade_shared'),
             @('src/llama-graph.cpp','GLIMMER_TREE_MASK_FREE'),
             @('ggml/src/ggml-cuda/bf16.cu','ggml_nrows(x) <= 128'),
-            @('tests/CMakeLists.txt','test-q4u-w8a8.cpp')
+            @('tests/CMakeLists.txt','test-q4u-w8a8.cpp'),
+            @('tools/server/server-context.cpp','has_prefix_cells')
           )
           foreach ($c in $checks) {
             if (-not (Select-String -LiteralPath (Join-Path $stage $c[0]) -SimpleMatch $c[1] -Quiet)) {
               throw "missing marker $($c[1]) in $($c[0])"
             }
           }
-          Write-Host 'PATCH_CHAIN_OK: 7 patches applied; v0.6.0 markers verified'
+          Write-Host 'PATCH_CHAIN_OK: 8 patches applied; markers verified'
 
   linux-scripts:
     runs-on: ubuntu-latest
@@ -93,9 +95,10 @@ jobs:
           git -C "$stage" config core.autocrlf false
           for p in glimmer-turbo.patch glimmer-w8-attn.patch glimmer-v030-longctx.patch \
                    glimmer-nothink-parser.patch glimmer-v040-1m-concurrency-sm86.patch \
-                   glimmer-v041-compact-mask-guards.patch glimmer-v060-w8a8-hidraft-maskfree-swarm.patch; do
+                   glimmer-v041-compact-mask-guards.patch glimmer-v060-w8a8-hidraft-maskfree-swarm.patch \
+                   glimmer-v061-swa-donor-guard.patch; do
             case "$p" in
-              glimmer-v060-*) ws=--whitespace=error-all ;;
+              glimmer-v06*) ws=--whitespace=error-all ;;
               *) ws=--whitespace=nowarn ;;
             esac
             pp="$GITHUB_WORKSPACE/patches/$p"

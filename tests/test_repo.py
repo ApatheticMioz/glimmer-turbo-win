@@ -17,6 +17,7 @@ EXPECTED = {
     "patches/glimmer-v040-1m-concurrency-sm86.patch": "e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33",
     "patches/glimmer-v041-compact-mask-guards.patch": "14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d",
     "patches/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch": "5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd",
+    "patches/glimmer-v061-swa-donor-guard.patch": "914b05c385b4eb311af9692a4cd9f843437cbae4921d4fcc1f345e2a1756468a",
 }
 EXPECTED_RELEASE = {
     "release": "v0.6.0",

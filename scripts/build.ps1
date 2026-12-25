@@ -30,6 +30,8 @@ $V041Patch = Join-Path $Root 'patches\glimmer-v041-compact-mask-guards.patch'
 $V041PatchSha = '14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d'
 $V060Patch = Join-Path $Root 'patches\glimmer-v060-w8a8-hidraft-maskfree-swarm.patch'
 $V060PatchSha = '5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd'
+$V061Patch = Join-Path $Root 'patches\glimmer-v061-swa-donor-guard.patch'
+$V061PatchSha = '914b05c385b4eb311af9692a4cd9f843437cbae4921d4fcc1f345e2a1756468a'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -114,6 +116,9 @@ if ($gotV041 -ne $V041PatchSha) { throw "glimmer-v041-compact-mask-guards.patch 
 if (-not (Test-Path -LiteralPath $V060Patch)) { throw "missing v0.6.0 patch: $V060Patch" }
 $gotV060 = Get-FileSha256 $V060Patch
 if ($gotV060 -ne $V060PatchSha) { throw "glimmer-v060-w8a8-hidraft-maskfree-swarm.patch SHA-256 mismatch: expected $V060PatchSha got $gotV060" }
+if (-not (Test-Path -LiteralPath $V061Patch)) { throw "missing v0.6.1 patch: $V061Patch" }
+$gotV061 = Get-FileSha256 $V061Patch
+if ($gotV061 -ne $V061PatchSha) { throw "glimmer-v061-swa-donor-guard.patch SHA-256 mismatch: expected $V061PatchSha got $gotV061" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -191,6 +196,11 @@ if (-not $v060Marker) {
     Write-Host '[build] applying glimmer-v060-w8a8-hidraft-maskfree-swarm.patch...'
     & git -C $Source apply --whitespace=nowarn $V060Patch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v060-w8a8-hidraft-maskfree-swarm.patch failed to apply' }
+}
+if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -SimpleMatch 'has_prefix_cells' -Quiet)) {
+    Write-Host '[build] applying glimmer-v061-swa-donor-guard.patch...'
+    & git -C $Source apply --whitespace=nowarn $V061Patch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v061-swa-donor-guard.patch failed to apply' }
 }
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-ze.h'))) { throw 'v0.6.0 spec-ze.h missing' }
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'common\spec-dfork-pmi.h'))) { throw 'v0.6.0 spec-dfork-pmi.h missing' }

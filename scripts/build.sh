@@ -26,6 +26,7 @@ PATCH_FILES=(
   glimmer-v040-1m-concurrency-sm86.patch
   glimmer-v041-compact-mask-guards.patch
   glimmer-v060-w8a8-hidraft-maskfree-swarm.patch
+  glimmer-v061-swa-donor-guard.patch
 )
 PATCH_SHAS=(
   8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43
@@ -35,6 +36,7 @@ PATCH_SHAS=(
   e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33
   14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d
   5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd
+  914b05c385b4eb311af9692a4cd9f843437cbae4921d4fcc1f345e2a1756468a
 )
 
 # Same patched-source hashes verified by scripts/build.ps1. They prove the Linux
@@ -68,7 +70,7 @@ usage() {
 Usage: scripts/build.sh [--force] [--jobs N] [--cuda-home DIR] [--nvcc PATH]
                         [--arch 86] [--build-dir DIR]
 
-Fetches pinned llama.cpp e922afc6, verifies and applies the 7 v0.6.0 patches,
+Fetches pinned llama.cpp e922afc6, verifies and applies the 8 patches,
 checks patched CUDA source hashes, and compiles llama-server + llama-perplexity
 with CUDA for the given architecture (default: detected GPU, else 86).
 
@@ -167,7 +169,7 @@ SOURCE="$ROOT/llama.cpp"
 PATCH_SUM="$(cat "$PATCH_DIR"/glimmer-turbo.patch "$PATCH_DIR"/glimmer-w8-attn.patch \
   "$PATCH_DIR"/glimmer-v030-longctx.patch "$PATCH_DIR"/glimmer-nothink-parser.patch \
   "$PATCH_DIR"/glimmer-v040-1m-concurrency-sm86.patch "$PATCH_DIR"/glimmer-v041-compact-mask-guards.patch \
-  "$PATCH_DIR"/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch | sha256sum | awk '{print $1}')"
+  "$PATCH_DIR"/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch "$PATCH_DIR"/glimmer-v061-swa-donor-guard.patch | sha256sum | awk '{print $1}')"
 
 need_extract=0
 if ((FORCE)); then
@@ -198,10 +200,10 @@ if ((need_extract)); then
   git -C "$tmp" init -q
   git -C "$tmp" config core.autocrlf false
 
-  echo "[build] applying 7 patches..."
+  echo "[build] applying 8 patches..."
   for p in "${PATCH_FILES[@]}"; do
     ws="--whitespace=nowarn"
-    if [[ "$p" == glimmer-v060-* ]]; then ws="--whitespace=error-all"; fi
+    if [[ "$p" == glimmer-v06* ]]; then ws="--whitespace=error-all"; fi
     (cd "$tmp" && git apply "$ws" "$PATCH_DIR/$p") || die "failed to apply $p"
   done
   verify_patched_source "$tmp"

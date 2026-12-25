@@ -103,7 +103,7 @@ Linux build, model-download, and launch scripts are provided alongside the Windo
 Requires Linux x86_64, an NVIDIA RTX 30-series or newer card (RTX 3090 expected), a recent NVIDIA driver, CUDA Toolkit 12.8+ (13.1 used for the Windows build), `git`, `cmake`, a C++ compiler, `curl`, `tar`, and about 23 GB free disk space.
 
 ```bash
-scripts/build.sh              # fetch pinned llama.cpp, verify + apply 7 patches, compile
+scripts/build.sh              # fetch pinned llama.cpp, verify + apply 8 patches, compile
 scripts/download_models.sh    # target + DFlash-2 drafter + vision projector (~19 GB)
 scripts/start.sh              # default 1m mode, OpenAI API on http://127.0.0.1:18020/v1
 ```
@@ -160,7 +160,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
 
 ## Repository Map & Patch Chain
 
-- **`patches/`** — 7 incremental LF-only patches verified with `git apply --check --whitespace=error-all`:
+- **`patches/`** — 8 incremental LF-only patches verified with `git apply --check --whitespace=error-all`:
   1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
   2. `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
   3. `glimmer-v030-longctx.patch` (`c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35`)
@@ -168,6 +168,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -Port 18030 -ProxyPor
   5. `glimmer-v040-1m-concurrency-sm86.patch` (`e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`)
   6. `glimmer-v041-compact-mask-guards.patch` (`14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d`)
   7. `glimmer-v060-w8a8-hidraft-maskfree-swarm.patch` (`5c4db97a3d4b505110f6ede04eda1a8a61617d894c01fc0c525d7f0a5b27b4bd`, 66 files, `648,951 B`)
+  8. `glimmer-v061-swa-donor-guard.patch` (`914b05c385b4eb311af9692a4cd9f843437cbae4921d4fcc1f345e2a1756468a`)
 - **`proofs/`** — CPU-only mathematical proofs (`verify_kernel_proofs.py`, `verify_cascade_lse.py`, `verify_q4u_wht256.py`, `verify_u4_p2_p1.py`, `verify_ze_suffix.py`) run in CI.
 - **`results/` & [RESULTS.md](RESULTS.md)** — 105 sanitized benchmark JSONs, `MANIFEST.json`, full v0.4.x–v0.6.0 data, and rejected experiments.
 - **`scripts/` & `tests/`** - PowerShell setup/build/launch scripts, experimental Linux `build.sh` / `download_models.sh` / `start.sh`, `build_glimmer_pmi.py`, and CI integrity suite (`python -m unittest discover -s tests -v`).

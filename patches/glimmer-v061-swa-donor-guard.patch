@@ -1,0 +1,104 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 9c5be6a..0e1d59a 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -2246,6 +2246,20 @@ private:
+         return n_swa > 0 || (model_dft != nullptr && llama_model_n_swa(model_dft) > 0);
+     }
+ 
++    // a sliding window (SWA) cache drops old cells while a slot advances: true if the slot
++    // still has the cells needed to continue after its first n_tokens tokens
++    bool has_prefix_cells(const server_slot & slot, int32_t n_tokens) const {
++        if (n_swa <= 0) {
++            return true;
++        }
++
++        const llama_pos pos_min  = llama_memory_seq_pos_min(llama_get_memory(ctx_tgt), slot.id);
++        const llama_pos pos_next = slot.prompt.tokens.pos_next(n_tokens);
++
++        // same rule as server_prompt::get_reuse()
++        return pos_min == 0 || (pos_min > 0 && pos_min < pos_next - n_swa + 2);
++    }
++
+     // a busy slot that the task can copy the start of its prompt from, call after the prompt cache update
+     server_slot_donor find_donor(const server_slot & slot, const server_task & task) {
+         if (!can_share_prompt || !can_share_task(task)) {
+@@ -2326,7 +2340,7 @@ private:
+ 
+             const int32_t n_have = slot.prompt.get_shareable_prefix(slot.task->tokens, share_prompt_exact);
+ 
+-            if (n_donor > n_have) {
++            if (n_donor > n_have && has_prefix_cells(donor, n_donor)) {
+                 SLT_INF(slot, "copying the first %d tokens of the prompt from slot %d (n_have = %d, n_wait = %d)\n", n_donor, donor.id, n_have, slot.n_tokens_donor);
+                 SLT_DBG(slot, "%s", "__TEST_TAG_SHARE_PROMPT__\n");
+ 
+diff --git a/tools/server/tests/unit/test_share_prompt.py b/tools/server/tests/unit/test_share_prompt.py
+index 95f8a5f..4e51a32 100644
+--- a/tools/server/tests/unit/test_share_prompt.py
++++ b/tools/server/tests/unit/test_share_prompt.py
+@@ -1,4 +1,5 @@
+ import os
++import subprocess
+ import tempfile
+ import time
+ import pytest
+@@ -238,3 +239,59 @@ def test_disabled(kv_unified: bool, ctx_shift: bool, env: dict, reason: str, mon
+     assert f"prompt sharing between slots is disabled: {reason}" in content
+     assert TAG_WAIT not in content
+     assert TAG_COPY not in content
++
++
++# a tiny random Muse Glimmer model: the only architecture that shares prompts with a sliding window
++@pytest.fixture
++def glimmer_model(tmp_path):
++    server_bin = os.environ.get("LLAMA_SERVER_BIN_PATH", "../../../build/bin/llama-server")
++    generator = os.path.join(os.path.dirname(server_bin), "test-llama-archs")
++    if not os.path.exists(generator):
++        pytest.skip("test-llama-archs is not built")
++    subprocess.run([generator, "-a", "muse-glimmer", "-s", "1", "-o", str(tmp_path)], check=True)
++
++    # the generator writes every metadata key, but with this one the server allows only 1 slot
++    path = tmp_path / "muse-glimmer-dense.gguf"
++    path.write_bytes(path.read_bytes().replace(b"decoder_start_token_id", b"unused_start_token_id_"))
++    return str(path)
++
++
++def test_share_prompt_swa(glimmer_model):
++    global server
++    server.model_hf_repo = None
++    server.model_hf_file = None
++    server.model_file = glimmer_model
++    server.override_kv = "muse-glimmer.context_length=int:4096"
++    server.n_ctx = 8192
++    server.n_batch = 32
++    server.n_ubatch = 32
++    server.start()
++    log = LogReader(server.log_path)
++
++    def prompt(seed, n_own, same_seed=7):
++        same = [10 + (i * same_seed) % 90 for i in range(N_SAME)]
++        return same + [10 + (i * seed + seed) % 90 for i in range(n_own)]
++
++    # both start together: the shared part is still in the window, so it is copied
++    prompts = [prompt(3, N_OWN), prompt(5, N_OWN)]
++    res = completions(prompts)
++    log.wait_for_tag(TAG_COPY)
++    assert res[1]["timings"]["cache_n"] == N_SAME
++    assert res[1]["content"] == reference(prompts[1])
++
++    # the first slot is generating and far past the shared part: its old cells are gone, so nothing is copied
++    long_prompt, short_prompt = prompt(3, 600, same_seed=11), prompt(5, N_OWN, same_seed=11)
++    stream = server.make_stream_request("POST", "/completion", data={
++        "prompt": long_prompt,
++        "n_predict": 3000,
++        "ignore_eos": True,
++        "stream": True,
++    })
++    next(stream)
++    res = completion(short_prompt)
++    stream.close()
++
++    content = log.wait_for_tag(TAG_WAIT)
++    assert TAG_COPY not in content
++    assert res["timings"]["cache_n"] == 0
++    assert res["content"] == reference(short_prompt)
