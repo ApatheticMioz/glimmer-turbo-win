@@ -149,7 +149,7 @@ The three presets match the Glimmer Forge profiles.
 | Profile | Model and adapter | Mode and flags |
 |---|---|---|
 | **1 (`1m`)** | Unsloth `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` or Meta INT4 `Q4_K` | `-Mode 1m`: 1,048,576 pool, `-np 8 -kvu`, global `q4_1`, SWA `q8_0`, W8A8 prefill |
-| **2 (`2m`)** | ISTA `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf` | `-Mode 2m`: 2,097,152 pool, `-np 8 -kvu`, global and SWA `q4_1`, `-ot token_embd.weight=CPU`, 1 GiB HiDraft, 1 GiB pinned cache, 2 GiB cache RAM, `--image-max-tokens 1024`, `--prefill-batch-size 256` |
+| **2 (`2m`)** | ISTA `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf` | `-Mode 2m`: 2,097,152 pool, `-np 8 -kvu`, global and SWA `q4_1`, `-ot token_embd.weight=CPU`, 1 GiB HiDraft, 1 GiB pinned cache, 2 GiB cache RAM, `--image-max-tokens 1024`, `--prefill-batch-size 1024` |
 | **3 (`-Lora`)** | `Muse-Glimmer-1.5-30B-Unbound-INT4-Q4_K.gguf` + optional `Muse-Glimmer-1.5-30B-uncensored-lora-F16.gguf` | `-Mode 1m -Lora path\adapter.gguf` |
 
 ```powershell
