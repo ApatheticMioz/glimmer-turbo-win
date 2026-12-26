@@ -225,6 +225,16 @@ if (-not $v073SwaDonorMarker) {
     & git -C $Source apply --whitespace=error-all $V073SwaDonorPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v073-swa-donor-guard.patch failed to apply' }
 }
+$CachePrefixPatch = Join-Path $Root 'patches\glimmer-cache-prefix.patch'
+$CachePrefixPatchSha = '250755280aec70b16ac79e429a9ae4e35bc6f56b9241b85e1b1008eaa34c98b8'
+if (-not (Test-Path -LiteralPath $CachePrefixPatch)) { throw "missing cache prefix patch: $CachePrefixPatch" }
+if ((Get-FileSha256 $CachePrefixPatch) -ne $CachePrefixPatchSha) { throw 'glimmer-cache-prefix.patch checksum mismatch' }
+& git -C $Source apply --reverse --check --quiet $CachePrefixPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host '[build] applying glimmer-cache-prefix.patch...'
+    & git -C $Source apply --whitespace=error-all $CachePrefixPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-cache-prefix.patch failed to apply' }
+}
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }
 if (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'enable_cpu_fallback' -Quiet) { throw 'v0.7.0 enable_cpu_fallback still present in tools\mtmd\mtmd.cpp' }
