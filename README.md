@@ -131,14 +131,14 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 10 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
+`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 11 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
 
 ### Option 3 - Linux (experimental)
 
-The Linux scripts apply the identical 10-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
+The Linux scripts apply the identical 11-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
 
 ```bash
-scripts/build.sh              # fetch pinned llama.cpp, verify & apply 10 patches, compile
+scripts/build.sh              # fetch pinned llama.cpp, verify & apply 11 patches, compile
 scripts/download_models.sh    # target, DFlash-2 drafter, vision projector (~19 GB)
 scripts/start.sh              # default 1m mode on http://127.0.0.1:18020/v1
 ```
@@ -151,7 +151,11 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Patch Chain
 
-`patches/` contains 10 incremental LF-only patches applied in order:
+Source changes after v0.7.4 (not included in the published binary or benchmark results):
+
+- `glimmer-cache-prefix.patch`: rank eligible RAM/disk prefixes against the initial match. Gains over 128 tokens may trade retention for length; the 25% floor and disk minimum still apply. This ranks token matches, not SWA checkpoint coverage.
+
+`patches/` contains 11 incremental LF-only patches applied in order:
 
 1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
 2. `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
@@ -163,6 +167,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 8. `glimmer-v070-zero-fallback.patch` (`f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`): removes silent CPU vision fallback (`--no-mmproj-offload` for explicit CPU vision)
 9. `glimmer-v070-srpf-sched.patch` (`ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`): SRPF shortest-remaining prompt admission with anti-starvation aging
 10. `glimmer-v073-swa-donor-guard.patch` (`acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67`): guards SWA donor prefix copies when target or draft cells were evicted (adapted from PR #10 by `@liljom`)
+11. `glimmer-cache-prefix.patch` (`fcb8828266a11f1f24ce4595e34f7ea005497b316b4a99b9c6a431bb52e397cd`): source only, not included in the v0.7.4 binaries.
 
 | Directory | Contents |
 |---|---|

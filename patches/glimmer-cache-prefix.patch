@@ -1,0 +1,96 @@
+diff --git a/tools/server/server-slot-sched.cpp b/tools/server/server-slot-sched.cpp
+--- a/tools/server/server-slot-sched.cpp
++++ b/tools/server/server-slot-sched.cpp
+@@ -463,9 +463,22 @@
+     return true;
+ }
+ 
+-static bool is_better_match(size_t lcp, float f_keep, size_t lcp_best, float f_keep_best) {
+-    return f_keep >= 0.25f && f_keep > f_keep_best && lcp > lcp_best;
+-}
++// Compare eligibility against the original slot, not the last candidate: iteration
++// order must not compound the restore margin. Preserve small-prompt matching.
++static constexpr bool is_better_match(size_t lcp, float f_keep, size_t best, float initial_keep, size_t initial_lcp) {
++    constexpr size_t margin = 128;
++    if (f_keep < 0.25f || lcp <= best || lcp <= initial_lcp) {
++        return false;
++    }
++    // A negative fraction means no live state to displace (e.g. direct disk load).
++    return initial_keep < 0 || lcp - initial_lcp > margin ||
++           (initial_lcp < margin && f_keep > initial_keep);
++}
++
++static_assert(!is_better_match(262145, 262145.f/1048576, 262144, 1.f, 262144), "marginal restore");
++static_assert(is_better_match(300000, .75f, 100000, 1.f, 100000), "longer prefix");
++static_assert(is_better_match(300001, .5f, 300000, 1.f, 100000), "fixed baseline");
++static_assert(!is_better_match(300001, .24f, 0, -1.f, 0), "retention floor");
+ 
+ server_prompt_cache_disk::entry_list::iterator server_prompt_cache_disk::find(const server_tokens & tokens, size_t n_prefix_min, size_t n_tokens_max, float f_keep_min) {
+     auto   it_best       = entries.end();
+@@ -479,7 +492,7 @@
+ 
+         const size_t n_prefix_cur = tokens.get_common_prefix(it->tokens);
+ 
+-        if (is_better_match(n_prefix_cur, float(n_prefix_cur) / n_cur, n_prefix_best, f_keep_min)) {
++        if (is_better_match(n_prefix_cur, float(n_prefix_cur) / n_cur, n_prefix_best, f_keep_min, n_prefix_min)) {
+             n_prefix_best = n_prefix_cur;
+             it_best       = it;
+         }
+@@ -769,6 +782,8 @@
+ 
+     SRV_TRC(" - looking for better prompt, base f_keep = %.3f, f_sim = %.3f\n", f_keep_best, f_sim_best);
+ 
++    const int initial_lcp = lcp;
++    const float initial_keep = f_keep_best;
+     auto it_best = states.cend();
+ 
+     // find the most similar cached prompt, that would also preserve the most context
+@@ -785,7 +800,7 @@
+ 
+         SRV_TRC("   - prompt with length %7zu, lcp = %7d, f_keep = %.3f, f_sim = %.3f\n", it->prompt.tokens.size(), lcp_cur, f_keep_cur, f_sim_cur);
+ 
+-        if (is_better_match(lcp_cur, f_keep_cur, lcp, f_keep_best)) {
++        if (is_better_match(lcp_cur, f_keep_cur, lcp, initial_keep, initial_lcp)) {
+             f_keep_best = f_keep_cur;
+             f_sim_best  = f_sim_cur;
+             lcp         = lcp_cur;
+diff --git a/tests/test-server-component.cpp b/tests/test-server-component.cpp
+--- a/tests/test-server-component.cpp
++++ b/tests/test-server-component.cpp
+@@ -527,6 +527,36 @@
+         t.assert_true("has_better, gain is too small", !disk.has_better(request.prompt.tokens, 50, 200, 0.5f));
+         t.assert_true("load, gain is too small", !disk.load(request.prompt.tokens, 50, 200, loaded, 0.5f));
+         t.assert_equal("gain is too small, no disk reads", (uint64_t) 1, disk.get_stats().n_loads);
++    }
++
++    {
++        const auto request = make_cache_state(600, 3, 10);
++        auto slot = make_cache_state(201, 1, 10);
++        while (slot.prompt.tokens.size() < 500) slot.prompt.tokens.push_back(4);
++        server_prompt_cache cache(8, 4096);
++        cache.states.push_back(make_cache_state(202, 2, 10));
++        t.assert_true("do not restore for one token even at higher retention",
++                      !cache.has_better(slot.prompt, request.prompt.tokens, {}, 4096));
++        auto longer = make_cache_state(401, 2, 10);
++        while (longer.prompt.tokens.size() < 1200) longer.prompt.tokens.push_back(4);
++        cache.states.push_back(std::move(longer));
++        cache.states.push_back(make_cache_state(400, 2, 10));
++        for (int i = 0; i < 2; ++i) {
++            int lcp = 0;
++            float keep = 0;
++            cache.find_better(slot.prompt, request.prompt.tokens, {}, lcp, keep);
++            t.assert_equal("longest eligible prefix in either order", 400, lcp);
++            cache.states.reverse();
++        }
++        fs::remove_all(dir);
++        fs::create_directories(dir);
++        server_prompt_cache_disk disk(dir.string(), compat, 0, false);
++        for (const auto & state : cache.states) t.assert_true("save candidate", disk.save(state));
++        server_prompt_cache_state loaded;
++        t.assert_true("load longer prefix", disk.load(request.prompt.tokens, 200, 4096, loaded, 0.4f));
++        t.assert_equal("lower retention wins on disk", (size_t) 1200, loaded.prompt.tokens.size());
++        disk.min_tokens = 200;
++        t.assert_true("strict disk minimum", !disk.has_better(request.prompt.tokens, 200, 4096, 0.4f));
+     }
+ 
+     {

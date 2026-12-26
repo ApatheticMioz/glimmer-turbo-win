@@ -225,6 +225,13 @@ if (-not $v073SwaDonorMarker) {
     & git -C $Source apply --whitespace=error-all $V073SwaDonorPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v073-swa-donor-guard.patch failed to apply' }
 }
+$extra = Join-Path $Root 'patches\glimmer-cache-prefix.patch'
+if ((Get-FileSha256 $extra) -ne 'fcb8828266a11f1f24ce4595e34f7ea005497b316b4a99b9c6a431bb52e397cd') { throw 'glimmer-cache-prefix.patch checksum mismatch' }
+& git -C $Source apply --reverse --check --quiet $extra 2>$null
+if ($LASTEXITCODE -ne 0) {
+    & git -C $Source apply --whitespace=error-all $extra
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-cache-prefix.patch failed to apply' }
+}
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }
 if (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'enable_cpu_fallback' -Quiet) { throw 'v0.7.0 enable_cpu_fallback still present in tools\mtmd\mtmd.cpp' }
