@@ -52,6 +52,7 @@
     }
   },
   "patches": {
+    "glimmer-adaptive-dflash.patch": "3074b331a3889a0dab7fab7899831be439911be8681b5be69837ad70c3aed617",
     "glimmer-turbo.patch": "8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43",
     "glimmer-w8-attn.patch": "01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead",
     "glimmer-v030-longctx.patch": "c4995644b94060410a863328a4873a0e31d15a9ae2a832028320a0079354ad35",
@@ -62,9 +63,14 @@
     "glimmer-v070-zero-fallback.patch": "f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908",
     "glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
     "glimmer-v073-swa-donor-guard.patch": "acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67",
-    "CONTEXT.md": "4a83cecbce44ba1bef7f73f4dd039d4f82833ec5b0fe1e2e702279d9e1c9d2a2"
+    "CONTEXT.md": "3bf3035204d5c73c957143fdc6a01b6f4a619c233f7e643949fb13fb4fb4d7df"
   },
   "patch_details": [
+    {
+      "file": "glimmer-adaptive-dflash.patch",
+      "bytes": 37048,
+      "sha256": "3074b331a3889a0dab7fab7899831be439911be8681b5be69837ad70c3aed617"
+    },
     {
       "file": "glimmer-turbo.patch",
       "bytes": 519440,
@@ -117,8 +123,8 @@
     },
     {
       "file": "CONTEXT.md",
-      "bytes": 2192,
-      "sha256": "4a83cecbce44ba1bef7f73f4dd039d4f82833ec5b0fe1e2e702279d9e1c9d2a2"
+      "bytes": 2302,
+      "sha256": "3bf3035204d5c73c957143fdc6a01b6f4a619c233f7e643949fb13fb4fb4d7df"
     }
   ],
   "results": [
