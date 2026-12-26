@@ -2,7 +2,7 @@
 r"""Realistic Non-Toy Multi-Project Analyst Concurrency Benchmark.
 
 Simulates N concurrent analysts (e.g. N=16, N=20, N=64) working on DISTINCT,
-UNSHARED real code/documentation projects sourced from actual files in `d:\LLM`
+UNSHARED real code/documentation projects sourced from actual files in the local workspace
 (zero repetitive "quick brown fox" filler and zero cross-worker prefix-cache hits),
 using Muse Glimmer 1.5's official recommended sampling defaults:
   temperature=1.0, top_p=0.95, top_k=64, min_p=0.0, reasoning_effort="xhigh"

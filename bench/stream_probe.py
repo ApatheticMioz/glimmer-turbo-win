@@ -15,7 +15,7 @@ CONTROL_LEAK_RE = re.compile(r"<atem:|<\|(?:im_start|im_end|endoftext|tool_call)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-url", default="http://127.0.0.1:18050")
+    ap.add_argument("--base-url", default="http://127.0.0.1:18030")
     ap.add_argument("--model", default="muse-glimmer-1.5-30b")
     ap.add_argument("--max-tokens", type=int, default=128)
     ap.add_argument("--tools", action="store_true")
