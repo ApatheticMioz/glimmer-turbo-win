@@ -10,7 +10,7 @@ Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) CI-attested release expandi
 - **Opt-In Adaptive Draft Length for 3-4 Slots (`patches/glimmer-adaptive-k.patch`, patch #12, PR #13 by `@lucasezer`):**
   - Opt-in `GLIMMER_SPEC_ADAPT_K=B` (`2..4`, default off) drops DFlash-2 drafts uniformly from 7 to 3 when `B` generating slots all have low acceptance (replay-safe observation, zero CUDA changes).
 - **GitHub Actions CI-Built Attested Releases (`.github/workflows/release.yml`):**
-  - Tagged releases build directly on `windows-latest` (CUDA 13.1, `sm_86`, portable AVX2) with `SHA256SUMS.txt` and `actions/attest-build-provenance@v2` (`gh attestation verify`).
+  - Tagged releases build directly on `windows-2022` (CUDA 13.1, `sm_86`, portable AVX2) with `SHA256SUMS.txt` and `actions/attest-build-provenance@v4` (`gh attestation verify`).
 
 ## Verification
 

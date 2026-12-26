@@ -18,9 +18,9 @@ permissions:
 
 jobs:
   build-windows:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install CUDA Toolkit 13.1
         uses: Jimver/cuda-toolkit@v0.2.36
@@ -46,21 +46,36 @@ jobs:
           $stage = "dist/glimmer-turbo-win-$tag-cu131-sm86"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           $binDir = "llama.cpp/build/bin"
-          Get-ChildItem -Path $binDir -Include '*.exe', '*.dll' -File | ForEach-Object {
+          if (-not (Test-Path -LiteralPath (Join-Path $binDir 'llama-server.exe'))) {
+            throw "llama-server.exe not found in $binDir"
+          }
+          Get-ChildItem -Path "$binDir/*" -Include '*.exe', '*.dll' -File | ForEach-Object {
             Copy-Item $_.FullName -Destination $stage -Force
           }
-          foreach ($doc in @('LICENSE', 'NOTICE', 'README.md')) {
+          foreach ($doc in @('LICENSE', 'NOTICE.md', 'README.md', 'LICENSE.llama.cpp', 'LICENSE.apache-2.0', 'LICENSE.upstream-glimmer-turbo')) {
             if (Test-Path -LiteralPath $doc) {
               Copy-Item $doc -Destination $stage -Force
             }
           }
+          $packaged = Get-ChildItem -LiteralPath $stage -File | Sort-Object Name
+          if (-not ($packaged | Where-Object { $_.Name -eq 'llama-server.exe' })) {
+            throw 'llama-server.exe missing from staged archive!'
+          }
+          $dllCount = ($packaged | Where-Object { $_.Extension -eq '.dll' }).Count
+          if ($dllCount -lt 1) {
+            throw 'No DLLs copied to staged archive!'
+          }
+          Write-Host "Staged $($packaged.Count) files ($dllCount DLLs):"
+          $packaged | ForEach-Object { Write-Host ("  {0,-40} {1,12:N0} B" -f $_.Name, $_.Length) }
           $zip = "dist/glimmer-turbo-win-$tag-cu131-sm86.zip"
           Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
+          $zipSize = (Get-Item -LiteralPath $zip).Length
           $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
           "$hash  $(Split-Path -Leaf $zip)" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+          Write-Host "Archive: $zip ($zipSize B) SHA-256: $hash"
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/*.zip
@@ -68,7 +83,7 @@ jobs:
 
       - name: Create or update GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.tag, 'v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           files: |

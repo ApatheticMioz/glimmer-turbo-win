@@ -113,7 +113,7 @@ The `v0.7.2` binaries carry the same W8A8 prefill and speculative decode kernels
 
 ### Option 1: Prebuilt Windows binaries (`v0.7.5`, CI-attested, portable AVX2)
 
-Tagged releases are built from source on GitHub Actions (`windows-latest`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v2`).
+Tagged releases are built from source on GitHub Actions (`windows-2022`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v4`).
 Download the release archive from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), verify provenance with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`, extract into the repo root, and run:
 
 ```powershell
