@@ -25,6 +25,7 @@ EXPECTED = {
     "patches/glimmer-v070-zero-fallback.patch": "f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908",
     "patches/glimmer-v070-srpf-sched.patch": "ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2",
     "patches/glimmer-v073-swa-donor-guard.patch": "acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67",
+    "patches/glimmer-cache-prefix.patch": "fcb8828266a11f1f24ce4595e34f7ea005497b316b4a99b9c6a431bb52e397cd",
 }
 EXPECTED_RELEASE = {
     "release": "v0.7.4",
