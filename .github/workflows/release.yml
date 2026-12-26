@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CUDA Toolkit 13.1
+        uses: Jimver/cuda-toolkit@v0.2.21
+        with:
+          cuda: '13.1.0'
+          sub-packages: '["nvcc","cudart","cublas","cublas_dev"]'
+
+      - name: Build patched llama-server (Windows CUDA sm_86, portable AVX2)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & scripts/build.ps1 -Arch 86 -ForceReextract
+          if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed with exit code $LASTEXITCODE" }
+
+      - name: Package archive and checksums
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ github.ref_name }}"
+          if (-not $tag -or $tag -eq "main") { $tag = "manual" }
+          $stage = "dist/glimmer-turbo-win-$tag-cu131-sm86"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          $binDir = "llama.cpp/build/bin"
+          Get-ChildItem -Path $binDir -Include '*.exe', '*.dll' -File | ForEach-Object {
+            Copy-Item $_.FullName -Destination $stage -Force
+          }
+          foreach ($doc in @('LICENSE', 'NOTICE', 'README.md')) {
+            if (Test-Path -LiteralPath $doc) {
+              Copy-Item $doc -Destination $stage -Force
+            }
+          }
+          $zip = "dist/glimmer-turbo-win-$tag-cu131-sm86.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path -Leaf $zip)" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt

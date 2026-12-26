@@ -25,7 +25,7 @@
 `glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **10 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
-> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.4`)**
+> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.5`)**
 >
 > For maximum RTX 3090 throughput, lowest VRAM/RAM footprint, and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.7.4`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
@@ -114,6 +114,9 @@ The `v0.7.2` binaries carry the same W8A8 prefill and speculative decode kernels
 ### Option 1: Prebuilt Windows binaries (`v0.7.4`, portable AVX2)
 
 Download `glimmer-turbo-win-cu131-sm86.zip` (`65,564,224` bytes, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`) from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), extract into the repo root, and run:
+
+Tagged releases are built from source on GitHub Actions (`windows-latest`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v2`).
+Verify any CI-built archive with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -SkipBuild
