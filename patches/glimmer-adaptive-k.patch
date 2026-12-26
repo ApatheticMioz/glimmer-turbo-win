@@ -1,0 +1,75 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index bb801ba..b59e756 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -421,6 +421,22 @@ struct server_slot {
+     bool spec_is_replay = false;
+     bool spec_draft_this_round = false;
+     bool spec_dft_synced = false;        // ctx_dft holds the full prompt and decode state of this sequence
++    // GLIMMER_SPEC_ADAPT_K: accepted draft tokens per verified round, over windows of 16 rounds.
++    // Hysteresis: a mean of 1.25 or less marks the request as "short drafts", 1.625 or more clears it.
++    struct {
++        bool track    = false; // the draft of this round counts
++        bool small    = false;
++        int  rounds   = 0;
++        int  accepted = 0;
++
++        void observe(int n) {
++            accepted += n;
++            if (++rounds == 16) {
++                small  = small ? accepted < 26 : accepted <= 20;
++                rounds = accepted = 0;
++            }
++        }
++    } spec_adapt;
+     bool spec_dft_prompt_skipped = false; // a prompt batch was skipped, no draft until the next prompt
+     std::mt19937 spec_synth_rng;
+ 
+@@ -2637,6 +2653,7 @@ private:
+         // the per-request limit takes priority over the global one
+         slot.n_predict_max = task.params.n_predict != -1 ? task.params.n_predict : params_base.n_predict;
+ 
++        slot.spec_adapt = {};
+         slot.task = std::make_unique<const server_task>(std::move(task));
+ 
+         if (slot.task->type == SERVER_TASK_TYPE_TTS) {
+@@ -4494,7 +4511,18 @@ private:
+         // Dynamic K(B) budget for this generating batch: B counts the
+         // generating slots being drafted together.  use_tree stays
+         // exclusive to B == 1 below (the KV tree mask is single-stream).
+-        const common_spec_budget draft_budget = common_spec_budget_for_batch((int32_t) generating.size());
++        common_spec_budget draft_budget = common_spec_budget_for_batch((int32_t) generating.size());
++        // GLIMMER_SPEC_ADAPT_K=B (2..4, default off): with B or more generating slots, use 3 draft tokens instead of 7
++        // while every one of them accepts few. One k for the whole batch keeps the draft blocks uniform.
++        static const int adapt_min = [] {
++            const char * e = getenv("GLIMMER_SPEC_ADAPT_K");
++            const int v = e ? atoi(e) : 0;
++            return v >= 2 && v <= 4 ? v : 0;
++        }();
++        const bool adapt = adapt_min > 0 && (int) generating.size() >= adapt_min && draft_budget.k == 7;
++        if (adapt && std::all_of(generating.begin(), generating.end(), [](const server_slot * s) { return s->spec_adapt.small; })) {
++            draft_budget.k = 3;
++        }
+         iterate(generating, [&](server_slot & slot) {
+             // slots at or above the draft cap have no draft sequence: they decode from
+             // the target only and never touch ctx_dft or dparams[slot.id]
+@@ -4632,6 +4660,7 @@ private:
+             };
+ 
+             slot.spec_draft_this_round = true;
++            slot.spec_adapt.track = adapt;
+             drafting.push_back(&slot);
+         });
+ 
+@@ -6107,6 +6136,11 @@ private:
+                 lp_v.end();
+                 if (ggml_lprof_on()) ggml_lprof_add("cnt", "tokens_per_step", (double) accepted.size());
+ 
++                // before a checkpoint restore can return early; a replay repeats a round already counted
++                if (slot.spec_adapt.track && slot.spec_draft_this_round && !slot.spec_is_replay) {
++                    slot.spec_adapt.observe((int) accepted.size() - 1);
++                }
++
+                 const uint32_t n_rollback = slot.spec_draft.size() + 1 - accepted.size();
+ 
+                 // check for partial draft acceptance
