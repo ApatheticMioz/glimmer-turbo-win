@@ -46,6 +46,12 @@ aligned with Glimmer Forge. Release: `v0.7.4`. Target GPU: RTX 3090 24 GB.
 - Never `git push`, force-push, rewrite published history, or modify `patches/`
   without explicit user approval.
 
+## Release & Public-Facing Check
+
+- Read back edited public docs (`README.md`, `RELEASE_NOTES.md`, `results/MANIFEST.json`) in full before pushing.
+- Check `.github/workflows/tests.yml` whenever test/script filenames change.
+- A release is incomplete until all 6 surfaces match: `results/MANIFEST.json` + `tests/_repo_common.py`, `README.md` + `RELEASE_NOTES.md`, binary archive attached to GitHub Release, tag + `main` pushed, repo short description updated, and GitHub Actions CI green.
+
 ## Verification
 
 ```bash
