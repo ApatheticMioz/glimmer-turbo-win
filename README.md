@@ -22,12 +22,12 @@
 
 </div>
 
-`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **10 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
+`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **12 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
 > **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.5`)**
 >
-> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint, and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.7.4`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
+> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint, and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.7.5`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
 > Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that routes repository reads, edits, and test runs to the local 3090.
 
@@ -111,12 +111,10 @@ The `v0.7.2` binaries carry the same W8A8 prefill and speculative decode kernels
 
 ## Quickstart
 
-### Option 1: Prebuilt Windows binaries (`v0.7.4`, portable AVX2)
-
-Download `glimmer-turbo-win-cu131-sm86.zip` (`65,564,224` bytes, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`) from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), extract into the repo root, and run:
+### Option 1: Prebuilt Windows binaries (`v0.7.5`, CI-attested, portable AVX2)
 
 Tagged releases are built from source on GitHub Actions (`windows-latest`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v2`).
-Verify any CI-built archive with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`.
+Download the release archive from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), verify provenance with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`, extract into the repo root, and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -SkipBuild
@@ -154,11 +152,6 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Patch Chain
 
-Source changes after v0.7.4 (not included in the published binary or benchmark results):
-
-- `glimmer-cache-prefix.patch`: rank eligible RAM/disk prefixes against the initial match. Gains over 128 tokens may trade retention for length; the 25% floor, disk minimum, and candidate-vs-candidate 128-token margin when dropping retention still apply. This ranks token matches, not SWA checkpoint coverage.
-- `glimmer-adaptive-k.patch`: `GLIMMER_SPEC_ADAPT_K=3` (default off) shortens DFlash-2 drafts from 7 to 3 tokens while 3 or 4 slots generate and all of them accept few draft tokens. Works best with `GLIMMER_SPEC_FULL_BLOCK=0`.
-
 `patches/` contains 12 incremental LF-only patches applied in order:
 
 1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
@@ -171,8 +164,8 @@ Source changes after v0.7.4 (not included in the published binary or benchmark r
 8. `glimmer-v070-zero-fallback.patch` (`f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908`): removes silent CPU vision fallback (`--no-mmproj-offload` for explicit CPU vision)
 9. `glimmer-v070-srpf-sched.patch` (`ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`): SRPF shortest-remaining prompt admission with anti-starvation aging
 10. `glimmer-v073-swa-donor-guard.patch` (`acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67`): guards SWA donor prefix copies when target or draft cells were evicted (adapted from PR #10 by `@liljom`)
-11. `glimmer-cache-prefix.patch` (`250755280aec70b16ac79e429a9ae4e35bc6f56b9241b85e1b1008eaa34c98b8`): longer-prefix ranking in RAM and disk cache lookups (PR #11 by `@sypher01`, source only — not included in the v0.7.4 binaries)
-12. `glimmer-adaptive-k.patch` (`4fec9dcbf69eed2efd0ee39c891d031b6ad363ee1448d25c43c70c878c9578e6`): opt-in adaptive draft length for 3 and 4 generating slots (PR #13 by `@lucasezer`, source only — not included in the v0.7.4 binaries)
+11. `glimmer-cache-prefix.patch` (`250755280aec70b16ac79e429a9ae4e35bc6f56b9241b85e1b1008eaa34c98b8`): longer-prefix ranking in RAM and disk cache lookups with candidate retention margin (PR #11 by `@sypher01`)
+12. `glimmer-adaptive-k.patch` (`4fec9dcbf69eed2efd0ee39c891d031b6ad363ee1448d25c43c70c878c9578e6`): opt-in `GLIMMER_SPEC_ADAPT_K` uniform draft shortening (`7 -> 3`) for 3 and 4 generating slots (PR #13 by `@lucasezer`)
 
 | Directory | Contents |
 |---|---|

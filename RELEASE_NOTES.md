@@ -1,3 +1,25 @@
+# glimmer-turbo-win v0.7.5 Release Notes
+
+Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) CI-attested release expanding the audited patch chain from 10 to **12 patches** (integrating contributor PRs #11 and #13) and adding GitHub Actions build-provenance attestation.
+
+## Highlights
+
+- **Longer-Prefix Cache Ranking (`patches/glimmer-cache-prefix.patch`, patch #11, PR #11 by `@sypher01`):**
+  - Ranks eligible RAM and disk prompt cache prefixes against the fixed `initial_lcp`/`initial_keep` baseline instead of letting a shorter fully retained live prefix block a much longer cached match.
+  - Preserves the 25% retention floor, disk minimum, and adds a candidate-vs-candidate 128-token margin whenever retention drops so a 2-4x larger cache entry cannot beat a clean entry for 1 extra token.
+- **Opt-In Adaptive Draft Length for 3-4 Slots (`patches/glimmer-adaptive-k.patch`, patch #12, PR #13 by `@lucasezer`):**
+  - Opt-in `GLIMMER_SPEC_ADAPT_K=B` (`2..4`, default off) drops DFlash-2 drafts uniformly from 7 to 3 when `B` generating slots all have low acceptance (replay-safe observation, zero CUDA changes).
+- **GitHub Actions CI-Built Attested Releases (`.github/workflows/release.yml`):**
+  - Tagged releases build directly on `windows-latest` (CUDA 13.1, `sm_86`, portable AVX2) with `SHA256SUMS.txt` and `actions/attest-build-provenance@v2` (`gh attestation verify`).
+
+## Verification
+
+- `python -I scripts/check_hygiene.py`: `hygiene: OK` / `public-docs: OK`.
+- `python -I -m unittest discover -s tests -v`: `41/41` passed.
+- Both new patches verified with `git apply --check --whitespace=error-all` on top of the pinned `llama.cpp` (`e922afc6`) 10-patch chain.
+
+---
+
 # glimmer-turbo-win v0.7.4 Release Notes
 
 Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) release with the same
