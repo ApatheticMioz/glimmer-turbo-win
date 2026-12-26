@@ -1,3 +1,37 @@
+# glimmer-turbo-win v0.7.4 Release Notes
+
+Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) release with the same
+verified portable AVX2 binaries and 10-patch chain as `v0.7.3`, plus an
+ICM workspace architecture, modularized Python harnesses, and CI hygiene
+and split-test gate updates.
+
+## Highlights
+
+- **ICM workspace architecture:** Root `AGENTS.md` as the routing and
+  invariants contract, per-folder `CONTEXT.md` contracts for `patches/`,
+  `scripts/`, `bench/`, `benchmarks/`, and `proofs/`, and the line-budget
+  gate in `scripts/check_hygiene.py`.
+- **Modularized Python harnesses:** Monolithic scripts split into
+  `bench/`, `proofs/`, `benchmarks/`, and `tests/` modules with thin
+  shims preserving the existing entry points.
+- **CI hygiene & split-test gates:** `.github/workflows/tests.yml` gains a
+  `Hygiene gate` step (`python scripts/check_hygiene.py`) before the unit
+  tests, and the `linux-scripts` job now discovers `test_linux_scripts`
+  via `-p "test_repo*.py"`.
+- **Binaries unchanged:** The 10-patch chain and portable AVX2 Windows
+  binaries remain byte-identical to `v0.7.3`:
+  `glimmer-turbo-win-cu131-sm86.zip`, `65,564,224` B, SHA-256
+  `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`.
+
+## Verification
+
+- `python -I scripts/check_hygiene.py` passes (`hygiene: OK`).
+- `python -I -m unittest discover -s tests -v` passes (`41/41`).
+- `python -I -m unittest discover -s tests -p "test_repo*.py" -k linux_scripts -v`
+  passes (`Ran 1 test ... OK`).
+
+---
+
 # glimmer-turbo-win v0.7.3 Release Notes
 
 Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) release integrating the SWA donor-cell guard adapted from [PR #10](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/10) (thanks to `@liljom`), extending it to check both target and draft SWA windows, and updating the documentation to a developer-focused layout.

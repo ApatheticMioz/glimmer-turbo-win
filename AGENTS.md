@@ -3,7 +3,7 @@
 Windows 11 (`sm_86`) `llama.cpp` distribution for Muse Glimmer 1.5 30B:
 pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 10 audited
 patches, portable AVX2 CPU binaries, CPU kernel proofs, and launch presets
-aligned with Glimmer Forge. Release: `v0.7.3`. Target GPU: RTX 3090 24 GB.
+aligned with Glimmer Forge. Release: `v0.7.4`. Target GPU: RTX 3090 24 GB.
 
 ## Routing
 

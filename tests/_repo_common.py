@@ -27,9 +27,9 @@ EXPECTED = {
     "patches/glimmer-v073-swa-donor-guard.patch": "acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.7.3",
+    "release": "v0.7.4",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.3.zip",
+    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.4.zip",
     "bytes": 65564224,
     "sha256": "239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101",
 }
