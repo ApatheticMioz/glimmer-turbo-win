@@ -29,6 +29,7 @@ PATCH_FILES=(
   glimmer-v070-zero-fallback.patch
   glimmer-v070-srpf-sched.patch
   glimmer-v073-swa-donor-guard.patch
+  glimmer-adaptive-dflash.patch
 )
 PATCH_SHAS=(
   8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43
@@ -41,6 +42,7 @@ PATCH_SHAS=(
   f3f96b80758d7f0d1b69f67cf4bb677ca446018b6d951c082ca467d3e4c5d908
   ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2
   acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67
+  3074b331a3889a0dab7fab7899831be439911be8681b5be69837ad70c3aed617
 )
 
 # Same patched-source hashes verified by scripts/build.ps1. They prove the Linux
@@ -178,7 +180,7 @@ PATCH_SUM="$(cat "$PATCH_DIR"/glimmer-turbo.patch "$PATCH_DIR"/glimmer-w8-attn.p
   "$PATCH_DIR"/glimmer-v030-longctx.patch "$PATCH_DIR"/glimmer-nothink-parser.patch \
   "$PATCH_DIR"/glimmer-v040-1m-concurrency-sm86.patch "$PATCH_DIR"/glimmer-v041-compact-mask-guards.patch \
   "$PATCH_DIR"/glimmer-v060-w8a8-hidraft-maskfree-swarm.patch "$PATCH_DIR"/glimmer-v070-zero-fallback.patch \
-  "$PATCH_DIR"/glimmer-v070-srpf-sched.patch "$PATCH_DIR"/glimmer-v073-swa-donor-guard.patch | sha256sum | awk '{print $1}')"
+  "$PATCH_DIR"/glimmer-v070-srpf-sched.patch "$PATCH_DIR"/glimmer-v073-swa-donor-guard.patch "$PATCH_DIR"/glimmer-adaptive-dflash.patch | sha256sum | awk '{print $1}')"
 
 need_extract=0
 if ((FORCE)); then

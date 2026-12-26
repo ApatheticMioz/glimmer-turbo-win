@@ -43,7 +43,8 @@ jobs:
             'glimmer-nothink-parser.patch','glimmer-v040-1m-concurrency-sm86.patch',
             'glimmer-v041-compact-mask-guards.patch','glimmer-v060-w8a8-hidraft-maskfree-swarm.patch',
             'glimmer-v070-zero-fallback.patch','glimmer-v070-srpf-sched.patch',
-            'glimmer-v073-swa-donor-guard.patch'
+            'glimmer-v073-swa-donor-guard.patch',
+            'glimmer-adaptive-dflash.patch'
           )
           foreach ($p in $patches) {
             $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
@@ -76,7 +77,7 @@ jobs:
               throw "missing marker $($c[1]) in $($c[0])"
             }
           }
-          Write-Host 'PATCH_CHAIN_OK: 10 patches applied; v0.6.0 and v0.7.x markers verified'
+          Write-Host 'PATCH_CHAIN_OK: 11 patches applied; v0.6.0 and v0.7.x markers verified'
 
   linux-scripts:
     runs-on: ubuntu-latest
@@ -102,7 +103,7 @@ jobs:
                    glimmer-nothink-parser.patch glimmer-v040-1m-concurrency-sm86.patch \
                    glimmer-v041-compact-mask-guards.patch glimmer-v060-w8a8-hidraft-maskfree-swarm.patch \
                    glimmer-v070-zero-fallback.patch glimmer-v070-srpf-sched.patch \
-                   glimmer-v073-swa-donor-guard.patch; do
+                   glimmer-v073-swa-donor-guard.patch glimmer-adaptive-dflash.patch; do
             case "$p" in
               glimmer-v06*|glimmer-v07*) ws=--whitespace=error-all ;;
               *) ws=--whitespace=nowarn ;;
@@ -122,4 +123,6 @@ jobs:
           grep -q 'zero-fallback' tools/mtmd/mtmd.cpp
           grep -q 'prompt_skips' tools/server/server-context.cpp
           grep -q 'has_prefix_cells' tools/server/server-context.cpp
+          c++ -std=c++17 -Itools/server tests/test-adaptive-dflash.cpp -o "$stage/check-adaptive"
+          "$stage/check-adaptive"
           echo 'LINUX_PATCH_CHAIN_OK'
