@@ -36,6 +36,8 @@ $V070SrpfPatch = Join-Path $Root 'patches\glimmer-v070-srpf-sched.patch'
 $V070SrpfPatchSha = 'ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2'
 $V073SwaDonorPatch = Join-Path $Root 'patches\glimmer-v073-swa-donor-guard.patch'
 $V073SwaDonorPatchSha = 'acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67'
+$AdaptKPatch = Join-Path $Root 'patches\glimmer-adaptive-k.patch'
+$AdaptKPatchSha = '4fec9dcbf69eed2efd0ee39c891d031b6ad363ee1448d25c43c70c878c9578e6'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -129,6 +131,9 @@ if ($gotV070Srpf -ne $V070SrpfPatchSha) { throw "glimmer-v070-srpf-sched.patch S
 if (-not (Test-Path -LiteralPath $V073SwaDonorPatch)) { throw "missing v0.7.3 SWA donor guard patch: $V073SwaDonorPatch" }
 $gotV073SwaDonor = Get-FileSha256 $V073SwaDonorPatch
 if ($gotV073SwaDonor -ne $V073SwaDonorPatchSha) { throw "glimmer-v073-swa-donor-guard.patch SHA-256 mismatch: expected $V073SwaDonorPatchSha got $gotV073SwaDonor" }
+if (-not (Test-Path -LiteralPath $AdaptKPatch)) { throw "missing adaptive draft patch: $AdaptKPatch" }
+$gotAdaptK = Get-FileSha256 $AdaptKPatch
+if ($gotAdaptK -ne $AdaptKPatchSha) { throw "glimmer-adaptive-k.patch SHA-256 mismatch: expected $AdaptKPatchSha got $gotAdaptK" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -234,6 +239,12 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host '[build] applying glimmer-cache-prefix.patch...'
     & git -C $Source apply --whitespace=error-all $CachePrefixPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-cache-prefix.patch failed to apply' }
+}
+$adaptKMarker = Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'GLIMMER_SPEC_ADAPT_K' -Quiet
+if (-not $adaptKMarker) {
+    Write-Host '[build] applying glimmer-adaptive-k.patch...'
+    & git -C $Source apply --whitespace=error-all $AdaptKPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-adaptive-k.patch failed to apply' }
 }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }

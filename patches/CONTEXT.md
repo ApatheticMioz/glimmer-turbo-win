@@ -25,6 +25,7 @@ tree. Files in this directory are locked: do not edit them in place.
 | 9 | `glimmer-v070-srpf-sched.patch` | `ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2` |
 | 10 | `glimmer-v073-swa-donor-guard.patch` | `acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67` |
 | 11 | `glimmer-cache-prefix.patch` | `250755280aec70b16ac79e429a9ae4e35bc6f56b9241b85e1b1008eaa34c98b8` |
+| 12 | `glimmer-adaptive-k.patch` | `4fec9dcbf69eed2efd0ee39c891d031b6ad363ee1448d25c43c70c878c9578e6` |
 
 The same order, hashes, and commit are enforced in
 [../scripts/build.ps1](../scripts/build.ps1),
