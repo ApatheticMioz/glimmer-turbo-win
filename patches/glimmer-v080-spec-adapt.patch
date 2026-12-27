@@ -1,0 +1,712 @@
+diff --git a/tests/test-adaptive-dflash.cpp b/tests/test-adaptive-dflash.cpp
+new file mode 100644
+index 0000000..66d7e51
+--- /dev/null
++++ b/tests/test-adaptive-dflash.cpp
+@@ -0,0 +1,140 @@
++#include "adaptive-dflash.h"
++#include <cstdio>
++#include <vector>
++#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "failed: %s\n", #x); return 1; } } while (0)
++int main() {
++    // 1. Uniform-K batch hysteresis (PR #13 rule)
++    adaptive_uniform_k uk;
++    for (int i = 0; i < 15; ++i) uk.observe(1);
++    CHECK(!uk.small);
++    uk.observe(1); // 16 accepted <= 20
++    CHECK(uk.small);
++    for (int i = 0; i < 16; ++i) uk.observe(i < 9 ? 2 : 1); // 25 < 26 stays small
++    CHECK(uk.small);
++    for (int i = 0; i < 16; ++i) uk.observe(i < 10 ? 2 : 1); // 26 >= 26 clears small
++    CHECK(!uk.small);
++
++    // 2. DFlash2 wall-clock cost-vs-paused calibration ladder (PR #12 rule)
++    adaptive_dflash a;
++    auto step = [&](int accepted, int us) {
++        a.start(1);
++        a.observe(accepted + 1, a.paused() ? 0 : 15, accepted, 1 + us);
++    };
++    for (int i = 0; i < 100; ++i) step(0, 100);
++    CHECK(!a.enabled && !a.cap() && !a.paused() && !a.switches);
++    CHECK(a.only_dflash2(std::vector<int>{0,1}, 0, 1));
++    CHECK(!a.only_dflash2(std::vector<int>{1,2}, 0, 1));
++    a.enabled = true;
++    for (int i = 0; i < 8; ++i) step(1, 10000);
++    CHECK(a.paused());
++    for (int i = 0; i < 8; ++i) step(0, 100);
++    CHECK(a.baseline_us == 100 && a.cap() == 7);
++    for (int k : {3, 1, 0}) {
++        for (int i = 0; i < 8; ++i) step(1, 10000);
++        CHECK(a.cap() == k);
++    }
++    CHECK(a.paused());
++    for (int i = 0; i < 48; ++i) step(0, 100);
++    CHECK(!a.paused() && a.cap() == 1);
++    for (int i = 0; i < 8; ++i) step(0, 100);
++    CHECK(a.paused() && a.pause_left == 96);
++    a = {};
++    a.enabled = true;
++    for (int i = 0; i < 8; ++i) step(1, 100);
++    for (int i = 0; i < 8; ++i) step(0, 100);
++    CHECK(!a.paused() && !a.cap() && a.baseline_us == 100);
++    a = {};
++    a.enabled = true;
++    for (int k : {7, 3, 1, 0}) {
++        for (int i = 0; i < 8; ++i) step(0, 100);
++        CHECK(a.cap() == k);
++    }
++    for (int n : {48, 96, 192, 256, 256}) {
++        CHECK(a.paused() && a.pause_left == n);
++        for (int i = 0; i < n; ++i) step(0, 100);
++        CHECK(!a.paused() && a.cap() == 1);
++        for (int i = 0; i < 8; ++i) step(0, 100);
++    }
++    for (int i = 0; i < 256; ++i) step(0, 100);
++    for (int k : {3, 7, 0}) {
++        for (int i = 0; i < 16; ++i) step(1, 100);
++        CHECK(!a.paused() && a.cap() == k);
++    }
++    a = {};
++    CHECK(!a.enabled && !a.switches && !a.baseline_us && !a.started);
++    CHECK(adaptive_pair::supported(2, true, 2, true, 32));
++    CHECK(!adaptive_pair::supported(2, false, 2, true, 32));
++    CHECK(!adaptive_pair::supported(2, true, 1, true, 32));
++    CHECK(!adaptive_pair::supported(2, true, 2, false, 32));
++    CHECK(!adaptive_pair::supported(2, true, 2, true, 16));
++    CHECK(!adaptive_pair::supported(1, true, 1, true, 32));
++    adaptive_dflash lanes[2];
++    lanes[0].enabled = lanes[1].enabled = true;
++    adaptive_pair p;
++    auto round = [&](int x, int y, bool reverse = false) {
++        p = {};
++        p.started = 100;
++        for (int i : {0, 1}) {
++            p.plan(i, 10 + i, 520000, 7, lanes[i]);
++            auto & s = p.lane[i];
++            s.proposed = s.cap;
++            s.accepted = std::min(s.cap, i ? y : x);
++            s.emitted = 1 + s.accepted;
++        }
++        for (int i : {int(reverse), 1 - int(reverse)}) {
++            p.finish(i, 10 + i, lanes[i], 8000, !lanes[1-i].paused());
++        }
++    };
++    round(7, 0);
++    CHECK(lanes[0].window_us + lanes[1].window_us == 8000);
++    CHECK(adaptive_pair::share(0, 8001) + adaptive_pair::share(1, 8001) == 8001);
++    CHECK(p.total() == 9 && p.lane[0].cap + p.lane[1].cap + 2 == 16);
++    for (int i = 1; i < 32; ++i) round(7, 0, i % 2 != 0);
++    CHECK(lanes[1].paused() && !lanes[0].paused());
++    for (int i = 0; i < 48; ++i) round(7, 0);
++    CHECK(!lanes[1].paused() && lanes[1].cap() == 1 && lanes[0].cap() == 0);
++    for (int i = 0; i < 48; ++i) round(7, 7);
++    CHECK(!lanes[1].paused() && lanes[1].cap() == 0);
++    p.plan(1, 11, 1048500, 1, lanes[1]);
++    CHECK(p.lane[1].cap == 1);
++    // Preemption, cancellation and reuse of a numeric slot: no late feedback.
++    const auto old = lanes[0].window_us;
++    p.interrupted = true;
++    p.finish(0, 10, lanes[0], 8000, true);
++    CHECK(lanes[0].window_us == old);
++    lanes[1] = {};
++    lanes[1].enabled = true;
++    p.interrupted = false;
++    p.finish(1, 99, lanes[1], 8000, true);
++    CHECK(!lanes[1].rounds && !lanes[1].baseline_us && !lanes[1].paused());
++    p.lane[1].emitted = 0;
++    CHECK(!p.complete());
++    lanes[0] = {};
++    lanes[0].enabled = true;
++    for (int i = 0; i < 8; ++i) round(7, 7);
++    CHECK(lanes[0].paused() != lanes[1].paused());
++    for (int i = 0; i < 24; ++i) round(7, 7);
++    CHECK(lanes[0].baseline_us && lanes[1].baseline_us);
++    for (int i = 0; i < 32; ++i) round(0, 7);
++    CHECK(lanes[0].paused() && !lanes[1].paused());
++    // A small local loss is acceptable if retaining a 16-row batch helps
++    // both requests in aggregate. A large local penalty must still back off.
++    for (int us : {4200, 5000}) {
++        adaptive_dflash a0;
++        a0.enabled = true;
++        p = {};
++        p.started = 100;
++        p.lane[0].task = 10;
++        p.lane[0].emitted = 2;
++        p.lane[0].proposed = 7;
++        p.lane[0].accepted = 1;
++        p.lane[1].emitted = 8;
++        for (int j = 0; j < 8; ++j) p.finish(0, 10, a0, us, true);
++        CHECK(a0.paused());
++        p.lane[0].emitted = p.lane[1].emitted = 1;
++        p.lane[0].proposed = p.lane[0].accepted = 0;
++        for (int j = 0; j < 8; ++j) p.finish(0, 10, a0, 2000, true);
++        CHECK(a0.cap() == (us == 4200 ? 0 : 7));
++    }
++    std::puts("adaptive OK");
++}
+diff --git a/tools/server/adaptive-dflash.h b/tools/server/adaptive-dflash.h
+new file mode 100644
+index 0000000..209140a
+--- /dev/null
++++ b/tools/server/adaptive-dflash.h
+@@ -0,0 +1,232 @@
++#pragma once
++#include <algorithm>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++// Unified speculative adaptation controller (GLIMMER_SPEC_ADAPT_*).
++//
++// 1. GLIMMER_SPEC_ADAPT_DFLASH=1 (default off):
++//    Per-request DFlash2 wall-clock cost-vs-paused calibration ladder
++//    (FULL -> REDUCED(7) -> SMALL(3) -> MINIMAL(1) -> PAUSED -> PROBE).
++//    Compatible with GLIMMER_HIDRAFT=1: paused turns still inject the
++//    committed target row so both draft KV and HiDraft host page store
++//    stay synchronized.
++//
++// 2. GLIMMER_SPEC_ADAPT_K=B (2..4, default off):
++//    Uniform-K batch rule for multi-slot batches (B >= adapt_min). Drops
++//    draft budget 7 -> 3 only while every generating slot accepts few
++//    tokens (16-round hysteresis: <=20 marks small, <26 keeps small).
++//
++// 3. GLIMMER_SPEC_ADAPT_TRACE=1 (default off):
++//    Logs per-batch [ADAPT-PAIR] / [ADAPT-BATCH] telemetry.
++struct adaptive_uniform_k {
++    bool track    = false; // true when this round's draft counts
++    bool small    = false;
++    int  rounds   = 0;
++    int  accepted = 0;
++
++    static int min_batch() {
++        const char * e = std::getenv("GLIMMER_SPEC_ADAPT_K");
++        const int v = e ? std::atoi(e) : 0;
++        return v >= 2 && v <= 4 ? v : 0;
++    }
++
++    void observe(int n) {
++        accepted += n;
++        if (++rounds == 16) {
++            small  = small ? accepted < 26 : accepted <= 20;
++            rounds = accepted = 0;
++        }
++    }
++};
++
++struct adaptive_dflash {
++    enum class mode { full, reduced, small, minimal, paused, probe };
++    mode state = mode::full;
++    bool enabled = false;
++    int rounds = 0, emitted = 0, accepted = 0, proposed = 0;
++    int pause_left = 0, cooldown = 48, switches = 0, paused_tokens = 0;
++    int64_t window_us = 0, started = 0;
++    double baseline_us = 0, calibration_us = 0;
++    int healthy_windows = 0;
++    int pair_tokens = 0;
++    double pair_baseline = 0, pair_calibration = 0;
++
++    // Compare the same share of aggregate cost in both windows. Keep a
++    // productive batch (including W16) only for a bounded local trade-off.
++    bool slower_than_pause(double cost, double aggregate) const {
++        if (baseline_us <= 0 || cost <= baseline_us * 1.04) return false;
++        return pair_baseline <= 0 || aggregate >= pair_baseline || cost > baseline_us * 1.10;
++    }
++
++    // --spec-type appends to the default NONE entry. Ignore NONE, but
++    // disallow any other active speculative implementation.
++    template<typename Types, typename Type>
++    static bool only_dflash2(const Types & types, Type none, Type dflash2) {
++        return std::find(types.begin(), types.end(), dflash2) != types.end() &&
++            std::all_of(types.begin(), types.end(), [=](Type t){return t == none || t == dflash2;});
++    }
++
++    static bool requested() {
++        const char * e = std::getenv("GLIMMER_SPEC_ADAPT_DFLASH");
++        return e && std::strcmp(e, "1") == 0;
++    }
++
++    static bool trace_requested() {
++        const char * e = std::getenv("GLIMMER_SPEC_ADAPT_TRACE");
++        return e && std::strcmp(e, "1") == 0;
++    }
++
++    const char * name() const {
++        switch (state) {
++        case mode::full: return "FULL";
++        case mode::reduced: return "REDUCED";
++        case mode::small: return "SMALL";
++        case mode::minimal: return "MINIMAL";
++        case mode::paused: return "PAUSED";
++        default: return "PROBE";
++        }
++    }
++
++    int cap() const {
++        switch (state) {
++        case mode::full: return 0; // original engine budget
++        case mode::reduced: return 7;
++        case mode::small: return 3;
++        case mode::minimal: case mode::probe: return 1;
++        default: return 0;
++        }
++    }
++
++    bool paused() const { return enabled && state == mode::paused; }
++    void clear_window() { rounds = emitted = accepted = proposed = pair_tokens = 0; window_us = 0; }
++    void start(int64_t now) { if (enabled) started = now; }
++
++    struct event {
++        const char * reason = nullptr;
++        int n = 0, drafts = 0, acc = 0;
++        double ms_token = 0, baseline_ms = 0;
++    };
++
++    event observe(int n, int drafts, int acc, int64_t now, bool can_calibrate = true, int batch_tokens = 0) {
++        if (!enabled || started <= 0 || now <= started || n <= 0) return {};
++        window_us += now - started;
++        started = 0;
++        pair_tokens += batch_tokens;
++        const double aggregate = pair_tokens > 0 ? double(window_us) / pair_tokens : 0;
++        ++rounds; emitted += n; accepted += acc; proposed += drafts;
++        if (state == mode::paused) {
++            paused_tokens += n; pause_left -= n;
++            if (pause_left > 0) return {};
++            baseline_us = double(window_us) / emitted;
++            pair_baseline = aggregate;
++            event e{"cooldown_complete", emitted, proposed, accepted, baseline_us / 1000, baseline_us / 1000};
++            if (calibration_us > 0) {
++                state = slower_than_pause(calibration_us, pair_calibration) ? mode::reduced : mode::full;
++                calibration_us = 0;
++                e.reason = "calibrated";
++            } else {
++                state = mode::probe;
++            }
++            ++switches; clear_window(); return e;
++        }
++        if (rounds < 8) return {};
++        double cost = double(window_us) / emitted;
++        double mean = double(accepted) / rounds;
++        event e{nullptr, emitted, proposed, accepted, cost / 1000, baseline_us / 1000};
++        // A reduction must actually be tried before any suspension. The
++        // small/linear verifier may leave the optimized W16 path, so compare
++        // wall cost as well as accepted tokens. Reopen gradually, not full-width.
++        const bool slower = slower_than_pause(cost, aggregate);
++        const double min_gain = state == mode::minimal || state == mode::probe ? 0.25 :
++                                state == mode::small ? 0.5 : 0.75;
++        const bool low = mean < min_gain;
++        const bool bad = low || slower;
++        // Measure the warm no-proposal path even when FULL accepts enough
++        // tokens. Otherwise slow yet high-acceptance requests never calibrate.
++        if (can_calibrate && !bad && state == mode::full && baseline_us == 0) {
++            calibration_us = cost;
++            pair_calibration = aggregate;
++            state = mode::paused;
++            pause_left = 8;
++            e.reason = "calibrate";
++        } else if (bad) {
++            healthy_windows = 0;
++            switch (state) {
++                case mode::full: state = mode::reduced; e.reason = "low_gain_step_down"; break;
++                case mode::reduced: state = mode::small; e.reason = "low_gain_step_down"; break;
++                case mode::small: state = mode::minimal; e.reason = "low_gain_step_down"; break;
++                case mode::minimal:
++                case mode::probe:
++                    if (state == mode::probe) cooldown = std::min(256, cooldown * 2);
++                    state = mode::paused; pause_left = cooldown;
++                    e.reason = slower ? "minimal_slower_than_paused" : "minimal_low_gain";
++                    break;
++                default: break;
++            }
++        } else if (state != mode::full) {
++            // Stay at a useful reduced budget for two good windows instead of
++            // bouncing to full width after one lucky draft.
++            ++healthy_windows;
++            if (healthy_windows >= 2) {
++                healthy_windows = 0;
++                switch (state) {
++                    case mode::probe: case mode::minimal: state = mode::small; break;
++                    case mode::small: state = mode::reduced; break;
++                    case mode::reduced: state = mode::full; break;
++                    default: break;
++                }
++                cooldown = 48;
++                e.reason = "profitable_step_up";
++            }
++        } else {
++            healthy_windows = 0;
++        }
++        if (e.reason) ++switches;
++        clear_window(); return e;
++    }
++};
++
++// Exactly two compatible generating sequences. The server loop owns this
++// scratch record; it contains no token IDs, KV, pointers or sampler state.
++struct adaptive_pair {
++    struct sample {
++        int task = -1, depth = 0, cap = 0;
++        int emitted = 0, proposed = 0, accepted = 0;
++        bool paused = false;
++        const char * mode = "FULL";
++    } lane[2];
++    int64_t started = 0;
++    bool interrupted = false;
++
++    static bool supported(int slots, bool unified, int draft_slots, bool partial, int batch) {
++        return slots == 2 && unified && draft_slots == 2 && partial && batch >= 32;
++    }
++    bool active() const { return started != 0; }
++    void plan(int id, int task, int depth, int limit, const adaptive_dflash & a) {
++        auto & s = lane[id];
++        s.task = task;
++        s.depth = depth;
++        s.mode = a.name();
++        s.paused = a.paused();
++        // B=2 has two K=7 lanes (16 rows). Never borrow a peer's rows,
++        // exceed its remaining context, or pad a shorter speculative path.
++        s.cap = s.paused ? 0 : a.cap() ? std::min(limit, a.cap()) : limit;
++    }
++    int total() const { return lane[0].emitted + lane[1].emitted; }
++    bool complete() const {
++        return active() && !interrupted && lane[0].emitted > 0 && lane[1].emitted > 0;
++    }
++    static int64_t share(int id, int64_t us) {
++        // Equal service time, not measured per-device time. A productive
++        // sequence amortizes its share over more tokens. Charge each us once.
++        return us / 2 + (id == 0 ? us % 2 : 0);
++    }
++    adaptive_dflash::event finish(int id, int task, adaptive_dflash & a, int64_t us, bool can_calibrate) const {
++        const auto & s = lane[id];
++        if (!complete() || task != s.task || !a.enabled || us < 2) return {};
++        a.start(started);
++        return a.observe(s.emitted, s.proposed, s.accepted, started + share(id, us), can_calibrate, total());
++    }
++};
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index bb801ba..5d3c7e3 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,5 +1,6 @@
+ #include "ggml-lprof.h"
+ #include "server-context.h"
++#include "adaptive-dflash.h"
+ #include <atomic>
+ #include <thread>
+ #include "base64.hpp"
+@@ -418,6 +419,8 @@ struct server_slot {
+     common_draft_tree  spec_tree;
+     std::vector<float> spec_entropy; // of the target distribution of every generated token
+     common_prompt_checkpoint spec_ckpt;
++    adaptive_dflash    adaptive;
++    adaptive_uniform_k spec_adapt;
+     bool spec_is_replay = false;
+     bool spec_draft_this_round = false;
+     bool spec_dft_synced = false;        // ctx_dft holds the full prompt and decode state of this sequence
+@@ -580,6 +583,8 @@ struct server_slot {
+     void reset() {
+         SLT_DBG(*this, "%s", "\n");
+ 
++        adaptive = {};
++        spec_adapt = {};
+         spec_is_replay = false;
+         spec_dft_synced = false;
+         spec_dft_prompt_skipped = false;
+@@ -773,6 +778,16 @@ struct server_slot {
+         generated_token_probs.push_back(token);
+     }
+ 
++    void adaptive_observe(int n, int draft, int acc) {
++        if (!adaptive.enabled) return;
++        const auto e = adaptive.observe(n, draft, acc, ggml_time_us());
++        if (e.reason) {
++            SLT_INF(*this, "[ADAPT-DFLASH] mode=%s reason=%s next_cap=%d emitted=%d proposed=%d accepted=%d ms/token=%.2f paused_ms/token=%.2f next_probe=%d ctx=%d\n",
++                    adaptive.name(), e.reason, adaptive.cap(), e.n, e.drafts, e.acc, e.ms_token, e.baseline_ms,
++                    adaptive.pause_left, (int) prompt.n_tokens());
++        }
++    }
++
+     int get_n_draft_max() const {
+         GGML_ASSERT(task);
+ 
+@@ -992,6 +1007,10 @@ struct server_slot {
+         const int32_t n_draft_accepted    = stats.n_draft_accepted;
+         const int32_t n_draft_verif_steps = stats.n_draft_verif_steps;
+ 
++        if (adaptive.enabled) {
++            SLT_INF(*this, "[ADAPT-DFLASH] summary mode=%s switches=%d paused_tokens=%d paused_ms/token=%.2f\n",
++                    adaptive.name(), adaptive.switches, adaptive.paused_tokens, adaptive.baseline_us / 1000);
++        }
+         if (n_draft_total > 0) {
+             const float  draft_ratio  = (float) n_draft_accepted / n_draft_total;
+             const double mean_acc_len = n_draft_verif_steps > 0 ? 1.0 + (double) n_draft_accepted / (double) n_draft_verif_steps : 1.0;
+@@ -1475,6 +1494,65 @@ private:
+         return true;
+     }
+ 
++    bool adaptive_active = false;
++    bool adaptive_dual   = false;
++    bool adaptive_trace  = false;
++    adaptive_pair pair_round;
++    int64_t pair_number = 0;
++
++    bool pair_ready(const std::vector<server_slot *> & generating, const common_spec_budget & budget) const {
++        if (generating.size() != 2 || budget.plain || budget.suffix_only || budget.k <= 0) return false;
++        for (const auto * s : generating) {
++            if (!s->task || s->task->type != SERVER_TASK_TYPE_COMPLETION || s->task->is_child() ||
++                s->task->is_parent() || s->audio_stream || !s->spec_dft_synced || !slot_can_use_draft_ctx(*s) ||
++                !s->spec_draft.empty() || s->spec_is_replay || !s->spec_i_batch.empty() ||
++                !common_speculative_can_draft(spec.get(), s->id) || s->get_n_draft_max() <= 0) return false;
++        }
++        return true;
++    }
++
++    void finish_pair() {
++        const int64_t us = ggml_time_us() - pair_round.started;
++        if (!pair_round.complete() || us < 2) return;
++        const int n = pair_round.total();
++        ++pair_number;
++        // Serialize calibration, not decoding. Do not feed stale observations
++        // to an idle/recycled sequence after stop, abort or preemption.
++        for (int i = 0; i < 2; ++i) {
++            auto & slot = slots[i];
++            const auto & s = pair_round.lane[i];
++            const bool live = slot.state == SLOT_STATE_GENERATING && slot.task && slot.spec_dft_synced && slot.task->id == s.task;
++            const auto e = live ? pair_round.finish(i, slot.task->id, slot.adaptive, us,
++                    !slots[1-i].adaptive.paused()) : adaptive_dflash::event{};
++            if (adaptive_trace || e.reason) {
++                SRV_INF("[ADAPT-PAIR] batch=%lld slot=%d ctx=%d mode=%s cap=%d emitted=%d proposed=%d accepted=%d share_ms/token=%.4f next=%s reason=%s\n",
++                        (long long) pair_number, i, s.depth, s.mode, s.cap, s.emitted, s.proposed, s.accepted,
++                        adaptive_pair::share(i, us) / (1000.0 * s.emitted), live ? slot.adaptive.name() : "END",
++                        e.reason ? e.reason : live ? "hold" : "released");
++            }
++        }
++        if (adaptive_trace) {
++            const auto & a = pair_round.lane[0];
++            const auto & b = pair_round.lane[1];
++            SRV_INF("[ADAPT-BATCH] batch=%lld wall_ms=%.3f ms/token=%.4f tps=%.2f ctx=%d emitted=%d proposed=%d accepted=%d cap=%d\n",
++                    (long long) pair_number, us / 1000.0, us / (1000.0 * n), n * 1e6 / us,
++                    a.depth + b.depth, n, a.proposed + b.proposed, a.accepted + b.accepted, a.cap + b.cap);
++        }
++    }
++
++    bool adaptive_available() const {
++        const auto & types = params_base.speculative.types;
++        if (!spec || !ctx_dft || params_base.speculative.has_synth()) return false;
++        const bool pair_ok = adaptive_pair::supported((int) slots.size(), params_base.kv_unified, spec_draft_cap(),
++                ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_PART && ctx_dft_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_PART,
++                (int) llama_n_batch(ctx_tgt)) && llama_n_seq_max(ctx_dft) >= 2 && params_base.speculative.spec_busy_max != 1;
++        // GLIMMER_HIDRAFT=1 is supported: paused rounds still inject committed rows so
++        // the HiDraft host page store stays synchronized, and HiDraft auto-disables on B>=2.
++        return (slots.size() == 1 || pair_ok) &&
++            params_base.speculative.draft.n_min <= 1 &&
++            adaptive_dflash::only_dflash2(types, COMMON_SPECULATIVE_TYPE_NONE, COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH2);
++    }
++
+     // number of sequences the draft context and the speculative state are sized for:
+     // --spec-draft-n-parallel (0 = --n-parallel), clamped to --n-parallel
+     int32_t spec_draft_cap() const {
+@@ -1862,6 +1940,17 @@ private:
+             model_dft = nullptr;
+         }
+ 
++        adaptive_active = adaptive_dual = adaptive_trace = false;
++        if (adaptive_dflash::requested()) {
++            adaptive_active = adaptive_available();
++            adaptive_dual   = adaptive_active && slots.size() == 2;
++            adaptive_trace  = adaptive_dflash::trace_requested();
++            SRV_INF("[ADAPT-DFLASH] startup=%s ladder=FULL,7,3,1,PAUSED types=%s slots=%zu draft_ctx=%d hidraft=%s\n",
++                    adaptive_active ? "ENABLED" : "INCOMPATIBLE",
++                    common_speculative_type_name_str(params_base.speculative.types).c_str(),
++                    slots.size(), ctx_dft != nullptr, getenv("GLIMMER_HIDRAFT") ? getenv("GLIMMER_HIDRAFT") : "(auto)");
++        }
++
+         if (!spec && params_base.speculative.has_synth()) {
+             SRV_ERR("%s", "synthetic acceptance requires an initialized speculative decoding context\n");
+             return false;
+@@ -2637,6 +2726,7 @@ private:
+         // the per-request limit takes priority over the global one
+         slot.n_predict_max = task.params.n_predict != -1 ? task.params.n_predict : params_base.n_predict;
+ 
++        slot.spec_adapt = {};
+         slot.task = std::make_unique<const server_task>(std::move(task));
+ 
+         if (slot.task->type == SERVER_TASK_TYPE_TTS) {
+@@ -4253,6 +4343,10 @@ private:
+                 scoped_timer t(t_post_decode, n_post_decode);
+                 ggml_lprof_scope lp("srv", "4_post_decode(all)");
+                 post_decode(n_tokens, off);
++                if (pair_round.active()) {
++                    finish_pair();
++                    pair_round = {};
++                }
+             } catch (const std::exception & e) {
+                 SRV_ERR("post_decode() failed: %s\n", e.what());
+                 abort_all_slots("post_decode() failed: " + std::string(e.what()));
+@@ -4352,6 +4446,7 @@ private:
+     }
+ 
+     void pre_decode() {
++        if (adaptive_dual) pair_round = {};
+         start_waiting_slots();
+         // the recomputed tokens of a paused request are decoded by now, it goes on where it was
+         iterate(slots, [&](server_slot & slot) {
+@@ -4494,7 +4589,19 @@ private:
+         // Dynamic K(B) budget for this generating batch: B counts the
+         // generating slots being drafted together.  use_tree stays
+         // exclusive to B == 1 below (the KV tree mask is single-stream).
+-        const common_spec_budget draft_budget = common_spec_budget_for_batch((int32_t) generating.size());
++        common_spec_budget draft_budget = common_spec_budget_for_batch((int32_t) generating.size());
++        if (adaptive_dual && !spec_busy && pair_ready(generating, draft_budget)) {
++            pair_round.started = ggml_time_us();
++        }
++        // GLIMMER_SPEC_ADAPT_K=B (2..4, default off): uniform-K batch rule for multi-slot batches.
++        // Deferred when GLIMMER_SPEC_ADAPT_DFLASH pair_round owns the B=2 budget.
++        static const int adapt_min = adaptive_uniform_k::min_batch();
++        const bool adapt_k = !pair_round.active() && adapt_min > 0 &&
++            (int) generating.size() >= adapt_min && draft_budget.k == 7;
++        if (adapt_k && std::all_of(generating.begin(), generating.end(),
++                [](const server_slot * s) { return s->spec_adapt.small; })) {
++            draft_budget.k = 3;
++        }
+         iterate(generating, [&](server_slot & slot) {
+             // slots at or above the draft cap have no draft sequence: they decode from
+             // the target only and never touch ctx_dft or dparams[slot.id]
+@@ -4574,6 +4681,28 @@ private:
+                 return;
+             }
+ 
++            // Keep the draft KV and HiDraft page store synchronized while paused:
++            // skipping the feed would invalidate speculation for the rest of the request.
++            if (pair_round.active()) {
++                slot.adaptive.enabled = true;
++                pair_round.plan(slot.id, slot.task->id, slot.prompt.n_tokens(), n_draft_max, slot.adaptive);
++                n_draft_max = pair_round.lane[slot.id].cap;
++                if (n_draft_max == 0) return;
++            } else if (adaptive_active && !adaptive_dual) {
++                if (!slot.adaptive.enabled) {
++                    slot.adaptive.enabled = true;
++                    SLT_INF(slot, "%s", "[ADAPT-DFLASH] mode=FULL window=8 ladder=FULL,7,3,1,PAUSED cooldown=48..256 keep_draft_kv=1\n");
++                }
++                slot.adaptive.start(ggml_time_us());
++                if (slot.adaptive.paused()) {
++                    return;
++                }
++                const int adaptive_cap = slot.adaptive.cap();
++                if (adaptive_cap > 0) {
++                    n_draft_max = std::min(n_draft_max, adaptive_cap);
++                }
++            }
++
+             GGML_ASSERT(slot.spec_i_batch.empty());
+ 
+             slot.spec_ckpt.update_pos(
+@@ -4606,7 +4735,7 @@ private:
+             });
+             const bool tree_solo_ok = generating.size() == 1 &&
+                 (tree_auto_solo ? !tree_other_active : n_processing == 1);
+-            const bool use_tree = draft_budget.use_tree && n_tree > 0 && tree_solo_ok && slot.n_ctx - slot.prompt.n_tokens() > n_tree &&
++            const bool use_tree = (adaptive_dual || slot.adaptive.cap() == 0) && draft_budget.use_tree && n_tree > 0 && tree_solo_ok && slot.n_ctx - slot.prompt.n_tokens() > n_tree &&
+                 ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_PART && ctx_dft_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_PART &&
+                 common_speculative_get_synth_probs(spec.get()).empty() &&
+                 (params_base.kv_unified || params_base.n_parallel == 1);
+@@ -4632,6 +4761,7 @@ private:
+             };
+ 
+             slot.spec_draft_this_round = true;
++            slot.spec_adapt.track = adapt_k;
+             drafting.push_back(&slot);
+         });
+ 
+@@ -5596,6 +5726,10 @@ private:
+ 
+         // cells shared with another slot (see copy_prefix_to) stay with it, only the cells of this request are freed
+         // prompt_clear() ends the sharing, the recompute fills cells of its own
++        if (adaptive_dual) {
++            pair_round.interrupted = true;
++            victim->adaptive = {};
++        }
+         victim->prompt_clear();
+         victim->state         = SLOT_STATE_PREEMPTED;
+         victim->preempt_epoch = n_slot_release;
+@@ -5693,8 +5827,9 @@ private:
+                     continue;
+                 }
+                 server_slot & slot = slots[id_slot];
+-                const bool is_prompt = slot.state == SLOT_STATE_PROCESSING_PROMPT || slot.state == SLOT_STATE_DONE_PROMPT;
+-                const bool prompt_pruned = is_prompt && dflash_prune_prefill && !hidraft_disables_prune && all_swa_dft && slot.task != nullptr &&
++                const bool is_prompt = slot.state == SLOT_STATE_PROCESSING_PROMPT || slot.state == SLOT_STATE_DONE_PROMPT ||
++                    (adaptive_dual && slot.state == SLOT_STATE_PREEMPTED);
++                const bool prompt_pruned = is_prompt && slot.state != SLOT_STATE_PREEMPTED && dflash_prune_prefill && !hidraft_disables_prune && all_swa_dft && slot.task != nullptr &&
+                         last_pos[id_slot] >= 0 && last_pos[id_slot] + dflash_prune_keep < slot.task->n_tokens() - 1;
+                 if (prompt_pruned) {
+                     slot_spec_feed[id_slot] = -1;
+@@ -5727,7 +5862,8 @@ private:
+                         slot.spec_dft_prompt_skipped = true;
+                     }
+                 } else if (slot.state == SLOT_STATE_GENERATING) {
+-                    feed = slot.spec_dft_synced && (!slot.spec_draft.empty() || slot.spec_draft_this_round);
++                    feed = slot.spec_dft_synced && (!slot.spec_draft.empty() || slot.spec_draft_this_round ||
++                        (slot.adaptive.paused() && (!adaptive_dual || pair_round.active())));
+                 }
+                 slot_spec_feed[id_slot] = feed ? 1 : 0;
+                 any_spec_active = any_spec_active || feed;
+@@ -5857,7 +5993,8 @@ private:
+                     continue;
+                 }
+                 server_slot & slot = slots[id_slot];
+-                const bool is_prompt = slot.state == SLOT_STATE_PROCESSING_PROMPT || slot.state == SLOT_STATE_DONE_PROMPT;
++                const bool is_prompt = slot.state == SLOT_STATE_PROCESSING_PROMPT || slot.state == SLOT_STATE_DONE_PROMPT ||
++                    (adaptive_dual && slot.state == SLOT_STATE_PREEMPTED);
+                 if (slot_spec_feed[id_slot] > 0) {
+                     if (is_prompt) {
+                         slot.spec_dft_synced = true;
+@@ -6003,6 +6140,15 @@ private:
+ 
+             slot.stats.n_gen += 1;
+ 
++            if (slot.adaptive.paused() && (slot.adaptive.started > 0 || pair_round.active()) && slot.spec_dft_synced) {
++                // Invalidate any held suffix cursor without resetting the neural KV or HiDraft page store.
++                common_speculative_accept(spec.get(), slot.id, 0, id);
++            }
++            if (pair_round.active()) {
++                pair_round.lane[slot.id].emitted = 1;
++            } else if (!adaptive_dual) {
++                slot.adaptive_observe(1, 0, 0);
++            }
+             if (slot.stats.n_gen == 1) {
+                 slot.stats.update_prompt_last();
+                 slot.t_print_last = t_now;
+@@ -6107,6 +6253,11 @@ private:
+                 lp_v.end();
+                 if (ggml_lprof_on()) ggml_lprof_add("cnt", "tokens_per_step", (double) accepted.size());
+ 
++                // before a checkpoint restore can return early; a replay repeats a round already counted
++                if (slot.spec_adapt.track && slot.spec_draft_this_round && !slot.spec_is_replay) {
++                    slot.spec_adapt.observe((int) accepted.size() - 1);
++                }
++
+                 const uint32_t n_rollback = slot.spec_draft.size() + 1 - accepted.size();
+ 
+                 // check for partial draft acceptance
+@@ -6218,6 +6369,13 @@ private:
+                 slot.mem.seq_keep_batch(slot.id, spec_i_batch);
+             }
+             lp_rm.end();
++            if (pair_round.active()) {
++                auto & sample = pair_round.lane[slot.id];
++                sample.proposed = (int) n_draft;
++                sample.accepted = (int) n_accepted;
++            } else if (!adaptive_dual) {
++                slot.adaptive_observe((int) ids.size(), (int) n_draft, (int) n_accepted);
++            }
+             ggml_lprof_scope lp_tok("srv", "4d_process_tokens");
+ 
+             for (size_t i = 0; i < ids.size(); ++i) {
+@@ -6233,6 +6391,7 @@ private:
+                 }
+ 
+                 slot.stats.n_gen += 1;
++                if (pair_round.active()) ++pair_round.lane[slot.id].emitted;
+ 
+                 if (!process_token(result, slot)) {
+                     slot.print_timings();

@@ -36,8 +36,14 @@ $V070SrpfPatch = Join-Path $Root 'patches\glimmer-v070-srpf-sched.patch'
 $V070SrpfPatchSha = 'ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2'
 $V073SwaDonorPatch = Join-Path $Root 'patches\glimmer-v073-swa-donor-guard.patch'
 $V073SwaDonorPatchSha = 'acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67'
-$AdaptKPatch = Join-Path $Root 'patches\glimmer-adaptive-k.patch'
-$AdaptKPatchSha = '4fec9dcbf69eed2efd0ee39c891d031b6ad363ee1448d25c43c70c878c9578e6'
+$KvRowsF16Patch = Join-Path $Root 'patches\glimmer-v080-kv-rows-f16.patch'
+$KvRowsF16PatchSha = 'f660c28443f39f9e7a9f03990159b64fe6599e1f6d465ee802ae13fd7121306e'
+$MmqRequantPatch = Join-Path $Root 'patches\glimmer-v080-mmq-requant-q8.patch'
+$MmqRequantPatchSha = '654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1'
+$DflashSchedPatch = Join-Path $Root 'patches\glimmer-v080-dflash-sched-fix.patch'
+$DflashSchedPatchSha = '5b3d9d3dba7ad10e2acf9d12f89462af13396f79c7e01be05851dcb68965b43a'
+$SpecAdaptPatch = Join-Path $Root 'patches\glimmer-v080-spec-adapt.patch'
+$SpecAdaptPatchSha = '35ee5207e1303059ab9c41107674d85325754422abb4a2df9cc4e0aa5e8cb1b2'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -131,9 +137,18 @@ if ($gotV070Srpf -ne $V070SrpfPatchSha) { throw "glimmer-v070-srpf-sched.patch S
 if (-not (Test-Path -LiteralPath $V073SwaDonorPatch)) { throw "missing v0.7.3 SWA donor guard patch: $V073SwaDonorPatch" }
 $gotV073SwaDonor = Get-FileSha256 $V073SwaDonorPatch
 if ($gotV073SwaDonor -ne $V073SwaDonorPatchSha) { throw "glimmer-v073-swa-donor-guard.patch SHA-256 mismatch: expected $V073SwaDonorPatchSha got $gotV073SwaDonor" }
-if (-not (Test-Path -LiteralPath $AdaptKPatch)) { throw "missing adaptive draft patch: $AdaptKPatch" }
-$gotAdaptK = Get-FileSha256 $AdaptKPatch
-if ($gotAdaptK -ne $AdaptKPatchSha) { throw "glimmer-adaptive-k.patch SHA-256 mismatch: expected $AdaptKPatchSha got $gotAdaptK" }
+if (-not (Test-Path -LiteralPath $KvRowsF16Patch)) { throw "missing v0.8.0 kv-rows-f16 patch: $KvRowsF16Patch" }
+$gotKvRows = Get-FileSha256 $KvRowsF16Patch
+if ($gotKvRows -ne $KvRowsF16PatchSha) { throw "glimmer-v080-kv-rows-f16.patch SHA-256 mismatch: expected $KvRowsF16PatchSha got $gotKvRows" }
+if (-not (Test-Path -LiteralPath $MmqRequantPatch)) { throw "missing v0.8.0 mmq-requant-q8 patch: $MmqRequantPatch" }
+$gotMmq = Get-FileSha256 $MmqRequantPatch
+if ($gotMmq -ne $MmqRequantPatchSha) { throw "glimmer-v080-mmq-requant-q8.patch SHA-256 mismatch: expected $MmqRequantPatchSha got $gotMmq" }
+if (-not (Test-Path -LiteralPath $DflashSchedPatch)) { throw "missing v0.8.0 dflash-sched-fix patch: $DflashSchedPatch" }
+$gotDflashSched = Get-FileSha256 $DflashSchedPatch
+if ($gotDflashSched -ne $DflashSchedPatchSha) { throw "glimmer-v080-dflash-sched-fix.patch SHA-256 mismatch: expected $DflashSchedPatchSha got $gotDflashSched" }
+if (-not (Test-Path -LiteralPath $SpecAdaptPatch)) { throw "missing v0.8.0 spec-adapt patch: $SpecAdaptPatch" }
+$gotSpecAdapt = Get-FileSha256 $SpecAdaptPatch
+if ($gotSpecAdapt -ne $SpecAdaptPatchSha) { throw "glimmer-v080-spec-adapt.patch SHA-256 mismatch: expected $SpecAdaptPatchSha got $gotSpecAdapt" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -240,11 +255,30 @@ if ($LASTEXITCODE -ne 0) {
     & git -C $Source apply --whitespace=error-all $CachePrefixPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-cache-prefix.patch failed to apply' }
 }
-$adaptKMarker = Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'GLIMMER_SPEC_ADAPT_K' -Quiet
-if (-not $adaptKMarker) {
-    Write-Host '[build] applying glimmer-adaptive-k.patch...'
-    & git -C $Source apply --whitespace=error-all $AdaptKPatch
-    if ($LASTEXITCODE -ne 0) { throw 'glimmer-adaptive-k.patch failed to apply' }
+& git -C $Source apply --reverse --check --quiet $KvRowsF16Patch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host '[build] applying glimmer-v080-kv-rows-f16.patch...'
+    & git -C $Source apply --whitespace=error-all $KvRowsF16Patch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v080-kv-rows-f16.patch failed to apply' }
+}
+& git -C $Source apply --reverse --check --quiet $MmqRequantPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host '[build] applying glimmer-v080-mmq-requant-q8.patch...'
+    & git -C $Source apply --whitespace=error-all $MmqRequantPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v080-mmq-requant-q8.patch failed to apply' }
+}
+& git -C $Source apply --reverse --check --quiet $DflashSchedPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host '[build] applying glimmer-v080-dflash-sched-fix.patch...'
+    & git -C $Source apply --whitespace=error-all $DflashSchedPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v080-dflash-sched-fix.patch failed to apply' }
+}
+$specAdaptMarker = (Test-Path -LiteralPath (Join-Path $Source 'tools\server\adaptive-dflash.h')) -and
+    (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'GLIMMER_SPEC_ADAPT_DFLASH' -Quiet)
+if (-not $specAdaptMarker) {
+    Write-Host '[build] applying glimmer-v080-spec-adapt.patch...'
+    & git -C $Source apply --whitespace=error-all $SpecAdaptPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-v080-spec-adapt.patch failed to apply' }
 }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }

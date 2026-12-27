@@ -22,7 +22,7 @@
 
 </div>
 
-`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **12 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
+`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **15 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
 > **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.2.5`)**
@@ -132,14 +132,14 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 12 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
+`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 15 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
 
 ### Option 3 - Linux (experimental)
 
-The Linux scripts apply the identical 12-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
+The Linux scripts apply the identical 15-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
 
 ```bash
-scripts/build.sh              # fetch pinned llama.cpp, verify & apply 12 patches, compile
+scripts/build.sh              # fetch pinned llama.cpp, verify & apply 15 patches, compile
 scripts/download_models.sh    # target, DFlash-2 drafter, vision projector (~19 GB)
 scripts/start.sh              # default 1m mode on http://127.0.0.1:18020/v1
 ```
@@ -152,7 +152,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Patch Chain
 
-`patches/` contains 12 incremental LF-only patches applied in order:
+`patches/` contains 15 incremental LF-only patches applied in order:
 
 1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
 2. `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
@@ -165,7 +165,10 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 9. `glimmer-v070-srpf-sched.patch` (`ae1632c6cf2e71834906247c84a051a2b779e6b66357e1f28ff4e1114c9437a2`): SRPF shortest-remaining prompt admission with anti-starvation aging
 10. `glimmer-v073-swa-donor-guard.patch` (`acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67`): guards SWA donor prefix copies when target or draft cells were evicted (adapted from PR #10 by `@liljom`)
 11. `glimmer-cache-prefix.patch` (`250755280aec70b16ac79e429a9ae4e35bc6f56b9241b85e1b1008eaa34c98b8`): longer-prefix ranking in RAM and disk cache lookups with candidate retention margin (PR #11 by `@sypher01`)
-12. `glimmer-adaptive-k.patch` (`4fec9dcbf69eed2efd0ee39c891d031b6ad363ee1448d25c43c70c878c9578e6`): opt-in `GLIMMER_SPEC_ADAPT_K` uniform draft shortening (`7 -> 3`) for 3 and 4 generating slots (PR #13 by `@lucasezer`)
+12. `glimmer-v080-kv-rows-f16.patch` (`f660c28443f39f9e7a9f03990159b64fe6599e1f6d465ee802ae13fd7121306e`): per-row F16 KV dequantization for `q4_1`/`q5_0`/`q5_1`/`bf16` (upstream `llama.cpp` PR #35113)
+13. `glimmer-v080-mmq-requant-q8.patch` (`654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1`): MMQ re-quant `q2_k`/`q3_k`/`iq2_xs`/`iq2_s` to `q8_0` on load (upstream `llama.cpp` PRs #35103, #35144, #35243, #35307)
+14. `glimmer-v080-dflash-sched-fix.patch` (`5b3d9d3dba7ad10e2acf9d12f89462af13396f79c7e01be05851dcb68965b43a`): target-device DFlash feature gather (upstream PR #35642) and `sched_slot_swap` synchronization fix (adapted from upstream PR #35740)
+15. `glimmer-v080-spec-adapt.patch` (`35ee5207e1303059ab9c41107674d85325754422abb4a2df9cc4e0aa5e8cb1b2`): unified `GLIMMER_SPEC_ADAPT_*` controller combining wall-clock DFlash-2 calibration ladder (PR #12 by `@sypher01`, now compatible with `GLIMMER_HIDRAFT=1`) and uniform-K batch rule (PR #13 by `@lucasezer`)
 
 | Directory | Contents |
 |---|---|

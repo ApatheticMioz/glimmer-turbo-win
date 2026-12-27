@@ -1,0 +1,147 @@
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index e319ce5..72aaa43 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -912,6 +912,7 @@ void llama_context::sched_new(const sched_params & params) {
+         : ggml_backend_sched_new(
+                 backend_ptrs.data(), backend_buft.data(), backend_ptrs.size(), params.max_nodes, params.parallel, params.op_offload);
+ 
++    sched_last_used = nullptr;
+     sched.reset(sched_next);
+ 
+     ggml_backend_sched_set_copy_callback(sched.get(), sched_copy_experts, this);
+@@ -1025,14 +1026,23 @@ llama_context * llama_context::sched_shared_parent() const {
+ }
+ 
+ void llama_context::sched_sync_family() {
++    auto sync_slots = [](const llama_context * c) {
++        for (const auto & slot : c->sched_slots) {
++            if (slot.sched) {
++                ggml_backend_sched_synchronize(slot.sched.get());
++            }
++        }
++    };
+     llama_context * root = sched_child ? ctx_parent : this;
+     if (root != this) {
+         ggml_backend_sched_synchronize(root->sched.get());
+     }
++    sync_slots(root);
+     for (llama_context * child : root->ctx_children) {
+         if (child != this) {
+             ggml_backend_sched_synchronize(child->sched.get());
+         }
++        sync_slots(child);
+     }
+ }
+ 
+@@ -1050,6 +1060,11 @@ void llama_context::sched_release_family() {
+         if (ctx->sched) {
+             ggml_backend_sched_synchronize(ctx->sched.get());
+         }
++        for (const auto & slot : ctx->sched_slots) {
++            if (slot.sched) {
++                ggml_backend_sched_synchronize(slot.sched.get());
++            }
++        }
+     }
+     // release the shared pool once per scheduler. ggml_gallocr_release_buffers
+     // refuses while the pool is shared, so a family with siblings (or slot
+@@ -1064,6 +1079,7 @@ void llama_context::sched_release_family() {
+         // the slot schedulers share the pool too; destroying them decrements
+         // the pool user count but the family schedulers above keep it alive
+         ctx->sched_slots.clear();
++        ctx->sched_last_used = nullptr;
+         ctx->gf_res_prev_active = nullptr;
+         ctx->sched_buffers_released = true;
+     }
+@@ -1114,6 +1130,7 @@ void llama_context::sched_reserve(bool sync) {
+     LLAMA_LOG_DEBUG("%s: max_nodes = %zu\n", __func__, max_nodes);
+ 
+     gf_res_prev_active = nullptr;
++    sched_last_used = nullptr;
+     sched_slots.clear();
+ 
+     gf_res_reserve->set_max_nodes(max_nodes);
+@@ -1913,8 +1930,21 @@ bool llama_context::supports_embd_row() const {
+         return false;
+     }
+ 
+-    // one of our backends must be able to read the buffer, e.g. not a draft on another GPU than the target output
++    // one of our backends must be able to read the buffer, e.g. not a draft on another GPU than the target output.
++    // On a simple device (non-META) added for ctx_other, rows are gathered there before copying across devices (PR #35642).
+     ggml_backend_buffer_type_t buft = ggml_backend_buffer_get_type(src->buffer);
++    for (const auto & dev : model.devices) {
++        if (ggml_backend_dev_supports_buft(dev.dev, buft)) {
++            return true;
++        }
++    }
++    if (backend_cpu && ggml_backend_supports_buft(backend_cpu, buft)) {
++        return true;
++    }
++    ggml_backend_dev_t src_dev = ggml_backend_buft_get_device(buft);
++    if (src_dev == nullptr || ggml_backend_dev_type(src_dev) == GGML_BACKEND_DEVICE_TYPE_META) {
++        return false;
++    }
+     for (const auto & backend : backends) {
+         if (ggml_backend_supports_buft(backend.get(), buft)) {
+             return true;
+@@ -2269,6 +2299,14 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
+     auto * res = get_gf_res_prev();
+     auto * gf  = res->get_gf();
+ 
++    // Synchronize the outgoing scheduler (main or sched_slot) before reusing, resetting,
++    // or writing inputs via set_tensor into the shared compute buffer pool. Prevents async
++    // ggml_backend_cuda_buffer_set_tensor races across asymmetric DFlash2 width transitions
++    // without bypassing sched_slot_swap (adapted from upstream #35740).
++    if (sched_last_used != nullptr && sched_last_used != sched.get()) {
++        ggml_backend_sched_synchronize(sched_last_used);
++    }
++
+     // the new graph parameters
+     // in order to correctly reuse a graph, it's full topology has to be uniquely determined by these parameters
+     const auto gparams = graph_params(res, ubatch, mctx, gtype);
+@@ -2338,6 +2376,7 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
+     if (hidraft_state != nullptr) {
+         hidraft_state->pre_compute(this, ubatch);
+     }
++    sched_last_used = sched.get();
+     const auto status = graph_compute(res->get_gf(), ubatch.n_tokens > 1);
+     lp_sub.end();
+     if (lph[0] == 't') ggml_lprof_since("8_returned");
+diff --git a/src/llama-context.h b/src/llama-context.h
+index c4d0422..d83c322 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -513,6 +513,7 @@ private:
+         llm_graph_result *                  gf_res_active = nullptr;
+     };
+     std::vector<sched_slot> sched_slots;
++    ggml_backend_sched_t    sched_last_used = nullptr; // last scheduler (main or slot) to touch the shared compute pool
+     size_t sched_slot_get(uint32_t key);
+     void   sched_slot_swap(size_t i); // swaps the main scheduler with the one of the slot, the second call restores it
+ 
+diff --git a/src/models/dflash.cpp b/src/models/dflash.cpp
+index 1b4716e..39a2745 100644
+--- a/src/models/dflash.cpp
++++ b/src/models/dflash.cpp
+@@ -318,7 +318,19 @@ static ggml_tensor * build_inp_target_features(llm_graph_context & g, llm_graph_
+         inp.embd_rows = ggml_new_tensor_1d(g.ctx0, GGML_TYPE_I32, g.n_tokens);
+         ggml_set_input(inp.embd_rows);
+ 
+-        return ggml_get_rows(g.ctx0, g.layer_inp_src, inp.embd_rows);
++        ggml_tensor * rows = ggml_get_rows(g.ctx0, g.layer_inp_src, inp.embd_rows);
++
++        // gather on the device of the target buffer, then only the rows are copied when the draft is on another device (PR #35642)
++        ggml_backend_dev_t dev_src = ggml_backend_buft_get_device(ggml_backend_buffer_get_type(g.layer_inp_src->buffer));
++        for (int i = 0; i < ggml_backend_sched_get_n_backends(g.sched); ++i) {
++            ggml_backend_t backend = ggml_backend_sched_get_backend(g.sched, i);
++            if (ggml_backend_get_device(backend) == dev_src) {
++                ggml_backend_sched_set_tensor_backend(g.sched, rows, backend);
++                break;
++            }
++        }
++
++        return rows;
+     }
+ 
+     inp.embd = ggml_new_tensor_2d(g.ctx0, GGML_TYPE_F32, n_embd_inp, g.n_tokens);
