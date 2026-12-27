@@ -63,7 +63,7 @@ jobs:
         with:
           cuda: '13.1.0'
           method: 'network'
-          sub-packages: '["nvcc","crt","nvvm","thrust","cudart","cublas","cublas_dev","nvml"]'
+          sub-packages: '["nvcc","crt","nvvm","thrust","cudart","cublas","cublas_dev","nvml_dev"]'
 
       - name: Verify CUDA 13.1 subpackages
         shell: pwsh
@@ -80,7 +80,8 @@ jobs:
             'include\cccl\cub\block\block_scan.cuh',
             'lib\x64\cublas.lib',
             'lib\x64\cublasLt.lib',
-            'lib\x64\cudart.lib'
+            'lib\x64\cudart.lib',
+            'lib\x64\nvml.lib'
           )) {
             if (-not (Test-Path -LiteralPath (Join-Path $root $rel))) {
               throw "CUDA 13.1 subpackage component missing: $rel"

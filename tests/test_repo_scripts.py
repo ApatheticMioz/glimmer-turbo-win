@@ -207,8 +207,8 @@ class RepoTests(unittest.TestCase):
                       "Get-Command ccache.exe"):
             self.assertIn(token, ps)
         for token in ("actions/cache@v4", "CCACHE_DIR", "CCACHE_MAXSIZE",
-                      'sub-packages: \'["nvcc","crt","nvvm","thrust","cudart","cublas","cublas_dev","nvml"]\'',
-                      "Verify CUDA 13.1 subpackages", "include\\nvml.h"):
+                      'sub-packages: \'["nvcc","crt","nvvm","thrust","cudart","cublas","cublas_dev","nvml_dev"]\'',
+                      "Verify CUDA 13.1 subpackages", "include\\nvml.h", "lib\\x64\\nvml.lib"):
             self.assertIn(token, s)
         sys.path.insert(0, str(ROOT / "scripts"))
         import verify_release_assets as v
