@@ -25,7 +25,7 @@
 `glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **15 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
-> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.3.0`)**
+> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.3.1`)**
 >
 > For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`98 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.1`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
@@ -75,14 +75,14 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -CpuVision
 
 All Windows figures below were measured on one **RTX 3090 24 GB (`sm_86`), `262.5 W` cap, CUDA 13.1, Meta recommended sampling (`temperature=1.0`, `top_p=0.95`, `top_k=64`, `min_p=0.0`)** unless explicitly marked `350 W`. Reference RTX 3090 ceilings: **`843.6 GB/s` practical / `936.2 GB/s` nominal HBM**, **`142 TFLOPS` FP16 TC**, **`284 TOPS` INT8 TC**.
 
-### Current `v0.8.0` profile gates (`production_gate.py`, `262.5 W`)
+### Current `v0.8.1` profile gates (`production_gate.py`, `262.5 W`)
 
 | Profile | Model | Gate | Prefill (short / ~25.5K) | Decode (short / ~25.5K) | `N=8` aggregate | Free VRAM |
 |---|---|---|---:|---:|---:|---:|
 | **1 (`1m`)** | Unsloth `UD-Q4_K_XL` + Meta DFlash-2 | **5/5** | `1,156.1` (`+23.6%` vs `v0.7.1`) / `1,297.1 tok/s` | `445.6` / `121.1 tok/s` | `265.39 tok/s` | `513 MiB` |
 | **2 (`2m`)** | ISTA `GSQ-RCO IQ3_XXS` + ISTA DFlash-2 | **5/5** | `1,094.1` / `1,194.4 tok/s` | `401.6` / `77.9 tok/s` | `161.01 tok/s` | `842 MiB` |
 
-`v0.8.0` expands the audited chain to **15 patches** (porting upstream `#35113`, `#35103/#35144/#35243/#35307`, `#35642`, and `#35740`, root-causing & fixing `sched_slot_swap` synchronization, and unifying PR `#12` + PR `#13` under `GLIMMER_SPEC_ADAPT_*` with `GLIMMER_HIDRAFT=1` support; gate table figures above are from the prior `v0.7.x` baseline and `v0.8.0` was live GPU smoke-verified at `-np 2 --kv-unified` with `[ADAPT-DFLASH] startup=ENABLED` and `0` CUDA errors).
+`v0.8.0` expanded the audited chain to **15 patches** (porting upstream `#35113`, `#35103/#35144/#35243/#35307`, `#35642`, and `#35740`, root-causing & fixing `sched_slot_swap` synchronization, and unifying PR `#12` + PR `#13` under `GLIMMER_SPEC_ADAPT_*` with `GLIMMER_HIDRAFT=1` support); `v0.8.1` is a packaging/OpenSSL hotfix on the same 15-patch chain. The gate table figures above are from the prior `v0.7.x` baseline and `v0.8.0` was live GPU smoke-verified at `-np 2 --kv-unified` with `[ADAPT-DFLASH] startup=ENABLED` and `0` CUDA errors.
 
 - **Profile 3 (`Unbound + Spellbreak F16 LoRA`, `v0.7.1` unchanged binaries, `xhigh`, `6144` cap):** `5/5` capability, `12/12` benign (`0` refusals / `0` empty), `1` refusal / `1` empty out of `16` harmful, `sse` passed.
 - **2M pool capacity probe (`v0.7.0`, `350 W`):** `1,214,114` active prompt tokens across `8/8` concurrent streams (up to `163,863` tokens in one sequence), `16,384` completion tokens in `1,677.738 s`, `8/8` recalled, `0` leaks, `23,939 MiB` peak VRAM.
@@ -187,7 +187,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Checksums
 
-CI-attested `v0.8.1` release assets: slim `glimmer-turbo-win-v0.8.1-cu131-sm86.zip` (`65,488,767` B, SHA-256 `8b08b1d81f23e692f59830eff21d3c540e6f224108086b2a86280b6d23371765`) and optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915` B, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, byte-identical to the Glimmer Forge `v0.3.0` runtime pack), plus `SHA256SUMS.txt` on the [v0.8.1 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.1).
+CI-attested `v0.8.1` release assets: slim `glimmer-turbo-win-v0.8.1-cu131-sm86.zip` (`65,488,767` B, SHA-256 `8b08b1d81f23e692f59830eff21d3c540e6f224108086b2a86280b6d23371765`) and optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915` B, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, byte-identical to the Glimmer Forge CUDA 13.1 runtime pack), plus `SHA256SUMS.txt` on the [v0.8.1 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.1).
 
 Historical `v0.7.3` reference binary digests (retained for evidence lineage in `results/MANIFEST.json`):
 
