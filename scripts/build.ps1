@@ -339,7 +339,11 @@ set "PATH=$CudaHome\bin;$($vs.CMake | Split-Path -Parent);$($vs.Ninja | Split-Pa
 rem GGML_NATIVE=OFF: the CPU backend uses AVX2/FMA/F16C/BMI2 instead of every instruction the build machine has.
 rem With the default (native) an AVX-512 build machine makes a ggml-cpu.dll that dies with 0xc000001d on CPUs without AVX-512.
 rem Explicit AVX-512/AVX-VNNI=OFF is defense-in-depth so a cached CMake tree or future default change cannot re-enable them.
-"$($vs.CMake)" -S "$Source" -B "$BuildDir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX_VNNI=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=$Arch -DCMAKE_CUDA_COMPILER="$CudaHome\bin\nvcc.exe"
+rem Explicit LLAMA_OPENSSL=OFF: GitHub runners have OpenSSL 3 dev files installed, so the default
+rem ON links libssl-3-x64.dll/libcrypto-3-x64.dll that are not part of a stock Windows install.
+rem The local server and model download scripts do not use HTTPS, and disabling it keeps the
+rem release self-contained (no undeclared OpenSSL runtime DLLs; issue #14).
+"$($vs.CMake)" -S "$Source" -B "$BuildDir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX_VNNI=OFF -DLLAMA_OPENSSL=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=$Arch -DCMAKE_CUDA_COMPILER="$CudaHome\bin\nvcc.exe"
 if errorlevel 1 exit /b 1
 "$($vs.CMake)" --build "$BuildDir" --target llama-server ggml-cuda llama-perplexity -j $Jobs
 if errorlevel 1 exit /b 1

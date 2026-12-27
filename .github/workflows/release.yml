@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v0.7.5)'
+        description: 'Release tag to publish (e.g. v0.8.1)'
         required: false
         default: ''
 
@@ -22,6 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
       - name: Install CUDA Toolkit 13.1
         uses: Jimver/cuda-toolkit@v0.2.36
         with:
@@ -35,7 +39,7 @@ jobs:
           & scripts/build.ps1 -Arch 86 -ForceReextract
           if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed with exit code $LASTEXITCODE" }
 
-      - name: Package archive and checksums
+      - name: Package split archives and checksums
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -43,36 +47,86 @@ jobs:
           if (-not $tag) { $tag = "${{ github.ref_name }}" }
           if (-not $tag -or $tag -eq "main") { $tag = "manual" }
           "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
-          $stage = "dist/glimmer-turbo-win-$tag-cu131-sm86"
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
           $binDir = "llama.cpp/build/bin"
           if (-not (Test-Path -LiteralPath (Join-Path $binDir 'llama-server.exe'))) {
             throw "llama-server.exe not found in $binDir"
           }
+
+          # Split archives like Glimmer Forge v0.3.0: the slim archive carries the
+          # llama.cpp/ggml binaries and docs; CUDA 13.1 runtime DLLs live in a separate
+          # reusable pack so users with the CUDA toolkit (or a prior runtime pack) only
+          # download ~66 MB per release instead of ~470 MB.
+          $stage = "dist/glimmer-turbo-win-$tag-cu131-sm86"
+          $runtimeStage = "dist/cuda131-runtime-dlls-win-x64"
+          New-Item -ItemType Directory -Force -Path $stage, $runtimeStage | Out-Null
+          $isCudaRuntime = {
+            param([string]$name)
+            foreach ($pat in @('cublas64_*.dll', 'cublasLt64_*.dll', 'cudart64_*.dll')) {
+              if ($name -like $pat) { return $true }
+            }
+            return $false
+          }
           Get-ChildItem -Path "$binDir/*" -Include '*.exe', '*.dll' -File | ForEach-Object {
-            Copy-Item $_.FullName -Destination $stage -Force
+            if (& $isCudaRuntime $_.Name) {
+              Copy-Item $_.FullName -Destination $runtimeStage -Force
+            } else {
+              Copy-Item $_.FullName -Destination $stage -Force
+            }
           }
           foreach ($doc in @('LICENSE', 'NOTICE.md', 'README.md', 'LICENSE.llama.cpp', 'LICENSE.apache-2.0', 'LICENSE.upstream-glimmer-turbo')) {
             if (Test-Path -LiteralPath $doc) {
               Copy-Item $doc -Destination $stage -Force
             }
           }
+
+          foreach ($name in @('cublas64_13.dll', 'cublasLt64_13.dll', 'cudart64_13.dll')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $runtimeStage $name))) {
+              throw "Required CUDA 13.1 runtime DLL missing: $name"
+            }
+          }
+          $extraRuntime = @(Get-ChildItem -LiteralPath $runtimeStage -File | Where-Object {
+            $_.Name -notin @('cublas64_13.dll', 'cublasLt64_13.dll', 'cudart64_13.dll')
+          })
+          if ($extraRuntime.Count -gt 0) {
+            throw "Unexpected file(s) in CUDA runtime pack: $($extraRuntime.Name -join ', ')"
+          }
           $packaged = Get-ChildItem -LiteralPath $stage -File | Sort-Object Name
           if (-not ($packaged | Where-Object { $_.Name -eq 'llama-server.exe' })) {
-            throw 'llama-server.exe missing from staged archive!'
+            throw 'llama-server.exe missing from staged slim archive!'
+          }
+          if ($packaged | Where-Object { $_.Extension -eq '.dll' -and (& $isCudaRuntime $_.Name) }) {
+            throw 'CUDA runtime DLL leaked into the slim archive!'
           }
           $dllCount = ($packaged | Where-Object { $_.Extension -eq '.dll' }).Count
           if ($dllCount -lt 1) {
-            throw 'No DLLs copied to staged archive!'
+            throw 'No llama.cpp/ggml DLLs copied to staged slim archive!'
           }
-          Write-Host "Staged $($packaged.Count) files ($dllCount DLLs):"
+
+          & python -I scripts/verify_release_assets.py $stage $runtimeStage
+          if ($LASTEXITCODE -ne 0) { throw 'Release import verification failed' }
+
+          Write-Host "Staged slim archive ($($packaged.Count) files, $dllCount DLLs):"
           $packaged | ForEach-Object { Write-Host ("  {0,-40} {1,12:N0} B" -f $_.Name, $_.Length) }
+          $runtimeFiles = Get-ChildItem -LiteralPath $runtimeStage -File | Sort-Object Name
+          Write-Host "Staged CUDA 13.1 runtime pack ($($runtimeFiles.Count) files):"
+          $runtimeFiles | ForEach-Object { Write-Host ("  {0,-40} {1,12:N0} B" -f $_.Name, $_.Length) }
+
           $zip = "dist/glimmer-turbo-win-$tag-cu131-sm86.zip"
           Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
           $zipSize = (Get-Item -LiteralPath $zip).Length
           $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
-          "$hash  $(Split-Path -Leaf $zip)" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
-          Write-Host "Archive: $zip ($zipSize B) SHA-256: $hash"
+
+          $runtimeZip = "dist/cuda131-runtime-dlls-win-x64.zip"
+          Compress-Archive -Path "$runtimeStage/*" -DestinationPath $runtimeZip -Force
+          $runtimeZipSize = (Get-Item -LiteralPath $runtimeZip).Length
+          $runtimeHash = (Get-FileHash -Algorithm SHA256 $runtimeZip).Hash.ToLowerInvariant()
+
+          @(
+            "$hash  $(Split-Path -Leaf $zip)"
+            "$runtimeHash  $(Split-Path -Leaf $runtimeZip)"
+          ) | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+          Write-Host "Slim archive: $zip ($zipSize B) SHA-256: $hash"
+          Write-Host "CUDA runtime pack: $runtimeZip ($runtimeZipSize B) SHA-256: $runtimeHash"
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4

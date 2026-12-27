@@ -163,7 +163,7 @@ if ($missingCuda) {
         }
         if ($foundDlls) { break }
     }
-    if (-not $foundDlls) { throw 'CUDA runtime DLLs (cublas/cublasLt/cudart) missing beside llama-server.exe and no CUDA Toolkit found; install CUDA 12.8+ or run scripts\build.ps1.' }
+    if (-not $foundDlls) { throw 'CUDA runtime DLLs (cublas/cublasLt/cudart) missing beside llama-server.exe and no CUDA Toolkit found; install CUDA 12.8+, extract cuda131-runtime-dlls-win-x64.zip beside llama-server.exe, or run scripts\build.ps1.' }
 }
 if (-not $SkipGuard) {
     if ($cudaVisible -and -not $visibleGpu) {

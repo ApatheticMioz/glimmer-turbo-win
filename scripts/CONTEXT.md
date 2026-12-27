@@ -7,10 +7,13 @@ Commands below use relative paths from the repository root.
 
 - `scripts/setup.ps1` — one-command setup: `build.ps1` then
   `download_models.ps1`; `-SkipBuild` uses prebuilt release binaries.
-- `scripts/build.ps1` — fetches pinned `llama.cpp`
+- `scripts/build.ps1` - fetches pinned `llama.cpp`
   (`e922afc6eaafefa3aafe1ef5a806643171b46841`), verifies the tarball and
   all 15 patch SHA-256s, applies [../patches/CONTEXT.md](../patches/CONTEXT.md),
-  and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF`.
+  and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF`.
+- `scripts/verify_release_assets.py` - stdlib PE import checker used by the
+  release workflow to ensure split slim/runtime archives carry every non-system
+  DLL dependency before publishing.
 - `scripts/download_models.ps1` — fetches and SHA-256-verifies the target
   model, DFlash-2 drafter, and INT4 vision projector.
 - `scripts/start.ps1` — launches `llama-server` by mode (see below).

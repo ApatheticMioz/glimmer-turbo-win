@@ -193,5 +193,23 @@ class RepoTests(unittest.TestCase):
         self.assertIn("$LoraScale -le 0", s)
 
 
+    def test_release_split_archives(self):
+        s = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        for token in ("cuda131-runtime-dlls-win-x64.zip", "cublas64_13.dll",
+                      "cublasLt64_13.dll", "cudart64_13.dll",
+                      "verify_release_assets.py", "dist/*.zip", "SHA256SUMS.txt",
+                      "actions/attest-build-provenance@v4"):
+            self.assertIn(token, s)
+        build = (ROOT / "scripts/build.sh").read_text(encoding="utf-8")
+        self.assertIn("-DLLAMA_OPENSSL=OFF", build)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import verify_release_assets as v
+        self.assertTrue(v.is_system_dll("KERNEL32.dll"))
+        self.assertTrue(v.is_system_dll("api-ms-win-crt-runtime-l1-1-0.dll"))
+        self.assertTrue(v.is_system_dll("vcruntime140_1.dll"))
+        self.assertFalse(v.is_system_dll("libssl-3-x64.dll"))
+        self.assertFalse(v.is_system_dll("libcrypto-3-x64.dll"))
+
+
 if __name__ == "__main__":
     unittest.main()

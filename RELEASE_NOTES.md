@@ -1,3 +1,25 @@
+# glimmer-turbo-win v0.8.1 Release Notes
+
+Hotfix for [#14](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/14): the `v0.8.0` prebuilt zip failed to start with `0xc0000135` on machines without OpenSSL 3.x because the GitHub Actions runner had OpenSSL dev files and `llama.cpp`'s default `LLAMA_OPENSSL=ON` linked `libssl-3-x64.dll` and `libcrypto-3-x64.dll`, which were not packaged.
+
+## Highlights
+
+- **Self-Contained Build (`scripts/build.ps1`, `scripts/build.sh`)** configure with `-DLLAMA_OPENSSL=OFF` so prebuilt binaries no longer depend on `libssl-3-x64.dll` / `libcrypto-3-x64.dll`.
+- **Split Release Archives (matching Glimmer Forge `v0.3.0`):**
+  - `glimmer-turbo-win-v0.8.1-cu131-sm86.zip`: slim `~66 MB` archive with `llama-server.exe`, `llama-perplexity.exe`, all `llama.cpp`/`ggml` DLLs, and docs.
+  - `cuda131-runtime-dlls-win-x64.zip`: reusable optional CUDA 13.1 runtime pack (`cublas64_13.dll`, `cublasLt64_13.dll`, `cudart64_13.dll`) so releases stay small and users with CUDA 13.1 installed can skip the ~404 MB download.
+  - Both archives and `SHA256SUMS.txt` are attested with `actions/attest-build-provenance@v4`.
+- **CI Dependency Gate (`scripts/verify_release_assets.py`):** release workflow parses PE imports of every staged `.exe`/`.dll` and fails if any non-system dependency is missing from the staged slim + runtime archives.
+- **Unchanged Runtime Code:** same 15-patch chain and model kernels as `v0.8.0`; no patches changed.
+
+## Verification
+
+- `python -I -m unittest discover -s tests -v`: all tests passed (`45/45`).
+- `python -I scripts/check_hygiene.py`: `hygiene: OK` (`public-docs: OK`, `patch-count: OK`).
+- `scripts/verify_release_assets.py` passes on the split `llama.cpp/build/bin` staging set.
+
+---
+
 # glimmer-turbo-win v0.8.0 Release Notes
 
 Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) CI-attested release expanding the audited patch chain from 12 to **15 patches**, porting key upstream CUDA/DFlash fixes, root-causing and fixing the `sched_slot_swap` async CUDA crash, and unifying PR #12 (`@sypher01`) + PR #13 (`@lucasezer`) under `GLIMMER_SPEC_ADAPT_*` with `GLIMMER_HIDRAFT=1` compatibility.

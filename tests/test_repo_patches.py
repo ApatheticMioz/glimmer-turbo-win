@@ -197,7 +197,7 @@ class RepoTests(unittest.TestCase):
         s = (ROOT / "scripts/build.ps1").read_text(encoding="utf-8")
         self.assertIn("-DGGML_NATIVE=OFF", s)
         for flag in ("-DGGML_AVX512=OFF", "-DGGML_AVX512_VBMI=OFF", "-DGGML_AVX512_VNNI=OFF",
-                     "-DGGML_AVX512_BF16=OFF", "-DGGML_AVX_VNNI=OFF"):
+                     "-DGGML_AVX512_BF16=OFF", "-DGGML_AVX_VNNI=OFF", "-DLLAMA_OPENSSL=OFF"):
             self.assertIn(flag, s)
         self.assertIn("glimmer-v040-1m-concurrency-sm86.patch", s)
         self.assertIn("common\\parsers\\muse.cpp", s)

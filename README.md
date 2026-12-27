@@ -27,7 +27,7 @@
 > [!IMPORTANT]
 > **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.3.0`)**
 >
-> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`98 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.0`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
+> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`98 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.1`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
 > Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that routes repository reads, edits, and test runs to the local 3090.
 
@@ -111,17 +111,21 @@ The current binaries carry the same W8A8 prefill and speculative decode kernels 
 
 ## Quickstart
 
-### Option 1: Prebuilt Windows binaries (`v0.8.0`, CI-attested, portable AVX2)
+### Option 1: Prebuilt Windows binaries (`v0.8.1`, CI-attested, portable AVX2)
 
-Tagged releases are built from source on GitHub Actions (`windows-2022`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v4`).
-Download the release archive from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), verify provenance with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`, extract into the repo root, and run:
+Tagged releases are built from source on GitHub Actions (`windows-2022`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v4`). Each release is split like [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge):
+
+- `glimmer-turbo-win-v0.8.1-cu131-sm86.zip` (~66 MB): `llama-server.exe`, `llama-perplexity.exe`, all `llama.cpp`/`ggml` DLLs, and docs.
+- `cuda131-runtime-dlls-win-x64.zip` (~404 MB, optional): `cublas64_13.dll`, `cublasLt64_13.dll`, and `cudart64_13.dll` for machines without CUDA Toolkit 13.1 installed (same runtime pack layout as Glimmer Forge).
+
+Download both archives from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), verify provenance with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`, extract them into `llama.cpp\build\bin` (create the folder if needed) so `llama-server.exe` sits beside the DLLs, and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -SkipBuild
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-Requires CUDA Toolkit 12.8+ (`13.1` tested). `start.ps1` copies `cublas64_*`, `cublasLt64_*`, and `cudart64_*` beside `llama-server.exe` when missing.
+Requires a CUDA 13.1-capable NVIDIA driver. The prebuilt binaries are built with `-DLLAMA_OPENSSL=OFF`, so no separate OpenSSL DLLs are needed. `start.ps1` copies `cublas64_*`, `cublasLt64_*`, and `cudart64_*` beside `llama-server.exe` from an installed CUDA Toolkit when the optional runtime pack was not extracted.
 
 ### Option 2: Build from source (Windows 11)
 
@@ -132,7 +136,7 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 15 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
+`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 15 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
 
 ### Option 3 - Linux (experimental)
 
@@ -203,6 +207,7 @@ Release history is in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [results/MANIFEST
 - Verified on Windows 11 with one RTX 3090 24 GB (`sm_86`), CUDA 13.1, and MSVC 19.44. Linux GPU execution is unverified.
 - `1m` uses `q4_1` global KV with `q8_0` SWA; `2m` uses `q4_1` for both and keeps `token_embd` in host RAM. Full `q8_0` global KV at 1M does not fit in 24 GB VRAM.
 - `llama-server` and the optional proxy bind `127.0.0.1` without authentication. Place behind an authenticating reverse proxy before exposing beyond localhost.
+- Prebuilt binaries set `-DLLAMA_OPENSSL=OFF` to avoid undeclared OpenSSL runtime DLLs; local serving and HTTP model downloads are unaffected, but `llama.cpp` HTTPS client features are disabled.
 - `bench/eval_suite.py` executes model-generated code without a sandbox; run it only in a disposable environment.
 
 ## License
