@@ -19,6 +19,11 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-2022
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_MAXSIZE: 2G
+      CCACHE_COMPILERCHECK: content
     steps:
       - uses: actions/checkout@v7
 
@@ -26,18 +31,83 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install CUDA Toolkit 13.1
+      - name: Restore compiler cache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ runner.os }}-${{ hashFiles('scripts/build.ps1', 'patches/*.patch') }}
+          restore-keys: |
+            ccache-${{ runner.os }}-
+
+      - name: Install ccache 4.12.1
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'ccache-bin'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $version = '4.12.1'
+          $folder = "ccache-$version-windows-x86_64"
+          $zip = Join-Path $env:RUNNER_TEMP "$folder.zip"
+          $url = "https://github.com/ccache/ccache/releases/download/v$version/$folder.zip"
+          $expected = '98AEA520D66905B8BA7A8E648A4CC0CA941D5E119D441F1E879A4A9045BF18F6'
+          Invoke-WebRequest -Uri $url -UseBasicParsing -OutFile $zip -MaximumRetryCount 3
+          $got = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+          if ($got -ne $expected) { throw "ccache zip SHA-256 mismatch: expected $expected got $got" }
+          Expand-Archive -LiteralPath $zip -DestinationPath $env:RUNNER_TEMP -Force
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP "$folder\ccache.exe") -Destination $dir -Force
+          $dir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & (Join-Path $dir 'ccache.exe') --version
+
+      - name: Install CUDA Toolkit 13.1 (compiler + runtime subpackages)
         uses: Jimver/cuda-toolkit@v0.2.36
         with:
           cuda: '13.1.0'
           method: 'network'
+          sub-packages: '["nvcc","crt","nvvm","thrust","cudart","cublas","cublas_dev"]'
+
+      - name: Verify CUDA 13.1 subpackages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = $env:CUDA_PATH
+          if (-not $root) { throw 'CUDA_PATH is not set' }
+          foreach ($rel in @(
+            'bin\nvcc.exe',
+            'include\crt\host_config.h',
+            'nvvm\bin\cicc.exe',
+            'nvvm\libdevice\libdevice.10.bc',
+            'include\cccl\cub\block\block_scan.cuh',
+            'lib\x64\cublas.lib',
+            'lib\x64\cublasLt.lib'
+          )) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $rel))) {
+              throw "CUDA 13.1 subpackage component missing: $rel"
+            }
+          }
+          $dllDir = Join-Path $root 'bin\x64'
+          if (-not (Test-Path -LiteralPath $dllDir)) { $dllDir = Join-Path $root 'bin' }
+          foreach ($dll in @('cublas64_13.dll', 'cublasLt64_13.dll', 'cudart64_13.dll')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $dllDir $dll))) {
+              throw "CUDA 13.1 runtime DLL missing after install: $dll"
+            }
+          }
+          nvcc --version
 
       - name: Build patched llama-server (Windows CUDA sm_86, portable AVX2)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          & ccache --zero-stats
           & scripts/build.ps1 -Arch 86 -ForceReextract
           if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed with exit code $LASTEXITCODE" }
+
+      - name: Compiler cache stats
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-Command ccache.exe -ErrorAction SilentlyContinue) {
+            ccache --show-stats
+          }
 
       - name: Package split archives and checksums
         shell: pwsh

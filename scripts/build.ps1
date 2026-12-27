@@ -329,6 +329,13 @@ foreach ($name in $expectedCuda.Keys) {
 New-Item -ItemType Directory -Force $BuildDir | Out-Null
 $bat = Join-Path $BuildDir 'build-win.bat'
 $log = Join-Path $BuildDir 'build.log'
+$ccacheArgs = ''
+$ccache = Get-Command ccache.exe -ErrorAction SilentlyContinue
+if ($ccache) {
+    $cc = $ccache.Source
+    $ccacheArgs = " -DCMAKE_C_COMPILER_LAUNCHER=`"$cc`" -DCMAKE_CXX_COMPILER_LAUNCHER=`"$cc`" -DCMAKE_CUDA_COMPILER_LAUNCHER=`"$cc`""
+    Write-Host "[build] compiler cache: $cc"
+}
 $batBody = @"
 @echo off
 call "$($vs.VcVars)"
@@ -343,7 +350,7 @@ rem Explicit LLAMA_OPENSSL=OFF: GitHub runners have OpenSSL 3 dev files installe
 rem ON links libssl-3-x64.dll/libcrypto-3-x64.dll that are not part of a stock Windows install.
 rem The local server and model download scripts do not use HTTPS, and disabling it keeps the
 rem release self-contained (no undeclared OpenSSL runtime DLLs; issue #14).
-"$($vs.CMake)" -S "$Source" -B "$BuildDir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX_VNNI=OFF -DLLAMA_OPENSSL=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=$Arch -DCMAKE_CUDA_COMPILER="$CudaHome\bin\nvcc.exe"
+"$($vs.CMake)" -S "$Source" -B "$BuildDir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX_VNNI=OFF -DLLAMA_OPENSSL=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=$Arch -DCMAKE_CUDA_COMPILER="$CudaHome\bin\nvcc.exe"$ccacheArgs
 if errorlevel 1 exit /b 1
 "$($vs.CMake)" --build "$BuildDir" --target llama-server ggml-cuda llama-perplexity -j $Jobs
 if errorlevel 1 exit /b 1
