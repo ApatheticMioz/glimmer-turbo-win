@@ -183,7 +183,9 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Checksums
 
-Verified release artifacts (`glimmer-turbo-win-cu131-sm86.zip`, `65,564,224` B, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`):
+CI-attested `v0.8.0` release archive: `glimmer-turbo-win-v0.8.0-cu131-sm86.zip` (`469,430,906` B, SHA-256 `b1096e344376b1142e35ae99e9351f12bc00f2641a74d5de998559eb6c5c5010`, plus `SHA256SUMS.txt` on the [v0.8.0 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.0)).
+
+Historical `v0.7.3` reference binary digests (retained for evidence lineage in `results/MANIFEST.json`):
 
 | File | Bytes | SHA-256 |
 |---|---:|---|

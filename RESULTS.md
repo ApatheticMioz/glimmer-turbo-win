@@ -7,6 +7,11 @@ undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 3
 unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
 Linux VM** and are strictly separated below.
 
+## v0.8.0 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch release)
+
+**Release asset:** `glimmer-turbo-win-v0.8.0-cu131-sm86.zip` (`469,430,906 B`, SHA-256 `b1096e344376b1142e35ae99e9351f12bc00f2641a74d5de998559eb6c5c5010`, GitHub Actions `windows-2022` with `actions/attest-build-provenance@v4`).
+**Key changes:** Expands the audited patch chain on pinned `llama.cpp@e922afc6` to 15 patches (`glimmer-v080-kv-rows-f16.patch`, `glimmer-v080-mmq-requant-q8.patch`, `glimmer-v080-dflash-sched-fix.patch`, `glimmer-v080-spec-adapt.patch`), unifying PR `#12` + PR `#13` under `GLIMMER_SPEC_ADAPT_*` with `GLIMMER_HIDRAFT=1` and `--spec-type draft-dflash` support; portable `sm_86` build (`327/327`, `0` AVX-512 `zmm`); live RTX 3090 GPU smoke-verified (`[ADAPT-DFLASH] startup=ENABLED`, `0` graph reallocs, `0` CUDA errors).
+
 ## v0.7.3 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
 
 **Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.3.zip`, `65,564,224 B`, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`).

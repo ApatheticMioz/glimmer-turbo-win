@@ -33,10 +33,10 @@ EXPECTED = {
 }
 EXPECTED_RELEASE = {
     "release": "v0.8.0",
-    "asset": "glimmer-turbo-win-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.4.zip",
-    "bytes": 65564224,
-    "sha256": "239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101",
+    "asset": "glimmer-turbo-win-v0.8.0-cu131-sm86.zip",
+    "local_file": "glimmer-turbo-win-v0.8.0-cu131-sm86.zip",
+    "bytes": 469430906,
+    "sha256": "b1096e344376b1142e35ae99e9351f12bc00f2641a74d5de998559eb6c5c5010",
 }
 EXPECTED_BINARIES = {
     "ggml-base.dll": (748544, "c175a0757f7dc7a671d11102d89bf54e2d3b6dae5c3e06793675bfc3a00923f5"),
