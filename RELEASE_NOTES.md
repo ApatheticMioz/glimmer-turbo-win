@@ -1,3 +1,30 @@
+# glimmer-turbo-win v0.8.0 Release Notes
+
+Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) CI-attested release expanding the audited patch chain from 12 to **15 patches**, porting key upstream CUDA/DFlash fixes, root-causing and fixing the `sched_slot_swap` async CUDA crash, and unifying PR #12 (`@sypher01`) + PR #13 (`@lucasezer`) under `GLIMMER_SPEC_ADAPT_*` with `GLIMMER_HIDRAFT=1` compatibility.
+
+## Highlights
+
+- **Per-Row F16 KV Dequantization (`patches/glimmer-v080-kv-rows-f16.patch`, patch #12):**
+  - Ports upstream `llama.cpp` PR #35113 for `q4_1`/`q5_0`/`q5_1`/`bf16` KV rows instead of full-cache conversion per decode token.
+- **MMQ `Q8_0` Upcasts (`patches/glimmer-v080-mmq-requant-q8.patch`, patch #13):**
+  - Ports upstream `llama.cpp` PRs #35103 (`q2_k`), #35144 (`q3_k`), #35243 (`iq2_xs`), and #35307 (`iq2_s`) re-quantization to `q8_0` on load.
+- **DFlash Target Feature Gather & `sched_slot_swap` Root-Cause Fix (`patches/glimmer-v080-dflash-sched-fix.patch`, patch #14):**
+  - Ports upstream `llama.cpp` PR #35642 (target-device DFlash feature gather) and adapts PR #35740 to properly synchronize `sched_last_used` before switching child schedulers sharing `ggml_gallocr_buf_pool`, plus syncing all `sched_slots` in `sched_sync_family()` / `sched_release_family()`. Fixes the asymmetric-width `ggml_backend_cuda_buffer_set_tensor` crash without bypassing `sched_slot_swap`.
+- **Unified `GLIMMER_SPEC_ADAPT_*` Controller (`patches/glimmer-v080-spec-adapt.patch`, patch #15, thanks `@sypher01` & `@lucasezer`!):**
+  - Combines PR #12's wall-clock µs/token calibration ladder (`GLIMMER_SPEC_ADAPT_DFLASH=1`, `FULL -> 7 -> 3 -> 1 -> PAUSED`) with PR #13's uniform-K batch rule (`GLIMMER_SPEC_ADAPT_K=2..4`).
+  - Removes PR #12's `GLIMMER_HIDRAFT=0` blocker (paused turns keep draft KV and the HiDraft host page store synchronized) and supports both `--spec-type draft-dflash` (our `start.ps1` default) and `draft-dflash2`.
+- **Hygiene Gate Hardening:** added automated `patch-count` consistency check across `AGENTS.md`, `patches/CONTEXT.md`, and `patches/*.patch` (`tests/test_hygiene_patch_count.py`, `44/44` tests).
+
+## Verification (v0.8.0, Windows 11, RTX 3090 24 GB, `262.5 W`)
+
+- Fresh 15-patch apply on clean `e922afc6` tarball (`--whitespace=error-all`), all 11 locked CUDA hashes preserved.
+- Portable `sm_86` build (`-DGGML_NATIVE=OFF -DGGML_AVX512=OFF`): `327/327` targets linked, `0` AVX-512 `zmm` instructions in `ggml-cpu.dll`.
+- Standalone C++ controller test (`tests/test-adaptive-dflash.cpp`): `adaptive OK`.
+- Live RTX 3090 GPU smoke test (`-np 2 --kv-unified --spec-type draft-dflash`, `GLIMMER_SPEC_ADAPT_DFLASH=1`, `GLIMMER_SPEC_ADAPT_K=2`, `GLIMMER_HIDRAFT=1`): `[ADAPT-DFLASH] startup=ENABLED`, `HiDraft host page store active`, concurrent prose (`78.5 tok/s`, `mode=FULL`) + code (`74.7 tok/s`, `mode=REDUCED`) HTTP 200, `0` graph reallocs, `0` CUDA errors.
+- `python -I -m unittest discover -s tests -v`: `44/44` passed; `python -I scripts/check_hygiene.py`: `hygiene: OK` (`public-docs: OK`, `patch-count: OK`).
+
+---
+
 # glimmer-turbo-win v0.7.5 Release Notes
 
 Pinned `llama.cpp` (`e922afc6`) Windows 11 (`sm_86`) CI-attested release expanding the audited patch chain from 10 to **12 patches** (integrating contributor PRs #11 and #13) and adding GitHub Actions build-provenance attestation.
