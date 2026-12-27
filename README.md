@@ -180,14 +180,14 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 | `bench/` | `production_gate.py` (deterministic `cache_prompt: false` SSE parity), `roofline.py` (`roofline/2.0`), eval suites |
 | `proofs/` | CPU-only kernel proofs (`verify_kernel_proofs.py`, `verify_cascade_lse.py`, `verify_q4u_wht256.py`, `verify_u4_p2_p1.py`, `verify_ze_suffix.py`) |
 | `results/` | Sanitized JSON evidence, `MANIFEST.json`, historical logs, rejected experiments |
-| `tests/` | Repo validation suite (`python -m unittest discover -s tests -v`, `44/44` passing) |
+| `tests/` | Repo validation suite (`python -m unittest discover -s tests -v`, `45/45` passing) |
 | `config/` & `proxy/` | Chat compatibility templates and optional OpenAI/Anthropic proxy |
 
 ---
 
 ## Checksums
 
-CI-attested `v0.8.0` release archive: `glimmer-turbo-win-v0.8.0-cu131-sm86.zip` (`469,430,906` B, SHA-256 `b1096e344376b1142e35ae99e9351f12bc00f2641a74d5de998559eb6c5c5010`, plus `SHA256SUMS.txt` on the [v0.8.0 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.0)).
+CI-attested `v0.8.1` release assets: slim `glimmer-turbo-win-v0.8.1-cu131-sm86.zip` (`65,488,767` B, SHA-256 `8b08b1d81f23e692f59830eff21d3c540e6f224108086b2a86280b6d23371765`) and optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915` B, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, byte-identical to the Glimmer Forge `v0.3.0` runtime pack), plus `SHA256SUMS.txt` on the [v0.8.1 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.1).
 
 Historical `v0.7.3` reference binary digests (retained for evidence lineage in `results/MANIFEST.json`):
 

@@ -32,11 +32,15 @@ EXPECTED = {
     "patches/glimmer-v080-spec-adapt.patch": "67894e00c833e4abe97bd338ac1d3833a63ab7f22c4cce661a17fe8240091821",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.8.0",
-    "asset": "glimmer-turbo-win-v0.8.0-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-v0.8.0-cu131-sm86.zip",
-    "bytes": 469430906,
-    "sha256": "b1096e344376b1142e35ae99e9351f12bc00f2641a74d5de998559eb6c5c5010",
+    "release": "v0.8.1",
+    "asset": "glimmer-turbo-win-v0.8.1-cu131-sm86.zip",
+    "local_file": "glimmer-turbo-win-v0.8.1-cu131-sm86.zip",
+    "bytes": 65488767,
+    "sha256": "8b08b1d81f23e692f59830eff21d3c540e6f224108086b2a86280b6d23371765",
+    "runtime_asset": "cuda131-runtime-dlls-win-x64.zip",
+    "runtime_local_file": "cuda131-runtime-dlls-win-x64.zip",
+    "runtime_bytes": 403887915,
+    "runtime_sha256": "3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33",
 }
 EXPECTED_BINARIES = {
     "ggml-base.dll": (748544, "c175a0757f7dc7a671d11102d89bf54e2d3b6dae5c3e06793675bfc3a00923f5"),

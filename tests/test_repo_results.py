@@ -26,6 +26,9 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(m["binary_asset_file"], EXPECTED_RELEASE["local_file"])
         self.assertEqual(m["binary_asset_sha256"], EXPECTED_RELEASE["sha256"])
         self.assertEqual(m["binary_asset_bytes"], EXPECTED_RELEASE["bytes"])
+        self.assertEqual(m["runtime_asset_file"], EXPECTED_RELEASE["runtime_local_file"])
+        self.assertEqual(m["runtime_asset_sha256"], EXPECTED_RELEASE["runtime_sha256"])
+        self.assertEqual(m["runtime_asset_bytes"], EXPECTED_RELEASE["runtime_bytes"])
         self.assertEqual(set(m["binaries"].keys()), set(EXPECTED_BINARIES))
         for name, (size, sha) in EXPECTED_BINARIES.items():
             self.assertEqual(m["binaries"][name]["bytes"], size, name)

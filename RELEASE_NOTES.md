@@ -2,6 +2,8 @@
 
 Hotfix for [#14](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/14): the `v0.8.0` prebuilt zip failed to start with `0xc0000135` on machines without OpenSSL 3.x because the GitHub Actions runner had OpenSSL dev files and `llama.cpp`'s default `LLAMA_OPENSSL=ON` linked `libssl-3-x64.dll` and `libcrypto-3-x64.dll`, which were not packaged.
 
+**Release assets:** slim `glimmer-turbo-win-v0.8.1-cu131-sm86.zip` (`65,488,767 B`, SHA-256 `8b08b1d81f23e692f59830eff21d3c540e6f224108086b2a86280b6d23371765`) and optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915 B`, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, byte-identical to the Glimmer Forge `v0.3.0` runtime pack), with `SHA256SUMS.txt` and build-provenance attestations.
+
 ## Highlights
 
 - **Self-Contained Build (`scripts/build.ps1`, `scripts/build.sh`)** configure with `-DLLAMA_OPENSSL=OFF` so prebuilt binaries no longer depend on `libssl-3-x64.dll` / `libcrypto-3-x64.dll`.
