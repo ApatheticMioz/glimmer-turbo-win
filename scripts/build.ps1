@@ -361,7 +361,10 @@ Write-Host "[build] compiling llama-server, ggml-cuda, llama-perplexity (log: $l
 & cmd.exe /d /c "`"$bat`" > `"$log`" 2>&1"
 $rc = $LASTEXITCODE
 if ($rc -ne 0) {
-    Write-Host '[build] FAILED; last log lines:'
+    Write-Host '[build] FAILED; matching error lines:'
+    Select-String -LiteralPath $log -Pattern 'error|FAILED|fatal|Exception|not found|No such file' -CaseSensitive:$false |
+        Select-Object -Last 30 | ForEach-Object { Write-Host $_.Line }
+    Write-Host '[build] last 40 log lines:'
     Get-Content $log -Tail 40
     throw "build failed with exit code $rc"
 }
