@@ -29,7 +29,7 @@ EXPECTED = {
     "patches/glimmer-v080-kv-rows-f16.patch": "f660c28443f39f9e7a9f03990159b64fe6599e1f6d465ee802ae13fd7121306e",
     "patches/glimmer-v080-mmq-requant-q8.patch": "654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1",
     "patches/glimmer-v080-dflash-sched-fix.patch": "5b3d9d3dba7ad10e2acf9d12f89462af13396f79c7e01be05851dcb68965b43a",
-    "patches/glimmer-v080-spec-adapt.patch": "35ee5207e1303059ab9c41107674d85325754422abb4a2df9cc4e0aa5e8cb1b2",
+    "patches/glimmer-v080-spec-adapt.patch": "67894e00c833e4abe97bd338ac1d3833a63ab7f22c4cce661a17fe8240091821",
 }
 EXPECTED_RELEASE = {
     "release": "v0.7.5",

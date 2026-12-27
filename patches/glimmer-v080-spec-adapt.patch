@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..66d7e51
 --- /dev/null
 +++ b/tests/test-adaptive-dflash.cpp
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,144 @@
 +#include "adaptive-dflash.h"
 +#include <cstdio>
 +#include <vector>
@@ -30,6 +30,10 @@ index 0000000..66d7e51
 +    CHECK(!a.enabled && !a.cap() && !a.paused() && !a.switches);
 +    CHECK(a.only_dflash2(std::vector<int>{0,1}, 0, 1));
 +    CHECK(!a.only_dflash2(std::vector<int>{1,2}, 0, 1));
++    CHECK(a.only_dflash2(std::vector<int>{0,1}, 0, 1, 2));
++    CHECK(a.only_dflash2(std::vector<int>{0,2}, 0, 1, 2));
++    CHECK(a.only_dflash2(std::vector<int>{0,1,2}, 0, 1, 2));
++    CHECK(!a.only_dflash2(std::vector<int>{0,1,3}, 0, 1, 2));
 +    a.enabled = true;
 +    for (int i = 0; i < 8; ++i) step(1, 10000);
 +    CHECK(a.paused());
@@ -149,7 +153,7 @@ new file mode 100644
 index 0000000..209140a
 --- /dev/null
 +++ b/tools/server/adaptive-dflash.h
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,239 @@
 +#pragma once
 +#include <algorithm>
 +#include <cstdint>
@@ -218,6 +222,13 @@ index 0000000..209140a
 +    static bool only_dflash2(const Types & types, Type none, Type dflash2) {
 +        return std::find(types.begin(), types.end(), dflash2) != types.end() &&
 +            std::all_of(types.begin(), types.end(), [=](Type t){return t == none || t == dflash2;});
++    }
++
++    template<typename Types, typename Type>
++    static bool only_dflash2(const Types & types, Type none, Type dflash, Type dflash2) {
++        const bool has = std::find(types.begin(), types.end(), dflash) != types.end() ||
++            std::find(types.begin(), types.end(), dflash2) != types.end();
++        return has && std::all_of(types.begin(), types.end(), [=](Type t){return t == none || t == dflash || t == dflash2;});
 +    }
 +
 +    static bool requested() {
@@ -499,7 +510,7 @@ index bb801ba..5d3c7e3 100644
 +        // the HiDraft host page store stays synchronized, and HiDraft auto-disables on B>=2.
 +        return (slots.size() == 1 || pair_ok) &&
 +            params_base.speculative.draft.n_min <= 1 &&
-+            adaptive_dflash::only_dflash2(types, COMMON_SPECULATIVE_TYPE_NONE, COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH2);
++            adaptive_dflash::only_dflash2(types, COMMON_SPECULATIVE_TYPE_NONE, COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH, COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH2);
 +    }
 +
      // number of sequences the draft context and the speculative state are sized for:
