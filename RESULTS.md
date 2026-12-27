@@ -1,4 +1,4 @@
-# Measured Results — RTX 3090 24 GB, Windows 11 Native (v0.6.0 + Historical Archive)
+# Measured Results - RTX 3090 24 GB, Windows 11 Native (v0.8.1 + Historical Archive)
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
 MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. All native Windows speed

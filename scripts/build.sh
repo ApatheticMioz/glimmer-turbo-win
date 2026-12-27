@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native Linux build of glimmer-turbo v0.7.0 (llama.cpp pinned commit + v0.7.0 patch chain).
+# Native Linux build of glimmer-turbo (llama.cpp pinned commit + 15-patch chain).
 #
 # Requires: Linux x86_64, an NVIDIA GPU with compute capability 8.0+ (RTX 3090 tested on
 # Windows; Linux is still experimental), a recent NVIDIA driver and CUDA toolkit (12.8+,
@@ -85,7 +85,7 @@ usage() {
 Usage: scripts/build.sh [--force] [--jobs N] [--cuda-home DIR] [--nvcc PATH]
                         [--arch 86] [--build-dir DIR] [--source-dir DIR]
 
-Fetches pinned llama.cpp e922afc6, verifies and applies the v0.7.0 patch chain,
+Fetches pinned llama.cpp e922afc6, verifies and applies the 15-patch chain,
 checks patched CUDA source hashes, and compiles llama-server + llama-perplexity
 with CUDA for the given architecture (default: detected GPU, else 86).
 
@@ -248,7 +248,7 @@ if ((need_extract)); then
     mkdir -p "$(dirname -- "$BUILD_DIR")"
     mv "$preserve_build" "$BUILD_DIR"
   fi
-  echo "[build] patched source ready and byte-identical to the Windows v0.7.0 tree"
+  echo "[build] patched source ready and byte-identical to the Windows tree"
 else
   echo "[build] patched source already present; verifying hashes..."
   verify_patched_source "$SOURCE"

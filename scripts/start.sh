@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Launch glimmer-turbo v0.6.0+ on Linux with Meta's recommended sampling
+# Launch glimmer-turbo on Linux with Meta's recommended sampling
 # (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0), GPU VRAM-swap vision
-# (--mmproj-vram-swap; pass --cpu-vision for --no-mmproj-offload), and the v0.6.0
+# (--mmproj-vram-swap; pass --cpu-vision for --no-mmproj-offload), and the
 # kernel/runtime defaults from scripts/start.ps1.
 #
 # Canonical 3-profile alignment (same models as glimmer-forge profiles):
@@ -256,7 +256,7 @@ if ((!SkipGuard)); then
   done
 fi
 
-# v0.6.0 kernel/runtime env defaults (existing env values win).
+# Kernel/runtime env defaults (existing env values win).
 : "${GLIMMER_Q8_ATTN:=1}"
 : "${GLIMMER_Q8_SWA_PREFILL:=1}"
 : "${GLIMMER_MASK_FREE:=1}"

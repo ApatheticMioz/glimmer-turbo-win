@@ -1,8 +1,8 @@
 #requires -Version 5.1
 <#
-  Launch glimmer-turbo v0.7.2 on Windows with Meta's recommended sampling
+  Launch glimmer-turbo on Windows with Meta's recommended sampling
   (temperature 1.0, top_p 0.95, top_k 64, min_p 0.0), GPU VRAM-swap vision
-  (--mmproj-vram-swap; pass -CpuVision for --no-mmproj-offload), and the v0.6.0
+  (--mmproj-vram-swap; pass -CpuVision for --no-mmproj-offload), and the
   lossless kernels: W8A8 prefill (WHT-256 paired 48-reg dequant + fused SwiGLU->down),
   HiDraft (2 GiB pinned host), Mask-Free Tree Attention, ZE + SuffixDrafterV5 M=32,
   Cascade S1 + Swarm prompt sharing, Sarathi chunked prefill (--prefill-batch-size 1024),
@@ -182,7 +182,7 @@ if (-not $SkipGuard) {
     }
 }
 
-# v0.6.0 kernel/runtime env defaults (existing env values win; Win11-friendly 2+2 GiB pinned RAM).
+# Kernel/runtime env defaults (existing env values win; Win11-friendly 2+2 GiB pinned RAM).
 $env:GLIMMER_Q8_ATTN = if ($env:GLIMMER_Q8_ATTN) { $env:GLIMMER_Q8_ATTN } else { '1' }
 $env:GLIMMER_Q8_SWA_PREFILL = if ($env:GLIMMER_Q8_SWA_PREFILL) { $env:GLIMMER_Q8_SWA_PREFILL } else { '1' }
 $env:GLIMMER_MASK_FREE = if ($env:GLIMMER_MASK_FREE) { $env:GLIMMER_MASK_FREE } else { '1' }
