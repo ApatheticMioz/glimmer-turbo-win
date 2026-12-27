@@ -41,6 +41,10 @@ DIVIDER_CHECK_FILES = {"README.md", "RELEASE_NOTES.md"}
 SKIP_CONTEXT_DIRS = {".git", "llama.cpp"}
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+# Chain-table rows in patches/CONTEXT.md: ``| N | `file.patch` | `sha256` |``
+PATCH_CHAIN_ROW_RE = re.compile(r"^\|\s*(\d+)\s*\|\s*`([^`]+\.patch)`\s*\|\s*`([0-9a-f]{64})`\s*\|", re.MULTILINE)
+# Patch-count statements such as ``12 audited patches`` / ``12 patches``.
+PATCH_COUNT_RE = re.compile(r"(?<!\d)(\d+)\s+(?:audited\s+)?patches\b", re.IGNORECASE)
 # Two or more ``-`` cells separated by ``|`` (e.g. ``---|---|``).
 DIVIDER_RE = re.compile(r"^\s*\|?\s*:?-+\s*(?:\|\s*:?-+\s*)+\|?\s*$")
 IGNORED_LINK_PREFIXES = ("http://", "https://", "#", "mailto:")
@@ -159,6 +163,36 @@ def check_public_docs(root: Path) -> list[str]:
     return errors
 
 
+def check_patch_count_consistency(root: Path) -> list[str]:
+    """Return patch-count consistency errors; empty list means all agree.
+
+    The count stated in ``AGENTS.md``, the numbered chain table in
+    ``patches/CONTEXT.md``, and the ``*.patch`` files on disk must all
+    describe the same set of patches.
+    """
+    errors: list[str] = []
+    disk = sorted(p.name for p in (root / "patches").glob("*.patch")) if (root / "patches").is_dir() else []
+    agents_path = root / "AGENTS.md"
+    if not agents_path.is_file():
+        errors.append("AGENTS.md: missing")
+    else:
+        for match in PATCH_COUNT_RE.finditer(agents_path.read_text(encoding="utf-8", errors="replace")):
+            if int(match.group(1)) != len(disk):
+                errors.append(f"AGENTS.md: states {match.group(1)} patches, but {len(disk)} *.patch files on disk")
+    context_path = root / "patches" / "CONTEXT.md"
+    if not context_path.is_file():
+        errors.append("patches/CONTEXT.md: missing")
+    else:
+        rows = PATCH_CHAIN_ROW_RE.findall(context_path.read_text(encoding="utf-8", errors="replace"))
+        numbers = [int(n) for n, _name, _sha in rows]
+        if numbers != list(range(1, len(rows) + 1)):
+            errors.append(f"patches/CONTEXT.md: chain numbers {numbers} are not sequential from 1")
+        listed = sorted(name for _n, name, _sha in rows)
+        if listed != disk:
+            errors.append(f"patches/CONTEXT.md: chain lists {listed}, but {len(disk)} *.patch files on disk: {disk}")
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -214,11 +248,22 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("public-docs: OK")
 
+    patch_count_errors = check_patch_count_consistency(root)
+    print(f"patch-count: checked AGENTS.md, patches/CONTEXT.md, patches/*.patch")
+    for error in patch_count_errors:
+        print(f"  {error}")
+    if patch_count_errors:
+        print(f"patch-count: FAIL ({len(patch_count_errors)} error(s))")
+    else:
+        print("patch-count: OK")
     if unwaived_hard:
         print("hygiene: FAIL (unwaived files over hard-fail threshold)")
         return 1
     if public_errors:
         print("hygiene: FAIL (public-docs errors)")
+        return 1
+    if patch_count_errors:
+        print("hygiene: FAIL (patch-count errors)")
         return 1
     print("hygiene: OK")
     return 0

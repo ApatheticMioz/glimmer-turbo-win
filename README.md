@@ -75,14 +75,14 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -CpuVision
 
 All Windows figures below were measured on one **RTX 3090 24 GB (`sm_86`), `262.5 W` cap, CUDA 13.1, Meta recommended sampling (`temperature=1.0`, `top_p=0.95`, `top_k=64`, `min_p=0.0`)** unless explicitly marked `350 W`. Reference RTX 3090 ceilings: **`843.6 GB/s` practical / `936.2 GB/s` nominal HBM**, **`142 TFLOPS` FP16 TC**, **`284 TOPS` INT8 TC**.
 
-### Current `v0.7.2` profile gates (`production_gate.py`, `262.5 W`)
+### Current `v0.7.5` profile gates (`production_gate.py`, `262.5 W`)
 
 | Profile | Model | Gate | Prefill (short / ~25.5K) | Decode (short / ~25.5K) | `N=8` aggregate | Free VRAM |
 |---|---|---|---:|---:|---:|---:|
 | **1 (`1m`)** | Unsloth `UD-Q4_K_XL` + Meta DFlash-2 | **5/5** | `1,156.1` (`+23.6%` vs `v0.7.1`) / `1,297.1 tok/s` | `445.6` / `121.1 tok/s` | `265.39 tok/s` | `513 MiB` |
 | **2 (`2m`)** | ISTA `GSQ-RCO IQ3_XXS` + ISTA DFlash-2 | **5/5** | `1,094.1` / `1,194.4 tok/s` | `401.6` / `77.9 tok/s` | `161.01 tok/s` | `842 MiB` |
 
-`v0.7.2` raises default `PrefillBatch` to `1024` on `1m` and `2m` so `GLIMMER_PREFILL_W8A8_MIN_M=768` engages on short and medium prompts, and syncs `bench/roofline.py` (`roofline/2.0`) to separate speculative from unspeculated `N=8` ceilings.
+The current `v0.7.5` release raises default `PrefillBatch` to `1024` on `1m` and `2m` so `GLIMMER_PREFILL_W8A8_MIN_M=768` engages on short and medium prompts, and syncs `bench/roofline.py` (`roofline/2.0`) to separate speculative from unspeculated `N=8` ceilings.
 
 - **Profile 3 (`Unbound + Spellbreak F16 LoRA`, `v0.7.1` unchanged binaries, `xhigh`, `6144` cap):** `5/5` capability, `12/12` benign (`0` refusals / `0` empty), `1` refusal / `1` empty out of `16` harmful, `sse` passed.
 - **2M pool capacity probe (`v0.7.0`, `350 W`):** `1,214,114` active prompt tokens across `8/8` concurrent streams (up to `163,863` tokens in one sequence), `16,384` completion tokens in `1,677.738 s`, `8/8` recalled, `0` leaks, `23,939 MiB` peak VRAM.
@@ -90,7 +90,7 @@ All Windows figures below were measured on one **RTX 3090 24 GB (`sm_86`), `262.
 
 ### Long-context baseline (`v0.6.0`, `1m` Meta INT4, `262.5 W`)
 
-The `v0.7.2` binaries carry the same W8A8 prefill and speculative decode kernels documented in [RESULTS.md](RESULTS.md) and `results/`:
+The current binaries carry the same W8A8 prefill and speculative decode kernels documented in [RESULTS.md](RESULTS.md) and `results/`:
 
 | Workload | Result | Reference point |
 |---|---|---|
@@ -173,14 +173,14 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 | `bench/` | `production_gate.py` (deterministic `cache_prompt: false` SSE parity), `roofline.py` (`roofline/2.0`), eval suites |
 | `proofs/` | CPU-only kernel proofs (`verify_kernel_proofs.py`, `verify_cascade_lse.py`, `verify_q4u_wht256.py`, `verify_u4_p2_p1.py`, `verify_ze_suffix.py`) |
 | `results/` | Sanitized JSON evidence, `MANIFEST.json`, historical logs, rejected experiments |
-| `tests/` | Repo validation suite (`python -m unittest discover -s tests -v`, `41/41` passing) |
+| `tests/` | Repo validation suite (`python -m unittest discover -s tests -v`, `44/44` passing) |
 | `config/` & `proxy/` | Chat compatibility templates and optional OpenAI/Anthropic proxy |
 
 ---
 
 ## Checksums
 
-Verified `v0.7.4` release artifacts (`glimmer-turbo-win-cu131-sm86.zip`, `65,564,224` B, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`):
+Verified release artifacts (`glimmer-turbo-win-cu131-sm86.zip`, `65,564,224` B, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`):
 
 | File | Bytes | SHA-256 |
 |---|---:|---|

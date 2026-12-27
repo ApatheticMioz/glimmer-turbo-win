@@ -29,7 +29,7 @@ EXPECTED = {
     "patches/glimmer-adaptive-k.patch": "4fec9dcbf69eed2efd0ee39c891d031b6ad363ee1448d25c43c70c878c9578e6",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.7.4",
+    "release": "v0.7.5",
     "asset": "glimmer-turbo-win-cu131-sm86.zip",
     "local_file": "glimmer-turbo-win-cu131-sm86-v0.7.4.zip",
     "bytes": 65564224,
