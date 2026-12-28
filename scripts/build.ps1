@@ -285,7 +285,8 @@ if (-not $specAdaptMarker) {
     & git -C $Source apply --whitespace=error-all $SpecAdaptPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v080-spec-adapt.patch failed to apply' }
 }
-if (-not (Select-String -LiteralPath (Join-Path $Source 'ggml\src\ggml-cuda\glimmer-prefill-w8a8.cu') -Pattern 'GLIMMER_W8A8_DIRECT_PACK' -Quiet)) {
+& git -C $Source apply --reverse --check --quiet $W8a8DirectPackPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
     Write-Host '[build] applying glimmer-w8a8-direct-pack.patch...'
     & git -C $Source apply --whitespace=error-all $W8a8DirectPackPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-w8a8-direct-pack.patch failed to apply' }

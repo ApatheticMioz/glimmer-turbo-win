@@ -228,7 +228,7 @@ if ((need_extract)); then
   echo "[build] applying ${#PATCH_FILES[@]} patches..."
   for p in "${PATCH_FILES[@]}"; do
     ws="--whitespace=nowarn"
-    if [[ "$p" == glimmer-v060-* || "$p" == glimmer-v07* || "$p" == glimmer-cache-* || "$p" == glimmer-v080-* ]]; then ws="--whitespace=error-all"; fi
+    if [[ "$p" == glimmer-v060-* || "$p" == glimmer-v07* || "$p" == glimmer-cache-* || "$p" == glimmer-v080-* || "$p" == glimmer-w8a8-* ]]; then ws="--whitespace=error-all"; fi
     (cd "$tmp" && git apply "$ws" "$PATCH_DIR/$p") || die "failed to apply $p"
   done
   verify_patched_source "$tmp"

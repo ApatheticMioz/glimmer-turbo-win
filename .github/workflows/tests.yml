@@ -99,7 +99,7 @@ jobs:
           )
           foreach ($p in $patches) {
             $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
-            $ws = if ($p -like 'glimmer-v06*' -or $p -like 'glimmer-v07*' -or $p -like 'glimmer-cache*' -or $p -like 'glimmer-v080*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
+            $ws = if ($p -like 'glimmer-v06*' -or $p -like 'glimmer-v07*' -or $p -like 'glimmer-cache*' -or $p -like 'glimmer-v080*' -or $p -like 'glimmer-w8a8-*') { '--whitespace=error-all' } else { '--whitespace=nowarn' }
             & git -C $stage apply --check $ws $pp
             if ($LASTEXITCODE -ne 0) { throw "git apply --check failed: $p" }
             & git -C $stage apply $ws $pp
@@ -175,7 +175,7 @@ jobs:
                    glimmer-v080-dflash-sched-fix.patch glimmer-v080-spec-adapt.patch \
                    glimmer-w8a8-direct-pack.patch; do
             case "$p" in
-              glimmer-v06*|glimmer-v07*|glimmer-cache-*|glimmer-v080-*) ws=--whitespace=error-all ;;
+              glimmer-v06*|glimmer-v07*|glimmer-cache-*|glimmer-v080-*|glimmer-w8a8-*) ws=--whitespace=error-all ;;
               *) ws=--whitespace=nowarn ;;
             esac
             pp="$GITHUB_WORKSPACE/patches/$p"
