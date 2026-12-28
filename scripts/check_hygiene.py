@@ -51,7 +51,8 @@ PATCH_CHAIN_ROW_RE = re.compile(
     re.MULTILINE,
 )
 README_PATCH_ROW_RE = re.compile(
-    r"^(\d+)\.\s+`([^`]+\.patch)`\s+\(`([0-9a-f]{64})`\)", re.MULTILINE
+    r"^(\d+)\.\s+(?:\[`([^`]+\.patch)`\]\([^)]+\)|`([^`]+\.patch)`)\s+\(`([0-9a-f]{64})`\)",
+    re.MULTILINE,
 )
 PATCH_COUNT_RE = re.compile(r"(?<!\d)(\d+)\s+(?:audited\s+)?patches\b", re.IGNORECASE)
 DIVIDER_RE = re.compile(r"^\s*\|?\s*:?-+\s*(?:\|\s*:?-+\s*)+\|?\s*$")
@@ -142,19 +143,33 @@ def check_public_docs(root: Path) -> list[str]:
             errors.append(f"AGENTS.md: {len(lines)} lines exceeds limit {AGENTS_MAX_LINES}")
         in_fence = False
         table_state = "none"  # none | active | split
+        exp_cols: int | None = None
         for lineno, line in enumerate(lines, start=1):
             if line.lstrip().startswith("```"):
                 in_fence = not in_fence
                 table_state = "none"
+                exp_cols = None
                 continue
             if in_fence:
                 continue
+            s_strip = line.strip()
+            if s_strip.startswith("|") and s_strip.endswith("|"):
+                cols = len(re.findall(r"(?<!\\)\|", s_strip)) - 1
+                if exp_cols is None:
+                    exp_cols = cols
+                elif cols != exp_cols:
+                    errors.append(
+                        f"{rel}:{lineno}: GFM table column count {cols} != {exp_cols} "
+                        "(escape literal pipes inside cells as \\|)"
+                    )
+            else:
+                exp_cols = None
             for match in LINK_RE.finditer(line):
                 target = _link_target(match.group(1))
                 if not target or target.lower().startswith(IGNORED_LINK_PREFIXES):
                     continue
                 file_part = unquote(_strip_fragment(target))
-                if file_part and not (path.parent / file_part).resolve().is_file():
+                if file_part and not (path.parent / file_part).resolve().exists():
                     errors.append(f"{rel}:{lineno}: broken relative link: {target}")
             if DIVIDER_RE.match(line):
                 previous = lines[lineno - 2] if lineno >= 2 else None
@@ -339,7 +354,10 @@ def check_patch_parity(root: Path) -> list[str]:
                     errors.append(f"scripts/build.sh: SHA mismatch for {name}")
 
     # 6. README.md numbered patch list (order + SHA)
-    readme_rows = README_PATCH_ROW_RE.findall(readme_path.read_text(encoding="utf-8"))
+    readme_rows = [
+        (n, linked or plain, sha)
+        for n, linked, plain, sha in README_PATCH_ROW_RE.findall(readme_path.read_text(encoding="utf-8"))
+    ]
     readme_nums = [int(n) for n, _name, _sha in readme_rows]
     readme_order = [name for _n, name, _sha in readme_rows]
     if readme_nums != list(range(1, len(readme_rows) + 1)):
@@ -493,6 +511,36 @@ def check_workflow_test_patterns(root: Path) -> list[str]:
     return errors
 
 
+def check_readme_linked_paths(root: Path) -> list[str]:
+    """Ensure tracked repository paths referenced in README.md prose/tables are linked."""
+    readme = root / "README.md"
+    if not readme.is_file():
+        return ["README.md: missing"]
+    errors: list[str] = []
+    repo_path_re = re.compile(
+        r"(?:scripts|patches|bench|benchmarks|proofs|results|tests|config|proxy|\.github)/[A-Za-z0-9_.*-]*|"
+        r"\b(?:AGENTS|RELEASE_NOTES|RESULTS|NOTICE|LICENSE|CITATION)\.(?:md|cff)\b"
+    )
+    in_fence = False
+    for lineno, line in enumerate(readme.read_text(encoding="utf-8").splitlines(), start=1):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        stripped = re.sub(r"\[!\[[^\]]*\]\([^)]*(?:\([^)]*\)[^)]*)*\)\]\([^)]*\)", "", line)
+        stripped = re.sub(r"\[[^\]]*\]\([^\)]*\)", "", stripped)
+        stripped = re.sub(r"<[^>]+>", "", stripped)
+        stripped = re.sub(r"`[^`]*\s[^`]*`", "", stripped)
+        for m in repo_path_re.finditer(stripped):
+            tok = m.group(0).rstrip(".,;:")
+            if "*" in tok:
+                continue
+            if (root / tok.rstrip("/")).exists():
+                errors.append(f"README.md:{lineno}: unlinked repo path {tok!r} (use a relative link)")
+    return errors
+
+
 def _report_gate(label: str, detail: str, errors: list[str]) -> None:
     print(f"{label}: {detail}")
     for error in errors:
@@ -547,6 +595,7 @@ def main(argv: list[str] | None = None) -> int:
         ("release-assets", "checked MANIFEST.json and _repo_common.py release asset parity",
          check_release_asset_parity(root, allow_pending=args.allow_pending)),
         ("workflow-tests", "checked .github/workflows/tests.yml -p patterns", check_workflow_test_patterns(root)),
+        ("readme-paths", "checked README.md tracked paths are linked", check_readme_linked_paths(root)),
     ]
     failed = []
     if unwaived_hard:
