@@ -772,7 +772,7 @@ Stock = reset default (350 W, zero offsets).
 | Cold decode (tok/s; 4.523 tok/step) | **148.6** (30.37 ms/step) | 143.5 (31.44 ms/step) | -3.4% (+3.5% ms) |
 | Cached follow-up prefill (tok/s) | **807.0** | 794.2 | -1.6% |
 | Cached follow-up decode (tok/s; 6.615 tok/step) | **233.6** (27.99 ms/step) | 224.7 (29.10 ms/step) | -3.8% (+4.0% ms) |
-| GPU under load (power, SM, mem, temp, fan) | 247 W, 1575 MHz, **9751 MHz**, 55 C, 62% | 326 W, **1800 MHz**, 9501 MHz, 62 C, 88% |
+| GPU under load (power, SM, mem, temp, fan) | 247 W, 1575 MHz, **9751 MHz**, 55 C, 62% | 326 W, **1800 MHz**, 9501 MHz, 62 C, 88% | +79 W, +225 MHz SM, -250 MHz mem |
 
 The observed pattern is consistent with the stock bundle's higher SM clock (1800 vs 1575 MHz)
 helping compute-bound cold prefill and the custom bundle's higher memory clock (9751 vs 9501 MHz,

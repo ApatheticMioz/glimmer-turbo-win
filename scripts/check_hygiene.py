@@ -143,13 +143,27 @@ def check_public_docs(root: Path) -> list[str]:
             errors.append(f"AGENTS.md: {len(lines)} lines exceeds limit {AGENTS_MAX_LINES}")
         in_fence = False
         table_state = "none"  # none | active | split
+        exp_cols: int | None = None
         for lineno, line in enumerate(lines, start=1):
             if line.lstrip().startswith("```"):
                 in_fence = not in_fence
                 table_state = "none"
+                exp_cols = None
                 continue
             if in_fence:
                 continue
+            s_strip = line.strip()
+            if s_strip.startswith("|") and s_strip.endswith("|"):
+                cols = len(re.findall(r"(?<!\\)\|", s_strip)) - 1
+                if exp_cols is None:
+                    exp_cols = cols
+                elif cols != exp_cols:
+                    errors.append(
+                        f"{rel}:{lineno}: GFM table column count {cols} != {exp_cols} "
+                        "(escape literal pipes inside cells as \\|)"
+                    )
+            else:
+                exp_cols = None
             for match in LINK_RE.finditer(line):
                 target = _link_target(match.group(1))
                 if not target or target.lower().startswith(IGNORED_LINK_PREFIXES):
