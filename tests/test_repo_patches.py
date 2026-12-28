@@ -240,6 +240,21 @@ class RepoTests(unittest.TestCase):
 
         self.assertEqual(old, new)
 
+    def test_sfx_long_prompt_patch_scope(self):
+        p = ROOT / "patches/glimmer-sfx-long-prompt.patch"
+        data = p.read_bytes()
+        self.assertNotIn(b"\r", data)
+        patch = data.decode("utf-8")
+        for line in patch.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                self.assertEqual(line.rstrip("\n"), line.rstrip(),
+                                 "trailing whitespace in added patch line")
+        self.assertNotIn("atoll(", patch)
+        for token in ("#include <cerrno>", "std::strtoll", "errno == 0",
+                      "GLIMMER_SPEC_SFX_MAX", "GLIMMER_SPEC_SFX_WIDE_MAX",
+                      "std::min(spec_suffix_limit(\"GLIMMER_SPEC_SFX_WIDE_MAX\"), spec_suffix_v5_max_prompt())"):
+            self.assertIn(token, patch)
+
     def test_build_not_native(self):
         s = (ROOT / "scripts/build.ps1").read_text(encoding="utf-8")
         self.assertIn("-DGGML_NATIVE=OFF", s)

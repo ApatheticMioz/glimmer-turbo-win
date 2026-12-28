@@ -23,7 +23,7 @@
 
 </div>
 
-`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **16 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
+`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **17 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
 > **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**
@@ -137,14 +137,14 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 16 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
+`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 17 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
 
 ### Option 3 - Linux (experimental)
 
-The Linux scripts apply the identical 16-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
+The Linux scripts apply the identical 17-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
 
 ```bash
-scripts/build.sh              # fetch pinned llama.cpp, verify & apply 16 patches, compile
+scripts/build.sh              # fetch pinned llama.cpp, verify & apply 17 patches, compile
 scripts/download_models.sh    # target, DFlash-2 drafter, vision projector (~19 GB)
 scripts/start.sh              # default 1m mode on http://127.0.0.1:18020/v1
 ```
@@ -157,7 +157,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Patch Chain
 
-[`patches/`](patches/) contains 16 incremental LF-only patches applied in order:
+[`patches/`](patches/) contains 17 incremental LF-only patches applied in order:
 
 1. [`glimmer-turbo.patch`](patches/glimmer-turbo.patch) (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
 2. [`glimmer-w8-attn.patch`](patches/glimmer-w8-attn.patch) (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
@@ -175,6 +175,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 14. [`glimmer-v080-dflash-sched-fix.patch`](patches/glimmer-v080-dflash-sched-fix.patch) (`d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c`): target-device DFlash feature gather (upstream PR #35642) and `sched_slot_swap` synchronization fix (adapted from upstream PR #35740)
 15. [`glimmer-v080-spec-adapt.patch`](patches/glimmer-v080-spec-adapt.patch) (`44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa`): unified `GLIMMER_SPEC_ADAPT_*` controller combining wall-clock DFlash-2 calibration ladder ([PR #12](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/12) by [@sypher01](https://github.com/sypher01), now compatible with `GLIMMER_HIDRAFT=1`) and uniform-K batch rule ([PR #13](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/13) by [@lucasezer](https://github.com/lucasezer))
 16. [`glimmer-w8a8-direct-pack.patch`](patches/glimmer-w8a8-direct-pack.patch) (`7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b`): optional register-only INT8 packing in the W8A8 prefill dequant (`GLIMMER_W8A8_DIRECT_PACK=1`, off by default; [PR #16](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/16) by [@lucasezer](https://github.com/lucasezer))
+17. [`glimmer-sfx-long-prompt.patch`](patches/glimmer-sfx-long-prompt.patch) (`eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b`): configurable prompt limits for the V5 suffix drafter (`GLIMMER_SPEC_SFX_MAX`, `GLIMMER_SPEC_SFX_WIDE_MAX` clamped `<= SFX_MAX`; both default to 32768; [PR #15](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/15) by [@lucasezer](https://github.com/lucasezer))
 
 | Directory | Contents |
 |---|---|
@@ -228,7 +229,7 @@ Patches, portability fixes, bug reports, and issue feedback from the community:
 |---|---|---|
 | [@GeneralEtho](https://github.com/GeneralEtho) | Contributor & reporter | Portable non-AVX-512 CPU build, PowerShell 5.1 fixes, multi-GPU guard, `-Gpu` & `-Lora` support ([#1](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/1), [#2](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/2)) |
 | [@sypher01](https://github.com/sypher01) | Core contributor | Longer-prefix RAM/disk cache lookup ranking ([#11](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/11)) and wall-clock adaptive DFlash-2 ladder ([#12](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/12)) |
-| [@lucasezer](https://github.com/lucasezer) | Contributor & reporter | Uniform-K adaptive draft batch rule ([#13](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/13)), optional direct INT8 W8A8 packing ([#16](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/16)), and missing OpenSSL DLL report leading to `-DLLAMA_OPENSSL=OFF` & PE import verification ([#14](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/14)) |
+| [@lucasezer](https://github.com/lucasezer) | Contributor & reporter | Uniform-K adaptive draft batch rule ([#13](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/13)), optional direct INT8 W8A8 packing ([#16](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/16)), configurable suffix-drafter prompt limits ([#15](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/15)), and missing OpenSSL DLL report leading to `-DLLAMA_OPENSSL=OFF` & PE import verification ([#14](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/14)) |
 | [@liljom](https://github.com/liljom) | Contributor | SWA donor prefix copy guard on evicted slots ([#10](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/10)) |
 | [@Systemcr](https://github.com/Systemcr) | Contributor | Release checksum link pinning and local GGUF launch presets ([#3](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/3), [#4](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/4)) |
 | [@tomByrer](https://github.com/tomByrer) | Issue reporter | Linux support request and display VRAM reservation check ([#6](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/6)) |
