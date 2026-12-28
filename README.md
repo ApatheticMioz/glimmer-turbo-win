@@ -25,9 +25,9 @@
 `glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **15 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
-> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge) (`v0.3.2`)**
+> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**
 >
-> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`98 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.2`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
+> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`100 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.2`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
 > Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that routes repository reads, edits, and test runs to the local 3090.
 
