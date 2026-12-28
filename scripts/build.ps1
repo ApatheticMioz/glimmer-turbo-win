@@ -44,6 +44,8 @@ $DflashSchedPatch = Join-Path $Root 'patches\glimmer-v080-dflash-sched-fix.patch
 $DflashSchedPatchSha = 'd2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c'
 $SpecAdaptPatch = Join-Path $Root 'patches\glimmer-v080-spec-adapt.patch'
 $SpecAdaptPatchSha = '44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa'
+$W8a8DirectPackPatch = Join-Path $Root 'patches\glimmer-w8a8-direct-pack.patch'
+$W8a8DirectPackPatchSha = '7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -149,6 +151,9 @@ if ($gotDflashSched -ne $DflashSchedPatchSha) { throw "glimmer-v080-dflash-sched
 if (-not (Test-Path -LiteralPath $SpecAdaptPatch)) { throw "missing v0.8.0 spec-adapt patch: $SpecAdaptPatch" }
 $gotSpecAdapt = Get-FileSha256 $SpecAdaptPatch
 if ($gotSpecAdapt -ne $SpecAdaptPatchSha) { throw "glimmer-v080-spec-adapt.patch SHA-256 mismatch: expected $SpecAdaptPatchSha got $gotSpecAdapt" }
+if (-not (Test-Path -LiteralPath $W8a8DirectPackPatch)) { throw "missing glimmer-w8a8-direct-pack.patch: $W8a8DirectPackPatch" }
+$gotW8a8DirectPack = Get-FileSha256 $W8a8DirectPackPatch
+if ($gotW8a8DirectPack -ne $W8a8DirectPackPatchSha) { throw "glimmer-w8a8-direct-pack.patch SHA-256 mismatch: expected $W8a8DirectPackPatchSha got $gotW8a8DirectPack" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -280,6 +285,12 @@ if (-not $specAdaptMarker) {
     & git -C $Source apply --whitespace=error-all $SpecAdaptPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v080-spec-adapt.patch failed to apply' }
 }
+& git -C $Source apply --reverse --check --quiet $W8a8DirectPackPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host '[build] applying glimmer-w8a8-direct-pack.patch...'
+    & git -C $Source apply --whitespace=error-all $W8a8DirectPackPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-w8a8-direct-pack.patch failed to apply' }
+}
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }
 if (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'enable_cpu_fallback' -Quiet) { throw 'v0.7.0 enable_cpu_fallback still present in tools\mtmd\mtmd.cpp' }
@@ -314,7 +325,7 @@ $expectedCuda = @{
     'bf16.cu'                 = '89b5d5b781cdbf6a5260b3e044139b8dd748143fa92700902490f1dcd8ee2b2f'
     'bf16.cuh'                = 'cf27ec022a2b46d4323c87ce1e4135e5716e77c59dea4cfa7eae8239d73a0136'
     'batch-copy.cu'           = 'fce09d1db18d57865eb08871c25f4c8727b4de9ca80859350d88861703df0743'
-    'glimmer-prefill-w8a8.cu' = 'ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451'
+    'glimmer-prefill-w8a8.cu' = '2845cdbbd42b79de778bc783d8a5a6f9d29f79a1ee86586a1f8913afc6faab5e'
     'hidraft.cu'              = '22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8'
     'hidraft.cuh'             = '7bc92a010a32858c372e96c9eea5083717be45456f4b38c2fa6bf8baee3f00cf'
 }

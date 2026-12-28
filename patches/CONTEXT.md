@@ -29,6 +29,7 @@ tree. Files in this directory are locked: do not edit them in place.
 | 13 | `glimmer-v080-mmq-requant-q8.patch` | `654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1` |
 | 14 | `glimmer-v080-dflash-sched-fix.patch` | `d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c` |
 | 15 | `glimmer-v080-spec-adapt.patch` | `44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa` |
+| 16 | `glimmer-w8a8-direct-pack.patch` | `7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b` |
 
 The same order, hashes, and commit are enforced in
 [../scripts/build.ps1](../scripts/build.ps1),

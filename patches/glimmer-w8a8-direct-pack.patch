@@ -1,0 +1,138 @@
+diff --git a/ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu b/ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu
+index 5bb8b3a..0d61494 100644
+--- a/ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu
++++ b/ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu
+@@ -524,7 +524,7 @@ static void glimmer_launch_dequant_t(const char * w, const int tiles, const int
+ // lane l loads uint2(word_row0, word_row1) with 100% cache-sector utilization
+ // (zero stride-2 holes), applies the bit-exact sign-matched 8-pt x 32-pt WHT
+ // over bits {5,1,0} x {7,6,4,3,2}, and writes both INT8 rows with uint2 stores.
+-template <int NWARPS, bool COMPACT>
++template <int NWARPS, bool COMPACT, bool DIRECT>
+ __global__ void __launch_bounds__(NWARPS * 32)
+ dequantise_q4u_pair_to_i8_wht256_kernel(
+         const char * __restrict__ w, const int tiles, const int nu_total, const int K_slice,
+@@ -677,6 +677,33 @@ dequantise_q4u_pair_to_i8_wht256_kernel(
+         __syncthreads();
+         const float iscale = s_peak > 0.0f ? 127.0f / s_peak : 0.0f;
+ 
++        if constexpr (DIRECT) {
++            const int us = u_base + gslot;
++            int8_t * dst = W_i8 + (int64_t) row_dst * K_slice;
++#pragma unroll
++            for (int j8 = 0; j8 < 32; j8 += 8) {
++                uint32_t word[2];
++#pragma unroll
++                for (int b = 0; b < 2; ++b) {
++                    int q[4];
++#pragma unroll
++                    for (int i = 0; i < 4; ++i) {
++                        q[i] = __float2int_rn(r[j8 + 2*i + b] * iscale);
++                    }
++                    // Transpose four lanes by four bytes, one index bit at a time.
++                    uint32_t v = glimmer_pack_i8x4(q);
++                    v = __byte_perm(v, __shfl_xor_sync(0xffffffffu, v, 1), (gc & 1) ? 0x3715 : 0x6240);
++                    word[b] = __byte_perm(v, __shfl_xor_sync(0xffffffffu, v, 2), (gc & 2) ? 0x3276 : 0x5410);
++                }
++                if (us < nu_slice) {
++                    const int off = us * 256 + j8 * 8 + gc * 8;
++                    *(uint2 *) (dst + off) = make_uint2(word[0], word[1]);
++                }
++            }
++            __syncthreads();
++            continue;
++        }
++
+         // Pack 4 contiguous bytes (gc & 3 = 0..3) into one uint32_t via warp shuffles ->
+         // ZERO STS.U8 bank conflicts and 4x fewer shared-memory stores!
+         uint32_t * w32smem = (uint32_t *) ((uint8_t *) wsmem + gslot * kTOutUnitBytes);
+@@ -708,7 +735,7 @@ dequantise_q4u_pair_to_i8_wht256_kernel(
+     }
+ }
+ 
+-template <int NWARPS, bool COMPACT>
++template <int NWARPS, bool COMPACT, bool DIRECT = false>
+ static void glimmer_launch_dequant_pair(const char * w, const int tiles, const int nu_total, const int K_slice,
+                                         int8_t * W_i8, float * w_row_scale, const int row_offset,
+                                         const int tile_offset, const int N, const cudaStream_t stream,
+@@ -717,19 +744,19 @@ static void glimmer_launch_dequant_pair(const char * w, const int tiles, const i
+     constexpr int warp_f = COMPACT ? kTXorWarpFloats : kTWarpFloats;
+     constexpr int shmem = NWARPS * warp_f * (int) sizeof(float);
+     static const bool init = [] {
+-        CUDA_CHECK(cudaFuncSetAttribute(dequantise_q4u_pair_to_i8_wht256_kernel<NWARPS, COMPACT>,
++        CUDA_CHECK(cudaFuncSetAttribute(dequantise_q4u_pair_to_i8_wht256_kernel<NWARPS, COMPACT, DIRECT>,
+                                         cudaFuncAttributeMaxDynamicSharedMemorySize,
+                                         NWARPS * (COMPACT ? kTXorWarpFloats : kTWarpFloats) * (int) sizeof(float)));
+         return true;
+     }();
+     (void) init;
+-    dequantise_q4u_pair_to_i8_wht256_kernel<NWARPS, COMPACT>
++    dequantise_q4u_pair_to_i8_wht256_kernel<NWARPS, COMPACT, DIRECT>
+         <<<dim3((unsigned) (N / 2)), NWARPS * 32, shmem, stream>>>(
+             w, tiles, nu_total, K_slice, W_i8, w_row_scale, row_offset, tile_offset, u_offset, nu_use);
+     CUDA_CHECK(cudaGetLastError());
+ }
+ 
+-static void glimmer_launch_dequant(const char * w, const int tiles, const int nu_total, const int K_slice,
++static void glimmer_launch_dequant(bool direct, const char * w, const int tiles, const int nu_total, const int K_slice,
+                                    int8_t * W_i8, float * w_row_scale, const int row_offset,
+                                    const int N, const cudaStream_t stream, const int tile_offset = 0,
+                                    const int u_offset = 0, const int nu_slice = -1) {
+@@ -739,7 +766,13 @@ static void glimmer_launch_dequant(const char * w, const int tiles, const int nu
+         return e == nullptr || !e[0] || atoi(e) != 0;
+     }();
+     if ((use_pair || tile_offset > 0 || u_offset > 0 || nu_use != nu_total) && nu_use <= 80 && (N & 15) == 0) {
+-        if (nu_use <= 8) {
++        if (direct && nu_use == 16) {
++            glimmer_launch_dequant_pair<4, true, true>(w, tiles, nu_total, K_slice, W_i8, w_row_scale, row_offset, tile_offset, N, stream, u_offset, nu_use);
++        } else if (direct && nu_use == 26) {
++            glimmer_launch_dequant_pair<8, true, true>(w, tiles, nu_total, K_slice, W_i8, w_row_scale, row_offset, tile_offset, N, stream, u_offset, nu_use);
++        } else if (direct && nu_use == 39) {
++            glimmer_launch_dequant_pair<10, true, true>(w, tiles, nu_total, K_slice, W_i8, w_row_scale, row_offset, tile_offset, N, stream, u_offset, nu_use);
++        } else if (nu_use <= 8) {
+             glimmer_launch_dequant_pair<2, true>(w, tiles, nu_total, K_slice, W_i8, w_row_scale, row_offset, tile_offset, N, stream, u_offset, nu_use);
+         } else if (nu_use <= 16) {
+             glimmer_launch_dequant_pair<4, true>(w, tiles, nu_total, K_slice, W_i8, w_row_scale, row_offset, tile_offset, N, stream, u_offset, nu_use);
+@@ -1559,6 +1592,7 @@ bool glimmer_prefill_w8a8_try(ggml_backend_cuda_context & ctx,
+     float   * x_down_scale = fuse_down ? (float *) p : nullptr;
+ 
+     const cudaStream_t stream = ctx.stream();
++    const bool direct = M == 2048 && glimmer_prefill_w8a8_env_i32("GLIMMER_W8A8_DIRECT_PACK", 0) != 0;
+ 
+     // Activation kernel, once per plan (F32 only; see kernel comment).
+     glimmer_launch_quantise_act((const float *) x->data, x->nb[1] / sizeof(float), K, nu, M,
+@@ -1594,14 +1628,14 @@ bool glimmer_prefill_w8a8_try(ggml_backend_cuda_context & ctx,
+         for (int sp = 0; sp < swiglu_n_splits; ++sp) {
+             const int tile_off = sp * tiles_part;
+             const int dst_n_off = sp * N_part;
+-            glimmer_launch_dequant(plan.mats.w[0], tiles_full, nu, K, W_i8, w_row_scale, 0, N_part, stream, tile_off);
+-            glimmer_launch_dequant(plan.mats.w[1], tiles_full, nu, K, W_i8, w_row_scale, N_part, N_part, stream, tile_off);
++            glimmer_launch_dequant(direct, plan.mats.w[0], tiles_full, nu, K, W_i8, w_row_scale, 0, N_part, stream, tile_off);
++            glimmer_launch_dequant(direct, plan.mats.w[1], tiles_full, nu, K, W_i8, w_row_scale, N_part, N_part, stream, tile_off);
+ 
+             if (fuse_down) {
+                 run_gemm(Ntot_part, M, 0);
+                 glimmer_launch_swiglu_i8(C_i32, w_row_scale, w_row_scale + N_part, x_tok_scale,
+                                          X_down_i8, x_down_scale, N_part, Ntot_part, swiglu_nu_part, M, 0, stream);
+-                glimmer_launch_dequant(plan.down_w, plan.down_tiles, nu_down_total, N_part,
++                glimmer_launch_dequant(direct, plan.down_w, plan.down_tiles, nu_down_total, N_part,
+                                        W_i8, w_row_scale, 0, down_N, stream, 0,
+                                        sp * swiglu_nu_part, swiglu_nu_part);
+                 run_gemm_custom(down_N, M, N_part, X_down_i8);
+@@ -1635,7 +1669,7 @@ bool glimmer_prefill_w8a8_try(ggml_backend_cuda_context & ctx,
+             const int Ni = plan.mats.tiles[i] * 16;
+             md.dst[i] = plan.mats.dst[i];
+             md.off[i] = cur_off;
+-            glimmer_launch_dequant(plan.mats.w[i], plan.mats.tiles[i], nu, K, W_i8, w_row_scale, cur_off, Ni, stream);
++            glimmer_launch_dequant(direct, plan.mats.w[i], plan.mats.tiles[i], nu, K, W_i8, w_row_scale, cur_off, Ni, stream);
+             cur_off += Ni;
+         }
+         md.off[plan.mats.n] = cur_off;
+@@ -1652,7 +1686,7 @@ bool glimmer_prefill_w8a8_try(ggml_backend_cuda_context & ctx,
+ 
+     for (int i = 0; i < plan.mats.n; ++i) {
+         const int N = plan.mats.tiles[i] * 16;
+-        glimmer_launch_dequant(plan.mats.w[i], plan.mats.tiles[i], nu, K, W_i8, w_row_scale, 0, N, stream);
++        glimmer_launch_dequant(direct, plan.mats.w[i], plan.mats.tiles[i], nu, K, W_i8, w_row_scale, 0, N, stream);
+ 
+         for (int t0 = 0; t0 < M; t0 += tile_M) {
+             const int tl = std::min(tile_M, M - t0);
