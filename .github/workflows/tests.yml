@@ -5,7 +5,43 @@ on:
   pull_request:
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BASE" "$HEAD")
+          echo "Changed files:"
+          echo "$CHANGED"
+          CODE=false
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              *.md|results/*) ;;
+              *) CODE=true; break ;;
+            esac
+          done <<< "$CHANGED"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: changes
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,9 +54,19 @@ jobs:
         run: python -m py_compile bench/fast_roi_bench.py scripts/verify_release_assets.py proofs/verify_kernel_proofs.py proofs/verify_cascade_lse.py proofs/verify_q4u_wht256.py proofs/verify_u4_p2_p1.py proofs/verify_ze_suffix.py scripts/build_glimmer_pmi.py tests/test_fast_roi_bench.py tests/test_repo.py tests/test_compat.py proxy/anthropic_compat_proxy.py
       - name: Hygiene gate
         run: python scripts/check_hygiene.py
-      - name: Run unit tests
+      - name: Run fast repo tests
+        run: python -m unittest discover -s tests -p "test_repo.py" -v
+      - name: Run full unit tests
+        if: needs.changes.outputs.code == 'true'
         run: python -m unittest discover -s tests -v
+      - name: Cache pinned llama.cpp tarball
+        if: needs.changes.outputs.code == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/llama-e922afc6.tar.gz
+          key: llama-cpp-e922afc6eaafefa3aafe1ef5a806643171b46841
       - name: Verify patch chain on pinned llama.cpp
+        if: needs.changes.outputs.code == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -88,6 +134,7 @@ jobs:
           Write-Host 'PATCH_CHAIN_OK: 15 patches applied; v0.6.0, v0.7.x, and v0.8.0 markers verified'
 
   linux-scripts:
+    needs: changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -95,7 +142,14 @@ jobs:
         run: |
           bash -n scripts/build.sh scripts/download_models.sh scripts/start.sh
           python3 -m unittest discover -s tests -p "test_repo*.py" -k linux_scripts -v
+      - name: Cache pinned llama.cpp tarball
+        if: needs.changes.outputs.code == 'true'
+        uses: actions/cache@v4
+        with:
+          path: /tmp/llama-e922afc6.tar.gz
+          key: llama-cpp-e922afc6eaafefa3aafe1ef5a806643171b46841
       - name: Verify Linux patch application and hashes
+        if: needs.changes.outputs.code == 'true'
         run: |
           set -euo pipefail
           commit=e922afc6eaafefa3aafe1ef5a806643171b46841

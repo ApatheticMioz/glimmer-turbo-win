@@ -70,6 +70,10 @@ index e319ce5..72aaa43 100644
 +    // one of our backends must be able to read the buffer, e.g. not a draft on another GPU than the target output.
 +    // On a simple device (non-META) added for ctx_other, rows are gathered there before copying across devices (PR #35642).
      ggml_backend_buffer_type_t buft = ggml_backend_buffer_get_type(src->buffer);
++    ggml_backend_dev_t src_dev = ggml_backend_buft_get_device(buft);
++    if (src_dev == nullptr || ggml_backend_dev_type(src_dev) == GGML_BACKEND_DEVICE_TYPE_META) {
++        return false;
++    }
 +    for (const auto & dev : model.devices) {
 +        if (ggml_backend_dev_supports_buft(dev.dev, buft)) {
 +            return true;
@@ -77,10 +81,6 @@ index e319ce5..72aaa43 100644
 +    }
 +    if (backend_cpu && ggml_backend_supports_buft(backend_cpu, buft)) {
 +        return true;
-+    }
-+    ggml_backend_dev_t src_dev = ggml_backend_buft_get_device(buft);
-+    if (src_dev == nullptr || ggml_backend_dev_type(src_dev) == GGML_BACKEND_DEVICE_TYPE_META) {
-+        return false;
 +    }
      for (const auto & backend : backends) {
          if (ggml_backend_supports_buft(backend.get(), buft)) {

@@ -41,9 +41,9 @@ $KvRowsF16PatchSha = 'f660c28443f39f9e7a9f03990159b64fe6599e1f6d465ee802ae13fd71
 $MmqRequantPatch = Join-Path $Root 'patches\glimmer-v080-mmq-requant-q8.patch'
 $MmqRequantPatchSha = '654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1'
 $DflashSchedPatch = Join-Path $Root 'patches\glimmer-v080-dflash-sched-fix.patch'
-$DflashSchedPatchSha = '5b3d9d3dba7ad10e2acf9d12f89462af13396f79c7e01be05851dcb68965b43a'
+$DflashSchedPatchSha = 'd2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c'
 $SpecAdaptPatch = Join-Path $Root 'patches\glimmer-v080-spec-adapt.patch'
-$SpecAdaptPatchSha = '67894e00c833e4abe97bd338ac1d3833a63ab7f22c4cce661a17fe8240091821'
+$SpecAdaptPatchSha = '27822d8bfb85ea87ed63e31de326bcdaa5c823c1888393291bb9e635bceb0e87'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -348,8 +348,10 @@ rem With the default (native) an AVX-512 build machine makes a ggml-cpu.dll that
 rem Explicit AVX-512/AVX-VNNI=OFF is defense-in-depth so a cached CMake tree or future default change cannot re-enable them.
 rem Explicit LLAMA_OPENSSL=OFF: GitHub runners have OpenSSL 3 dev files installed, so the default
 rem ON links libssl-3-x64.dll/libcrypto-3-x64.dll that are not part of a stock Windows install.
-rem The local server and model download scripts do not use HTTPS, and disabling it keeps the
-rem release self-contained (no undeclared OpenSSL runtime DLLs; issue #14).
+rem Disabling it keeps the release self-contained (no undeclared OpenSSL runtime DLLs; issue #14).
+rem Local serving and the Python HTTPS download scripts (stdlib TLS) are unaffected, but
+rem llama.cpp's built-in HTTPS/TLS features (--hf-repo, --model-url, HTTPS image_url fetching,
+rem and --ssl-* listener flags) are disabled.
 "$($vs.CMake)" -S "$Source" -B "$BuildDir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX_VNNI=OFF -DLLAMA_OPENSSL=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=$Arch -DCMAKE_CUDA_COMPILER="$CudaHome\bin\nvcc.exe"$ccacheArgs
 if errorlevel 1 exit /b 1
 "$($vs.CMake)" --build "$BuildDir" --target llama-server ggml-cuda llama-perplexity -j $Jobs

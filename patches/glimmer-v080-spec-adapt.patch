@@ -153,7 +153,7 @@ new file mode 100644
 index 0000000..209140a
 --- /dev/null
 +++ b/tools/server/adaptive-dflash.h
-@@ -0,0 +1,239 @@
+@@ -0,0 +1,253 @@
 +#pragma once
 +#include <algorithm>
 +#include <cstdint>
@@ -273,7 +273,11 @@ index 0000000..209140a
 +    };
 +
 +    event observe(int n, int drafts, int acc, int64_t now, bool can_calibrate = true, int batch_tokens = 0) {
-+        if (!enabled || started <= 0 || now <= started || n <= 0) return {};
++        if (!enabled || started <= 0) return {};
++        if (now <= started || n <= 0) {
++            started = 0;
++            return {};
++        }
 +        window_us += now - started;
 +        started = 0;
 +        pair_tokens += batch_tokens;
@@ -282,8 +286,19 @@ index 0000000..209140a
 +        if (state == mode::paused) {
 +            paused_tokens += n; pause_left -= n;
 +            if (pause_left > 0) return {};
-+            baseline_us = double(window_us) / emitted;
-+            pair_baseline = aggregate;
++            const double sample_us = double(window_us) / emitted;
++            if (baseline_us <= 0 || sample_us < baseline_us) {
++                baseline_us = sample_us;
++            } else {
++                baseline_us = baseline_us * 0.75 + sample_us * 0.25;
++            }
++            if (aggregate > 0) {
++                if (pair_baseline <= 0 || aggregate < pair_baseline) {
++                    pair_baseline = aggregate;
++                } else {
++                    pair_baseline = pair_baseline * 0.75 + aggregate * 0.25;
++                }
++            }
 +            event e{"cooldown_complete", emitted, proposed, accepted, baseline_us / 1000, baseline_us / 1000};
 +            if (calibration_us > 0) {
 +                state = slower_than_pause(calibration_us, pair_calibration) ? mode::reduced : mode::full;

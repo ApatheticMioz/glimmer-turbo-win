@@ -171,8 +171,8 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 11. `glimmer-cache-prefix.patch` (`250755280aec70b16ac79e429a9ae4e35bc6f56b9241b85e1b1008eaa34c98b8`): longer-prefix ranking in RAM and disk cache lookups with candidate retention margin (PR #11 by `@sypher01`)
 12. `glimmer-v080-kv-rows-f16.patch` (`f660c28443f39f9e7a9f03990159b64fe6599e1f6d465ee802ae13fd7121306e`): per-row F16 KV dequantization for `q4_1`/`q5_0`/`q5_1`/`bf16` (upstream `llama.cpp` PR #35113)
 13. `glimmer-v080-mmq-requant-q8.patch` (`654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1`): MMQ re-quant `q2_k`/`q3_k`/`iq2_xs`/`iq2_s` to `q8_0` on load (upstream `llama.cpp` PRs #35103, #35144, #35243, #35307)
-14. `glimmer-v080-dflash-sched-fix.patch` (`5b3d9d3dba7ad10e2acf9d12f89462af13396f79c7e01be05851dcb68965b43a`): target-device DFlash feature gather (upstream PR #35642) and `sched_slot_swap` synchronization fix (adapted from upstream PR #35740)
-15. `glimmer-v080-spec-adapt.patch` (`67894e00c833e4abe97bd338ac1d3833a63ab7f22c4cce661a17fe8240091821`): unified `GLIMMER_SPEC_ADAPT_*` controller combining wall-clock DFlash-2 calibration ladder (PR #12 by `@sypher01`, now compatible with `GLIMMER_HIDRAFT=1`) and uniform-K batch rule (PR #13 by `@lucasezer`)
+14. `glimmer-v080-dflash-sched-fix.patch` (`d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c`): target-device DFlash feature gather (upstream PR #35642) and `sched_slot_swap` synchronization fix (adapted from upstream PR #35740)
+15. `glimmer-v080-spec-adapt.patch` (`27822d8bfb85ea87ed63e31de326bcdaa5c823c1888393291bb9e635bceb0e87`): unified `GLIMMER_SPEC_ADAPT_*` controller combining wall-clock DFlash-2 calibration ladder (PR #12 by `@sypher01`, now compatible with `GLIMMER_HIDRAFT=1`) and uniform-K batch rule (PR #13 by `@lucasezer`)
 
 | Directory | Contents |
 |---|---|
@@ -207,7 +207,7 @@ Release history is in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [results/MANIFEST
 - Verified on Windows 11 with one RTX 3090 24 GB (`sm_86`), CUDA 13.1, and MSVC 19.44. Linux GPU execution is unverified.
 - `1m` uses `q4_1` global KV with `q8_0` SWA; `2m` uses `q4_1` for both and keeps `token_embd` in host RAM. Full `q8_0` global KV at 1M does not fit in 24 GB VRAM.
 - `llama-server` and the optional proxy bind `127.0.0.1` without authentication. Place behind an authenticating reverse proxy before exposing beyond localhost.
-- Prebuilt binaries set `-DLLAMA_OPENSSL=OFF` to avoid undeclared OpenSSL runtime DLLs; local serving and HTTP model downloads are unaffected, but `llama.cpp` HTTPS client features are disabled.
+- Prebuilt binaries set `-DLLAMA_OPENSSL=OFF` to avoid undeclared OpenSSL runtime DLLs; local serving and the Python HTTPS model download scripts (stdlib TLS) are unaffected, but built-in `llama.cpp` TLS/HTTPS features (`--hf-repo`, `--model-url`, HTTPS `image_url` fetching, and `--ssl-*` listener flags) are disabled.
 - `bench/eval_suite.py` executes model-generated code without a sandbox; run it only in a disposable environment.
 
 ## License

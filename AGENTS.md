@@ -52,9 +52,9 @@ aligned with Glimmer Forge. Release: `v0.8.1`. Target GPU: RTX 3090 24 GB.
 - Check `.github/workflows/tests.yml` whenever test/script filenames change.
 - A release is incomplete until all 6 surfaces match: `results/MANIFEST.json` + `tests/_repo_common.py`, `README.md` + `RELEASE_NOTES.md`, binary archive attached to GitHub Release, tag + `main` pushed, repo short description updated, and GitHub Actions CI green.
 
-## Verification
+## Verification (Tier 0–3, stop on fail)
 
-```bash
-python -I -m unittest discover -s tests -v
-python -I scripts/check_hygiene.py
-```
+- **Tier 0 (<5s):** `python -I scripts/check_hygiene.py` and `python -I -m unittest discover -s tests -p "test_repo.py" -v`.
+- **Tier 1 (incremental):** targeted `python -I -m unittest discover -s tests -p "test_<changed>.py" -v`.
+- **Tier 2 (targeted GPU smoke):** single profile only, when GPU is free and behavior changed.
+- **Tier 3 (release gate only):** full `python -I -m unittest discover -s tests -v`, patch-chain verify, and public docs read-back.
