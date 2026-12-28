@@ -9,7 +9,7 @@ Linux VM** and are strictly separated below.
 
 ## v0.8.3 (Windows 11 RTX 3090, `262.50 W`, CI-attested 17-patch opt-in feature release)
 
-**Release assets:** `glimmer-turbo-win-v0.8.3-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, and `SHA256SUMS.txt` are built and attested by GitHub Actions `windows-2022` (CUDA 13.1, `sm_86`) on tag `v0.8.3` (`actions/attest-build-provenance@v4`); digests will be pinned in `results/MANIFEST.json` after CI completes.
+**Release assets:** slim `glimmer-turbo-win-v0.8.3-cu131-sm86.zip` (`65,494,745 B`, SHA-256 `ca37a412dd337d2f89ce5bd48168e40a50212f90f2cc42e328647978d9b18460`), optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915 B`, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, shared Glimmer Forge runtime pack), and `SHA256SUMS.txt` (`207 B`, SHA-256 `5d1aca39682d98a50199e524d6cb523443b97cfc6ec562b31f2c14ec0e1a0e15`), built from `ca6bce7` by GitHub Actions `windows-2022` release run `52408968149` with `actions/attest-build-provenance@v4`.
 **Key changes:** Expands the audited patch chain on pinned `llama.cpp@e922afc6` to 17 patches via two opt-in PRs from `@lucasezer` (default behavior unchanged): `patches/glimmer-w8a8-direct-pack.patch` (PR #16, `GLIMMER_W8A8_DIRECT_PACK=1`, default `0`, byte-identical 256/256 CPU proof; contributor benchmarked on CUDA 12.8, CI builds CUDA 13.1) and `patches/glimmer-sfx-long-prompt.patch` (PR #15, `GLIMMER_SPEC_SFX_MAX` / `GLIMMER_SPEC_SFX_WIDE_MAX`, default `32768`, hardened with strict `std::strtoll` and `WIDE_MAX <= SFX_MAX` clamp). Enforces `--whitespace=error-all` for both new patches in CI and `scripts/build.sh`; `47/47` unit tests pass.
 
 ## v0.8.2 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch maintenance release)

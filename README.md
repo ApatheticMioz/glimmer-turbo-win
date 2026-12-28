@@ -190,17 +190,15 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Checksums
 
-`v0.8.3` split release assets (`glimmer-turbo-win-v0.8.3-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, and `SHA256SUMS.txt`) are built and attested by GitHub Actions on tag `v0.8.3` (see the [v0.8.3 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.3) after CI completes).
-
-Prior CI-attested `v0.8.2` split release assets (built from `3f0e1fd` by GitHub Actions release run [`52393775287`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52393775287), published on the [v0.8.2 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.2)):
+CI-attested `v0.8.3` split release assets (built from `ca6bce7` by GitHub Actions release run [`52408968149`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52408968149), published on the [v0.8.3 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.3)):
 
 | Asset | Bytes | SHA-256 |
 |---|---:|---|
-| `glimmer-turbo-win-v0.8.2-cu131-sm86.zip` | `65,481,949` | `80b27f2844c84748d82328857b1cf5efbd9e1e5c6f4b373aacad63efeb614caa` |
+| `glimmer-turbo-win-v0.8.3-cu131-sm86.zip` | `65,494,745` | `ca37a412dd337d2f89ce5bd48168e40a50212f90f2cc42e328647978d9b18460` |
 | `cuda131-runtime-dlls-win-x64.zip` (optional) | `403,887,915` | `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33` |
-| `SHA256SUMS.txt` | `207` | `82def5e45eddcd4c76d60437c14d9d0adc1b8f7a853d0900f585bba44070ae07` |
+| `SHA256SUMS.txt` | `207` | `5d1aca39682d98a50199e524d6cb523443b97cfc6ec562b31f2c14ec0e1a0e15` |
 
-`cuda131-runtime-dlls-win-x64.zip` is byte-identical to `v0.8.1` and the Glimmer Forge CUDA 13.1 runtime pack.
+`cuda131-runtime-dlls-win-x64.zip` is byte-identical to `v0.8.1`, `v0.8.2`, and the Glimmer Forge CUDA 13.1 runtime pack.
 
 Historical `v0.7.3` reference binary digests (retained for evidence lineage in [`results/MANIFEST.json`](results/MANIFEST.json)):
 

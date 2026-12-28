@@ -35,10 +35,10 @@ EXPECTED = {
 }
 EXPECTED_RELEASE = {
     "release": "v0.8.3",
-    "asset": "glimmer-turbo-win-v0.8.2-cu131-sm86.zip",
-    "local_file": "glimmer-turbo-win-v0.8.2-cu131-sm86.zip",
-    "bytes": 65481949,
-    "sha256": "80b27f2844c84748d82328857b1cf5efbd9e1e5c6f4b373aacad63efeb614caa",
+    "asset": "glimmer-turbo-win-v0.8.3-cu131-sm86.zip",
+    "local_file": "glimmer-turbo-win-v0.8.3-cu131-sm86.zip",
+    "bytes": 65494745,
+    "sha256": "ca37a412dd337d2f89ce5bd48168e40a50212f90f2cc42e328647978d9b18460",
     "runtime_asset": "cuda131-runtime-dlls-win-x64.zip",
     "runtime_local_file": "cuda131-runtime-dlls-win-x64.zip",
     "runtime_bytes": 403887915,

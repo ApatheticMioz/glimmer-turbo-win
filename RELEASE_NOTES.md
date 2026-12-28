@@ -2,7 +2,7 @@
 
 Opt-in feature release on pinned `llama.cpp` (`e922afc6`) expanding the audited patch chain from 15 to **17 patches** with two community contributions by `@lucasezer`: register-only direct INT8 packing in the W8A8 prefill dequant ([PR #16](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/16), default off) and configurable prompt limits for the V5 suffix drafter ([PR #15](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/15), preserving 32,768 defaults).
 
-**Release assets:** `glimmer-turbo-win-v0.8.3-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip` (shared Glimmer Forge CUDA 13.1 runtime pack), and `SHA256SUMS.txt` are built and attested by GitHub Actions `windows-2022` (CUDA 13.1, `sm_86`, portable AVX2) on tag `v0.8.3` with `actions/attest-build-provenance@v4`. Exact digests will be pinned in `results/MANIFEST.json` and `README.md` once CI publishes the release.
+**Release assets:** slim `glimmer-turbo-win-v0.8.3-cu131-sm86.zip` (`65,494,745 B`, SHA-256 `ca37a412dd337d2f89ce5bd48168e40a50212f90f2cc42e328647978d9b18460`), optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915 B`, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, byte-identical to `v0.8.1`, `v0.8.2`, and the Glimmer Forge CUDA 13.1 runtime pack), and `SHA256SUMS.txt` (`207 B`, SHA-256 `5d1aca39682d98a50199e524d6cb523443b97cfc6ec562b31f2c14ec0e1a0e15`), built from `ca6bce712dad37489e54b6c21695b72fe065d692` by GitHub Actions release run [`52408968149`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52408968149) with `actions/attest-build-provenance@v4`.
 
 ## Highlights
 
@@ -24,9 +24,10 @@ Opt-in feature release on pinned `llama.cpp` (`e922afc6`) expanding the audited 
 
 ## Verification
 
-- `python -I scripts/check_hygiene.py --allow-pending`: `hygiene: OK` (all 8 gates pass).
+- `python -I scripts/check_hygiene.py`: `hygiene: OK` (all 8 gates pass, including `release-assets: OK`).
 - `python -I -m unittest discover -s tests -v`: all tests passed (`47/47`).
 - PR #16 (`a2f7b78`) and PR #15 (`79e33bb`) CI runs (`52407562765` and `52408397450`): green across Windows and Linux, all 17 patches applied cleanly with `--whitespace=error-all`.
+- GitHub Actions release run [`52408968149`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52408968149) (`ca6bce7`): published `v0.8.3` with build-provenance attestations.
 - Note: default runtime behavior is unchanged (both new flags are opt-in); no live RTX 3090 re-benchmark was run for this release.
 
 ---
