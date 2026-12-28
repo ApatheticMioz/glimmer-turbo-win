@@ -9,7 +9,8 @@ Maintenance release on pinned `llama.cpp` (`e922afc6`) fixing edge cases in patc
 - **Adaptive DFlash Controller Fix (`patches/glimmer-v080-spec-adapt.patch`, patch #15):**
   - Resets `started = 0` when `observe()` returns early on `now <= started || n <= 0`, preventing stale timing windows.
   - Bounds `baseline_us` and `pair_baseline` updates after cooldown with an asymmetric EMA (`0.75 * prev + 0.25 * sample`, taking lower samples directly) instead of overwriting the baseline with a single cooldown sample.
-  - SHA-256: `27822d8bfb85ea87ed63e31de326bcdaa5c823c1888393291bb9e635bceb0e87`.
+  - Fixes `adaptive-dflash.h` hunk header (`@@ -0,0 +1,253 @@` → `@@ -0,0 +1,254 @@`) so `git apply` preserves the closing `};`.
+  - SHA-256: `44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa`.
 - **DFlash Device Guard Ordering (`patches/glimmer-v080-dflash-sched-fix.patch`, patch #14):**
   - Moves the `src_dev == nullptr || ggml_backend_dev_type(src_dev) == GGML_BACKEND_DEVICE_TYPE_META` check ahead of device dereference / backend support checks.
   - Synced SHA-256 pins for patches #14 and #15 across `tests/_repo_common.py`, `results/MANIFEST.json`, `scripts/build.ps1`, `scripts/build.sh`, `patches/CONTEXT.md`, and `README.md`.

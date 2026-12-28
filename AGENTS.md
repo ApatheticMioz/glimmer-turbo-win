@@ -54,7 +54,7 @@ aligned with Glimmer Forge. Release: `v0.8.2`. Target GPU: RTX 3090 24 GB.
 
 ## Verification (Tier 0–3, stop on fail)
 
-- **Tier 0 (<5s):** `python -I scripts/check_hygiene.py` and `python -I -m unittest discover -s tests -p "test_repo.py" -v`.
+- **Tier 0 (<5s):** `python -I scripts/check_hygiene.py` and `python -I -m unittest discover -s tests -p "test_repo_*.py" -v`.
 - **Tier 1 (incremental):** targeted `python -I -m unittest discover -s tests -p "test_<changed>.py" -v`.
 - **Tier 2 (targeted GPU smoke):** single profile only, when GPU is free and behavior changed.
 - **Tier 3 (release gate only):** full `python -I -m unittest discover -s tests -v`, patch-chain verify, and public docs read-back.

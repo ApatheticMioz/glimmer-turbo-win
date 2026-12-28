@@ -28,11 +28,11 @@ tree. Files in this directory are locked: do not edit them in place.
 | 12 | `glimmer-v080-kv-rows-f16.patch` | `f660c28443f39f9e7a9f03990159b64fe6599e1f6d465ee802ae13fd7121306e` |
 | 13 | `glimmer-v080-mmq-requant-q8.patch` | `654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1` |
 | 14 | `glimmer-v080-dflash-sched-fix.patch` | `d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c` |
-| 15 | `glimmer-v080-spec-adapt.patch` | `27822d8bfb85ea87ed63e31de326bcdaa5c823c1888393291bb9e635bceb0e87` |
+| 15 | `glimmer-v080-spec-adapt.patch` | `44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa` |
 
 The same order, hashes, and commit are enforced in
 [../scripts/build.ps1](../scripts/build.ps1),
-[../scripts/build.sh](../scripts/build.sh), `tests/test_repo.py`, and
+[../scripts/build.sh](../scripts/build.sh), `tests/test_repo_patches.py` and `tests/_repo_common.py`, and
 [../results/MANIFEST.json](../results/MANIFEST.json). Patched CUDA sources
 are additionally hash-checked by the build scripts after application.
 

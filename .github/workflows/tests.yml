@@ -55,7 +55,7 @@ jobs:
       - name: Hygiene gate
         run: python scripts/check_hygiene.py
       - name: Run fast repo tests
-        run: python -m unittest discover -s tests -p "test_repo.py" -v
+        run: python -m unittest discover -s tests -p "test_repo_*.py" -v
       - name: Run full unit tests
         if: needs.changes.outputs.code == 'true'
         run: python -m unittest discover -s tests -v

@@ -153,7 +153,7 @@ new file mode 100644
 index 0000000..209140a
 --- /dev/null
 +++ b/tools/server/adaptive-dflash.h
-@@ -0,0 +1,253 @@
+@@ -0,0 +1,254 @@
 +#pragma once
 +#include <algorithm>
 +#include <cstdint>

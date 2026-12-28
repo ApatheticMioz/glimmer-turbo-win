@@ -1,32 +1,35 @@
 #!/usr/bin/env python3
-"""Line-budget and public-docs hygiene checker (stdlib only).
+"""Line-budget, public-docs, and deterministic anti-drift checker (stdlib only).
 
 Scans ``.py``, ``.ps1``, and ``.sh`` files under ``scripts/``, ``bench/``,
 ``proofs/``, ``tests/``, ``proxy/``, and ``benchmarks/``.
 
-Also checks public docs (``README.md``, ``RELEASE_NOTES.md``, ``AGENTS.md``,
-and every ``**/CONTEXT.md``): every relative markdown link must resolve to
-an existing file, and ``README.md`` / ``RELEASE_NOTES.md`` must not contain
-orphan markdown table dividers (a divider preceded by a blank line).
-
-Budgets:
-  * about 500 lines: target
-  * over 700 lines: warn (report only, exit status unchanged)
-  * over 1000 lines: hard fail, unless the file is waived
-
-A waiver is an entry in ``WAIVERS`` below: a repository-relative POSIX
-path mapped to a technical justification. Waived files are reported as
-WAIVED and do not affect the exit status. The waive-list starts empty on
-purpose, so the first run reports the full monolith inventory.
+Checks:
+  * Line budgets (target <=500, warn >700, hard-fail >1000 unless waived).
+  * Public docs (``README.md``, ``RELEASE_NOTES.md``, ``AGENTS.md``, and every
+    ``**/CONTEXT.md``): relative links resolve, no orphan table dividers, no
+    split Markdown tables, and ``AGENTS.md <= 70`` lines.
+  * Patch count consistency across ``AGENTS.md``, ``patches/CONTEXT.md``, and
+    ``patches/*.patch`` on disk.
+  * Unified diff hunk-count & LF validation on all ``patches/*.patch``.
+  * 7-way patch SHA-256/byte/order parity across disk, ``MANIFEST.json``,
+    ``tests/_repo_common.py``, ``scripts/build.ps1``, ``scripts/build.sh``,
+    ``patches/CONTEXT.md``, and ``README.md`` (plus ``patches/CONTEXT.md``
+    digest in ``MANIFEST.json``).
+  * Single-source release version parity across ``MANIFEST.json``,
+    ``tests/_repo_common.py``, ``AGENTS.md``, ``README.md``,
+    ``RELEASE_NOTES.md``, and ``RESULTS.md``.
+  * Workflow ``-p "<pattern>"`` check in ``.github/workflows/tests.yml``:
+    each pattern must match at least one test file that defines tests.
 
 Usage:
     python -I scripts/check_hygiene.py [--root DIR]
-Exit status is 1 when any unwaived file exceeds 1000 lines or any
-public-docs check fails, else 0.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -35,18 +38,22 @@ from urllib.parse import unquote
 SCAN_DIRS = ("scripts", "bench", "proofs", "tests", "proxy", "benchmarks")
 EXTENSIONS = {".py", ".ps1", ".sh"}
 PUBLIC_DOC_FILES = ("README.md", "RELEASE_NOTES.md", "AGENTS.md")
-# Only these public docs are subject to the orphan-table-divider check.
-DIVIDER_CHECK_FILES = {"README.md", "RELEASE_NOTES.md"}
-# Directories never scanned for CONTEXT.md (vendored / version control).
 SKIP_CONTEXT_DIRS = {".git", "llama.cpp"}
+AGENTS_MAX_LINES = 70
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
-# Chain-table rows in patches/CONTEXT.md: ``| N | `file.patch` | `sha256` |``
-PATCH_CHAIN_ROW_RE = re.compile(r"^\|\s*(\d+)\s*\|\s*`([^`]+\.patch)`\s*\|\s*`([0-9a-f]{64})`\s*\|", re.MULTILINE)
-# Patch-count statements such as ``12 audited patches`` / ``12 patches``.
+PATCH_CHAIN_ROW_RE = re.compile(
+    r"^\|\s*(\d+)\s*\|\s*`([^`]+\.patch)`\s*\|\s*`([0-9a-f]{64})`\s*\|",
+    re.MULTILINE,
+)
+README_PATCH_ROW_RE = re.compile(
+    r"^(\d+)\.\s+`([^`]+\.patch)`\s+\(`([0-9a-f]{64})`\)", re.MULTILINE
+)
 PATCH_COUNT_RE = re.compile(r"(?<!\d)(\d+)\s+(?:audited\s+)?patches\b", re.IGNORECASE)
-# Two or more ``-`` cells separated by ``|`` (e.g. ``---|---|``).
 DIVIDER_RE = re.compile(r"^\s*\|?\s*:?-+\s*(?:\|\s*:?-+\s*)+\|?\s*$")
+TABLE_ROW_RE = re.compile(r"^\s*\|.+\|\s*$")
+HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+VER_RE = re.compile(r"v\d+\.\d+\.\d+")
 IGNORED_LINK_PREFIXES = ("http://", "https://", "#", "mailto:")
 
 TARGET_LINES = 500
@@ -71,24 +78,24 @@ WAIVERS: dict[str, str] = {
 }
 
 
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def count_lines(path: Path) -> int:
-    """Return the number of lines in *path* (``splitlines`` semantics)."""
     return len(path.read_bytes().decode("utf-8", errors="replace").splitlines())
 
 
 def iter_scanned_files(root: Path):
-    """Yield (relative POSIX path, absolute path) pairs, sorted by path."""
     found: dict[str, Path] = {}
     for rel_dir in SCAN_DIRS:
         base = root / rel_dir
         if not base.is_dir():
             continue
         for candidate in sorted(base.rglob("*")):
-            if not candidate.is_file() or candidate.is_symlink():
-                continue
-            if "__pycache__" in candidate.parts:
-                continue
-            if candidate.suffix not in EXTENSIONS:
+            if (not candidate.is_file() or candidate.is_symlink()
+                    or "__pycache__" in candidate.parts
+                    or candidate.suffix not in EXTENSIONS):
                 continue
             found[candidate.relative_to(root).as_posix()] = candidate
     return [(rel, found[rel]) for rel in sorted(found)]
@@ -99,32 +106,24 @@ def waiver_for(rel: str) -> str | None:
 
 
 def iter_public_docs(root: Path) -> list[tuple[str, Path]]:
-    """Yield (relative POSIX path, absolute path) for public docs, sorted."""
     found: dict[str, Path] = {}
     for name in PUBLIC_DOC_FILES:
         candidate = root / name
         if candidate.is_file():
             found[name] = candidate
     for candidate in sorted(root.rglob("CONTEXT.md")):
-        if not candidate.is_file() or candidate.is_symlink():
-            continue
-        if any(part in SKIP_CONTEXT_DIRS for part in candidate.parts):
+        if (not candidate.is_file() or candidate.is_symlink()
+                or any(part in SKIP_CONTEXT_DIRS for part in candidate.parts)):
             continue
         found[candidate.relative_to(root).as_posix()] = candidate
     return [(rel, found[rel]) for rel in sorted(found)]
 
 
 def _link_target(raw: str) -> str:
-    """Return the bare target of a markdown link destination."""
     raw = raw.strip()
     if raw.startswith("<") and ">" in raw:
         return raw[1:raw.index(">")]
-    # Drop an optional title: ``[text](target "title")``.
     return raw.split()[0] if raw.split() else ""
-
-
-def _ignored_or_anchor(target: str) -> bool:
-    return target.lower().startswith(IGNORED_LINK_PREFIXES)
 
 
 def _strip_fragment(target: str) -> str:
@@ -132,44 +131,48 @@ def _strip_fragment(target: str) -> str:
 
 
 def check_public_docs(root: Path) -> list[str]:
-    """Return public-docs error strings; empty list means all checks pass."""
     errors: list[str] = []
     for rel, path in iter_public_docs(root):
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        if rel == "AGENTS.md" and len(lines) > AGENTS_MAX_LINES:
+            errors.append(f"AGENTS.md: {len(lines)} lines exceeds limit {AGENTS_MAX_LINES}")
         in_fence = False
+        table_state = "none"  # none | active | split
         for lineno, line in enumerate(lines, start=1):
             if line.lstrip().startswith("```"):
                 in_fence = not in_fence
+                table_state = "none"
                 continue
             if in_fence:
                 continue
             for match in LINK_RE.finditer(line):
                 target = _link_target(match.group(1))
-                if not target or _ignored_or_anchor(target):
+                if not target or target.lower().startswith(IGNORED_LINK_PREFIXES):
                     continue
                 file_part = unquote(_strip_fragment(target))
-                if not file_part:
-                    continue
-                resolved = (path.parent / file_part).resolve()
-                if not resolved.is_file():
-                    errors.append(
-                        f"{rel}:{lineno}: broken relative link: {target}")
-            if rel in DIVIDER_CHECK_FILES and DIVIDER_RE.match(line):
+                if file_part and not (path.parent / file_part).resolve().is_file():
+                    errors.append(f"{rel}:{lineno}: broken relative link: {target}")
+            if DIVIDER_RE.match(line):
                 previous = lines[lineno - 2] if lineno >= 2 else None
                 if previous is not None and not previous.strip():
-                    errors.append(
-                        f"{rel}:{lineno}: orphan markdown table divider: "
-                        f"{line.strip()}")
+                    errors.append(f"{rel}:{lineno}: orphan markdown table divider: {line.strip()}")
+                table_state = "active"
+            elif TABLE_ROW_RE.match(line):
+                nxt = lines[lineno] if lineno < len(lines) else ""
+                if table_state == "split" and not DIVIDER_RE.match(nxt):
+                    errors.append(f"{rel}:{lineno}: split markdown table row: {line.strip()}")
+                    table_state = "active"
+                elif table_state == "none" and DIVIDER_RE.match(nxt):
+                    table_state = "active"
+            elif line.lstrip().startswith("#") or re.match(r"^\s*---+\s*$", line):
+                table_state = "none"
+            elif table_state == "active":
+                table_state = "split"
     return errors
 
 
 def check_patch_count_consistency(root: Path) -> list[str]:
-    """Return patch-count consistency errors; empty list means all agree.
-
-    The count stated in ``AGENTS.md``, the numbered chain table in
-    ``patches/CONTEXT.md``, and the ``*.patch`` files on disk must all
-    describe the same set of patches.
-    """
+    """Verify patch counts agree across AGENTS.md, patches/CONTEXT.md, and disk."""
     errors: list[str] = []
     disk = sorted(p.name for p in (root / "patches").glob("*.patch")) if (root / "patches").is_dir() else []
     agents_path = root / "AGENTS.md"
@@ -193,6 +196,224 @@ def check_patch_count_consistency(root: Path) -> list[str]:
     return errors
 
 
+def check_patch_hunks(root: Path) -> list[str]:
+    """Validate LF endings and exact unified-diff hunk line counts on all patches."""
+    errors: list[str] = []
+    pdir = root / "patches"
+    if not pdir.is_dir():
+        return ["patches/: missing"]
+    for patch in sorted(pdir.glob("*.patch")):
+        raw = patch.read_bytes()
+        if b"\r\n" in raw or b"\r" in raw:
+            errors.append(f"patches/{patch.name}: contains CR/CRLF line endings")
+        lines = raw.decode("utf-8", errors="replace").split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
+        i, cur_file = 0, "?"
+        while i < len(lines):
+            line = lines[i]
+            if line.startswith("+++ "):
+                cur_file = line[4:]
+            m = HUNK_RE.match(line)
+            if not m:
+                i += 1
+                continue
+            old_exp = int(m.group(2)) if m.group(2) is not None else 1
+            new_exp = int(m.group(4)) if m.group(4) is not None else 1
+            old_cnt = new_cnt = 0
+            start_ln = i + 1
+            i += 1
+            while i < len(lines):
+                l = lines[i]
+                if l.startswith(("@@ ", "diff --git ", "--- ", "+++ ")):
+                    break
+                if l.startswith("\\"):
+                    i += 1
+                    continue
+                if l.startswith(" "):
+                    old_cnt += 1
+                    new_cnt += 1
+                elif l.startswith("-"):
+                    old_cnt += 1
+                elif l.startswith("+"):
+                    new_cnt += 1
+                elif l == "":
+                    errors.append(f"patches/{patch.name}:{i + 1}: bare empty line inside hunk ({cur_file})")
+                    break
+                else:
+                    break
+                i += 1
+            if old_cnt != old_exp or new_cnt != new_exp:
+                errors.append(
+                    f"patches/{patch.name}:{start_ln} ({cur_file}): hunk count mismatch "
+                    f"(header -{old_exp},+{new_exp}, actual -{old_cnt},+{new_cnt})"
+                )
+    return errors
+
+
+def check_patch_parity(root: Path) -> list[str]:
+    """7-way SHA-256/byte/order parity for patches/*.patch and patches/CONTEXT.md."""
+    errors: list[str] = []
+    pdir = root / "patches"
+    ctx_path = pdir / "CONTEXT.md"
+    manifest_path = root / "results" / "MANIFEST.json"
+    common_path = root / "tests" / "_repo_common.py"
+    ps1_path = root / "scripts" / "build.ps1"
+    sh_path = root / "scripts" / "build.sh"
+    readme_path = root / "README.md"
+    for p in (ctx_path, manifest_path, common_path, ps1_path, sh_path, readme_path):
+        if not p.is_file():
+            errors.append(f"{p.relative_to(root).as_posix()}: missing")
+    if errors:
+        return errors
+
+    disk_hashes: dict[str, tuple[int, str]] = {}
+    for p in sorted(pdir.iterdir()):
+        if p.is_file():
+            data = p.read_bytes()
+            disk_hashes[p.name] = (len(data), _sha256_bytes(data))
+    patch_names_disk = sorted(k for k in disk_hashes if k.endswith(".patch"))
+
+    # 1. patches/CONTEXT.md (normative order)
+    ctx_rows = PATCH_CHAIN_ROW_RE.findall(ctx_path.read_text(encoding="utf-8"))
+    order = [name for _n, name, _sha in ctx_rows]
+    for _n, name, sha in ctx_rows:
+        if name not in disk_hashes:
+            errors.append(f"patches/CONTEXT.md: missing on disk: {name}")
+        elif disk_hashes[name][1] != sha:
+            errors.append(f"patches/CONTEXT.md: SHA mismatch for {name} ({sha} != {disk_hashes[name][1]})")
+
+    # 2. results/MANIFEST.json (patches + patch_details, including CONTEXT.md)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    m_patches = manifest.get("patches", {})
+    m_details = {d["file"]: d for d in manifest.get("patch_details", [])}
+    if set(m_patches.keys()) != set(disk_hashes.keys()):
+        errors.append("results/MANIFEST.json: patches keys do not match patches/ directory")
+    if set(m_details.keys()) != set(disk_hashes.keys()):
+        errors.append("results/MANIFEST.json: patch_details files do not match patches/ directory")
+    for name, (nbytes, sha) in disk_hashes.items():
+        if m_patches.get(name) != sha:
+            errors.append(f"results/MANIFEST.json: patches[{name}] SHA mismatch")
+        det = m_details.get(name)
+        if det and (det.get("sha256") != sha or det.get("bytes") != nbytes):
+            errors.append(f"results/MANIFEST.json: patch_details[{name}] digest/bytes mismatch")
+
+    # 3. tests/_repo_common.py EXPECTED
+    common_text = common_path.read_text(encoding="utf-8")
+    expected_rows = re.findall(r'"patches/([^"]+\.patch)"\s*:\s*"([0-9a-f]{64})"', common_text)
+    if sorted(n for n, _s in expected_rows) != patch_names_disk:
+        errors.append("tests/_repo_common.py: EXPECTED patch keys do not match disk")
+    for name, sha in expected_rows:
+        if name in disk_hashes and disk_hashes[name][1] != sha:
+            errors.append(f"tests/_repo_common.py: EXPECTED SHA mismatch for {name}")
+
+    # 4. scripts/build.ps1 (apply order + SHA values)
+    ps1_text = ps1_path.read_text(encoding="utf-8")
+    ps1_apply_order = re.findall(r"applying\s+([A-Za-z0-9_.-]+\.patch)\.\.\.", ps1_text)
+    if ps1_apply_order != order:
+        errors.append(f"scripts/build.ps1: apply order mismatch ({ps1_apply_order} != {order})")
+    for name in order:
+        if name in disk_hashes and disk_hashes[name][1] not in ps1_text:
+            errors.append(f"scripts/build.ps1: missing SHA for {name}")
+
+    # 5. scripts/build.sh (PATCH_FILES + PATCH_SHAS exact order & values)
+    sh_text = sh_path.read_text(encoding="utf-8")
+    mf = re.search(r"PATCH_FILES=\((.*?)\)", sh_text, re.DOTALL)
+    ms = re.search(r"PATCH_SHAS=\((.*?)\)", sh_text, re.DOTALL)
+    if not mf or not ms:
+        errors.append("scripts/build.sh: missing PATCH_FILES or PATCH_SHAS arrays")
+    else:
+        sh_files = [x.strip() for x in mf.group(1).split() if x.strip()]
+        sh_shas = [x.strip() for x in ms.group(1).split() if x.strip()]
+        if sh_files != order:
+            errors.append(f"scripts/build.sh: PATCH_FILES order mismatch ({sh_files} != {order})")
+        if len(sh_shas) != len(sh_files):
+            errors.append("scripts/build.sh: PATCH_SHAS length does not match PATCH_FILES")
+        else:
+            for name, sha in zip(sh_files, sh_shas):
+                if name in disk_hashes and disk_hashes[name][1] != sha:
+                    errors.append(f"scripts/build.sh: SHA mismatch for {name}")
+
+    # 6. README.md numbered patch list (order + SHA)
+    readme_rows = README_PATCH_ROW_RE.findall(readme_path.read_text(encoding="utf-8"))
+    readme_nums = [int(n) for n, _name, _sha in readme_rows]
+    readme_order = [name for _n, name, _sha in readme_rows]
+    if readme_nums != list(range(1, len(readme_rows) + 1)):
+        errors.append(f"README.md: patch list numbers {readme_nums} are not sequential from 1")
+    if readme_order != order:
+        errors.append(f"README.md: patch list order mismatch ({readme_order} != {order})")
+    for _n, name, sha in readme_rows:
+        if name in disk_hashes and disk_hashes[name][1] != sha:
+            errors.append(f"README.md: SHA mismatch for {name}")
+    return errors
+
+
+def check_version_parity(root: Path) -> list[str]:
+    """Single-source release version parity across manifest, tests, and top docs."""
+    errors: list[str] = []
+    manifest_path = root / "results" / "MANIFEST.json"
+    if not manifest_path.is_file():
+        return ["results/MANIFEST.json: missing"]
+    ver = json.loads(manifest_path.read_text(encoding="utf-8")).get("release", "")
+    if not VER_RE.fullmatch(ver):
+        return [f"results/MANIFEST.json: invalid release string {ver!r}"]
+
+    def _check_match(rel: str, pattern: str, label: str) -> None:
+        p = root / rel
+        if not p.is_file():
+            errors.append(f"{rel}: missing")
+            return
+        m = re.search(pattern, p.read_text(encoding="utf-8"), re.MULTILINE)
+        if not m:
+            errors.append(f"{rel}: missing {label}")
+        elif m.group(1) != ver:
+            errors.append(f"{rel}: {label} is {m.group(1)}, expected {ver}")
+
+    _check_match("tests/_repo_common.py", r'"release"\s*:\s*"(v\d+\.\d+\.\d+)"', "EXPECTED_RELEASE['release']")
+    _check_match("AGENTS.md", r"Release:\s*`(v\d+\.\d+\.\d+)`", "Release: line")
+    _check_match("README.md", r"Stay on `glimmer-turbo-win` \(`(v\d+\.\d+\.\d+)`\)", "README version")
+    _check_match("RELEASE_NOTES.md", r"^# glimmer-turbo-win (v\d+\.\d+\.\d+) Release Notes$", "top heading")
+    _check_match("RESULTS.md", r"^# Measured Results .*\((v\d+\.\d+\.\d+)\b", "top heading")
+    return errors
+
+
+def check_workflow_test_patterns(root: Path) -> list[str]:
+    """Ensure every unittest discover `-p` pattern in tests.yml matches test-bearing files."""
+    errors: list[str] = []
+    wf = root / ".github" / "workflows" / "tests.yml"
+    tests_dir = root / "tests"
+    if not wf.is_file():
+        return [".github/workflows/tests.yml: missing"]
+    if not tests_dir.is_dir():
+        return ["tests/: missing"]
+    text = wf.read_text(encoding="utf-8")
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        for m in re.finditer(r'\bdiscover\b[^\n]*?\s-p\s+(?:"([^"]+)"|\'([^\']+)\'|(\S+))', line):
+            pat = m.group(1) or m.group(2) or m.group(3)
+            matches = sorted(p for p in tests_dir.glob(pat) if p.is_file())
+            if not matches:
+                errors.append(f".github/workflows/tests.yml:{lineno}: -p {pat!r} matches 0 files in tests/")
+                continue
+            has_tests = any(
+                re.search(r"^\s*def test_|unittest\.TestCase", p.read_text(encoding="utf-8", errors="replace"), re.MULTILINE)
+                for p in matches
+            )
+            if not has_tests:
+                names = ", ".join(p.name for p in matches)
+                errors.append(
+                    f".github/workflows/tests.yml:{lineno}: -p {pat!r} matched [{names}] "
+                    "but none define unittest test methods"
+                )
+    return errors
+
+
+def _report_gate(label: str, detail: str, errors: list[str]) -> None:
+    print(f"{label}: {detail}")
+    for error in errors:
+        print(f"  {error}")
+    print(f"{label}: {'FAIL (' + str(len(errors)) + ' error(s))' if errors else 'OK'}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -204,66 +425,45 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = args.root.resolve()
 
-    rows: list[tuple[str, int]] = []
-    for rel, path in iter_scanned_files(root):
-        rows.append((rel, count_lines(path)))
-
+    rows = [(rel, count_lines(path)) for rel, path in iter_scanned_files(root)]
     over_target = [(rel, n) for rel, n in rows if n > TARGET_LINES]
     over_warn = [(rel, n) for rel, n in rows if n > WARN_LINES]
     over_hard = [(rel, n) for rel, n in rows if n > HARD_FAIL_LINES]
     unwaived_hard = [(rel, n) for rel, n in over_hard if waiver_for(rel) is None]
 
     print(f"hygiene: scanned {len(rows)} files under {root} "
-          f"(target <={TARGET_LINES}, warn >{WARN_LINES}, "
-          f"hard-fail >{HARD_FAIL_LINES})")
-
+          f"(target <={TARGET_LINES}, warn >{WARN_LINES}, hard-fail >{HARD_FAIL_LINES})")
     print(f"over target (>{TARGET_LINES}): {len(over_target)}")
     for rel, n in over_target:
         print(f"  {n:>5}  {rel}")
-
     print(f"over warn threshold (>{WARN_LINES}): {len(over_warn)}")
     for rel, n in over_warn:
-        status = "WAIVED" if waiver_for(rel) else "WARN"
-        print(f"  {n:>5}  {rel}  [{status}]")
-
+        print(f"  {n:>5}  {rel}  [{'WAIVED' if waiver_for(rel) else 'WARN'}]")
     print(f"over hard-fail threshold (>{HARD_FAIL_LINES}): {len(over_hard)}")
     for rel, n in over_hard:
-        justification = waiver_for(rel)
-        if justification:
-            print(f"  {n:>5}  {rel}  [WAIVED: {justification}]")
-        else:
-            print(f"  {n:>5}  {rel}  [HARD FAIL]")
-
+        j = waiver_for(rel)
+        print(f"  {n:>5}  {rel}  [{'WAIVED: ' + j if j else 'HARD FAIL'}]")
     print(f"summary: {len(rows)} scanned, {len(over_target)} over {TARGET_LINES}, "
-          f"{len(over_warn)} over {WARN_LINES}, {len(over_hard)} over "
-          f"{HARD_FAIL_LINES} ({len(unwaived_hard)} unwaived)")
-    public_docs = iter_public_docs(root)
-    public_errors = check_public_docs(root)
-    print(f"public-docs: checked {len(public_docs)} files "
-           f"({', '.join(rel for rel, _ in public_docs) or 'none'})")
-    for error in public_errors:
-        print(f"  {error}")
-    if public_errors:
-        print(f"public-docs: FAIL ({len(public_errors)} error(s))")
-    else:
-        print("public-docs: OK")
+          f"{len(over_warn)} over {WARN_LINES}, {len(over_hard)} over {HARD_FAIL_LINES} "
+          f"({len(unwaived_hard)} unwaived)")
 
-    patch_count_errors = check_patch_count_consistency(root)
-    print(f"patch-count: checked AGENTS.md, patches/CONTEXT.md, patches/*.patch")
-    for error in patch_count_errors:
-        print(f"  {error}")
-    if patch_count_errors:
-        print(f"patch-count: FAIL ({len(patch_count_errors)} error(s))")
-    else:
-        print("patch-count: OK")
+    gates = [
+        ("public-docs", f"checked {len(iter_public_docs(root))} files", check_public_docs(root)),
+        ("patch-count", "checked AGENTS.md, patches/CONTEXT.md, patches/*.patch", check_patch_count_consistency(root)),
+        ("patch-hunks", "checked unified diff hunk counts and LF endings", check_patch_hunks(root)),
+        ("patch-parity", "checked 7-way SHA-256/byte/order parity", check_patch_parity(root)),
+        ("version-parity", "checked release version across 6 surfaces", check_version_parity(root)),
+        ("workflow-tests", "checked .github/workflows/tests.yml -p patterns", check_workflow_test_patterns(root)),
+    ]
+    failed = []
     if unwaived_hard:
-        print("hygiene: FAIL (unwaived files over hard-fail threshold)")
-        return 1
-    if public_errors:
-        print("hygiene: FAIL (public-docs errors)")
-        return 1
-    if patch_count_errors:
-        print("hygiene: FAIL (patch-count errors)")
+        failed.append("line-budget")
+    for label, detail, errs in gates:
+        _report_gate(label, detail, errs)
+        if errs:
+            failed.append(label)
+    if failed:
+        print(f"hygiene: FAIL ({', '.join(failed)})")
         return 1
     print("hygiene: OK")
     return 0
