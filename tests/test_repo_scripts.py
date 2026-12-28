@@ -31,7 +31,7 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertIn("e922afc6eaafefa3aafe1ef5a806643171b46841", build)
         self.assertIn("f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89", build)
-        self.assertIn("glimmer-prefill-w8a8.cu:ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451", build)
+        self.assertIn("glimmer-prefill-w8a8.cu:2845cdbbd42b79de778bc783d8a5a6f9d29f79a1ee86586a1f8913afc6faab5e", build)
         self.assertIn("hidraft.cu:22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8", build)
         start = (ROOT / "scripts/start.sh").read_text(encoding="utf-8")
         for mode in ("1m", "2m", "512k", "batch64", "batch128", "1m-q8k"):

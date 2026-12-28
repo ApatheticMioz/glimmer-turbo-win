@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native Linux build of glimmer-turbo (llama.cpp pinned commit + 15-patch chain).
+# Native Linux build of glimmer-turbo (llama.cpp pinned commit + 16-patch chain).
 #
 # Requires: Linux x86_64, an NVIDIA GPU with compute capability 8.0+ (RTX 3090 tested on
 # Windows; Linux is still experimental), a recent NVIDIA driver and CUDA toolkit (12.8+,
@@ -34,6 +34,7 @@ PATCH_FILES=(
   glimmer-v080-mmq-requant-q8.patch
   glimmer-v080-dflash-sched-fix.patch
   glimmer-v080-spec-adapt.patch
+  glimmer-w8a8-direct-pack.patch
 )
 PATCH_SHAS=(
   8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43
@@ -51,6 +52,7 @@ PATCH_SHAS=(
   654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1
   d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c
   44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa
+  7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b
 )
 
 # Same patched-source hashes verified by scripts/build.ps1. They prove the Linux
@@ -64,7 +66,7 @@ CUDA_EXPECTED=(
   "bf16.cu:89b5d5b781cdbf6a5260b3e044139b8dd748143fa92700902490f1dcd8ee2b2f"
   "bf16.cuh:cf27ec022a2b46d4323c87ce1e4135e5716e77c59dea4cfa7eae8239d73a0136"
   "batch-copy.cu:fce09d1db18d57865eb08871c25f4c8727b4de9ca80859350d88861703df0743"
-  "glimmer-prefill-w8a8.cu:ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451"
+  "glimmer-prefill-w8a8.cu:2845cdbbd42b79de778bc783d8a5a6f9d29f79a1ee86586a1f8913afc6faab5e"
   "hidraft.cu:22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8"
   "hidraft.cuh:7bc92a010a32858c372e96c9eea5083717be45456f4b38c2fa6bf8baee3f00cf"
 )
@@ -85,7 +87,7 @@ usage() {
 Usage: scripts/build.sh [--force] [--jobs N] [--cuda-home DIR] [--nvcc PATH]
                         [--arch 86] [--build-dir DIR] [--source-dir DIR]
 
-Fetches pinned llama.cpp e922afc6, verifies and applies the 15-patch chain,
+Fetches pinned llama.cpp e922afc6, verifies and applies the 16-patch chain,
 checks patched CUDA source hashes, and compiles llama-server + llama-perplexity
 with CUDA for the given architecture (default: detected GPU, else 86).
 
@@ -191,7 +193,8 @@ PATCH_SUM="$(cat "$PATCH_DIR"/glimmer-turbo.patch "$PATCH_DIR"/glimmer-w8-attn.p
   "$PATCH_DIR"/glimmer-v070-srpf-sched.patch "$PATCH_DIR"/glimmer-v073-swa-donor-guard.patch \
   "$PATCH_DIR"/glimmer-cache-prefix.patch "$PATCH_DIR"/glimmer-v080-kv-rows-f16.patch \
   "$PATCH_DIR"/glimmer-v080-mmq-requant-q8.patch "$PATCH_DIR"/glimmer-v080-dflash-sched-fix.patch \
-  "$PATCH_DIR"/glimmer-v080-spec-adapt.patch | sha256sum | awk '{print $1}')"
+  "$PATCH_DIR"/glimmer-v080-spec-adapt.patch \
+  "$PATCH_DIR"/glimmer-w8a8-direct-pack.patch | sha256sum | awk '{print $1}')"
 
 need_extract=0
 if ((FORCE)); then

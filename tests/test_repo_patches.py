@@ -36,7 +36,7 @@ class RepoTests(unittest.TestCase):
         self.assertIn("smallops.cu'             = '8ec42e881b937634655bb0a3d425fdf96b037a112ab052f718efc85d8681b1ae'", s)
         self.assertIn("smallops-fattn.cuh'      = 'dee3f84edc39d33869156f52e44ccd3591124e4219f0a5504d7f2f9d05fc9e52'", s)
         self.assertIn("u4.cu'                   = 'bf5901ea81f9b63ad5b630e6b4235795afd465a7d7ae5cac5ba7df04430b5a1f'", s)
-        self.assertIn("glimmer-prefill-w8a8.cu' = 'ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451'", s)
+        self.assertIn("glimmer-prefill-w8a8.cu' = '2845cdbbd42b79de778bc783d8a5a6f9d29f79a1ee86586a1f8913afc6faab5e'", s)
         self.assertIn("hidraft.cu'              = '22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8'", s)
         self.assertIn("cache-type-k-swa", s)
         self.assertIn("glimmer-v030-longctx.patch", s)

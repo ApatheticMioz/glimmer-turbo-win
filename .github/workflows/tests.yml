@@ -94,7 +94,8 @@ jobs:
             'glimmer-v080-kv-rows-f16.patch',
             'glimmer-v080-mmq-requant-q8.patch',
             'glimmer-v080-dflash-sched-fix.patch',
-            'glimmer-v080-spec-adapt.patch'
+            'glimmer-v080-spec-adapt.patch',
+            'glimmer-w8a8-direct-pack.patch'
           )
           foreach ($p in $patches) {
             $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
@@ -124,14 +125,15 @@ jobs:
             @('tools/server/server-context.cpp','GLIMMER_SPEC_ADAPT_K'),
             @('tools/server/adaptive-dflash.h','GLIMMER_SPEC_ADAPT_DFLASH'),
             @('src/llama-context.h','sched_last_used'),
-            @('ggml/src/ggml-cuda/convert.cu','dequantize_block_f16_rows_cuda')
+            @('ggml/src/ggml-cuda/convert.cu','dequantize_block_f16_rows_cuda'),
+            @('ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu','GLIMMER_W8A8_DIRECT_PACK')
           )
           foreach ($c in $checks) {
             if (-not (Select-String -LiteralPath (Join-Path $stage $c[0]) -SimpleMatch $c[1] -Quiet)) {
               throw "missing marker $($c[1]) in $($c[0])"
             }
           }
-          Write-Host 'PATCH_CHAIN_OK: 15 patches applied; v0.6.0, v0.7.x, and v0.8.0 markers verified'
+          Write-Host 'PATCH_CHAIN_OK: 16 patches applied; v0.6.0, v0.7.x, and v0.8.0 markers verified'
 
   linux-scripts:
     needs: changes
@@ -170,7 +172,8 @@ jobs:
                    glimmer-v070-zero-fallback.patch glimmer-v070-srpf-sched.patch \
                    glimmer-v073-swa-donor-guard.patch glimmer-cache-prefix.patch \
                    glimmer-v080-kv-rows-f16.patch glimmer-v080-mmq-requant-q8.patch \
-                   glimmer-v080-dflash-sched-fix.patch glimmer-v080-spec-adapt.patch; do
+                   glimmer-v080-dflash-sched-fix.patch glimmer-v080-spec-adapt.patch \
+                   glimmer-w8a8-direct-pack.patch; do
             case "$p" in
               glimmer-v06*|glimmer-v07*|glimmer-cache-*|glimmer-v080-*) ws=--whitespace=error-all ;;
               *) ws=--whitespace=nowarn ;;
@@ -181,7 +184,7 @@ jobs:
           done
           cd "$stage"
           sha256sum -c <<'EOF'
-          ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451  ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu
+          2845cdbbd42b79de778bc783d8a5a6f9d29f79a1ee86586a1f8913afc6faab5e  ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu
           22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8  ggml/src/ggml-cuda/hidraft.cu
           8ec42e881b937634655bb0a3d425fdf96b037a112ab052f718efc85d8681b1ae  ggml/src/ggml-cuda/smallops.cu
           bf5901ea81f9b63ad5b630e6b4235795afd465a7d7ae5cac5ba7df04430b5a1f  ggml/src/ggml-cuda/u4.cu
