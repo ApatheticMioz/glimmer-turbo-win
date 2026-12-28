@@ -44,6 +44,8 @@ $DflashSchedPatch = Join-Path $Root 'patches\glimmer-v080-dflash-sched-fix.patch
 $DflashSchedPatchSha = 'd2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c'
 $SpecAdaptPatch = Join-Path $Root 'patches\glimmer-v080-spec-adapt.patch'
 $SpecAdaptPatchSha = '44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa'
+$SfxLongPromptPatch = Join-Path $Root 'patches\glimmer-sfx-long-prompt.patch'
+$SfxLongPromptPatchSha = 'c9cdf332b5f4fb3e41d2ddf51319e64d8e7dc499aab8eb5bb112d435b9444a0e'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -149,6 +151,9 @@ if ($gotDflashSched -ne $DflashSchedPatchSha) { throw "glimmer-v080-dflash-sched
 if (-not (Test-Path -LiteralPath $SpecAdaptPatch)) { throw "missing v0.8.0 spec-adapt patch: $SpecAdaptPatch" }
 $gotSpecAdapt = Get-FileSha256 $SpecAdaptPatch
 if ($gotSpecAdapt -ne $SpecAdaptPatchSha) { throw "glimmer-v080-spec-adapt.patch SHA-256 mismatch: expected $SpecAdaptPatchSha got $gotSpecAdapt" }
+if (-not (Test-Path -LiteralPath $SfxLongPromptPatch)) { throw "missing glimmer-sfx-long-prompt.patch: $SfxLongPromptPatch" }
+$gotSfxLongPrompt = Get-FileSha256 $SfxLongPromptPatch
+if ($gotSfxLongPrompt -ne $SfxLongPromptPatchSha) { throw "glimmer-sfx-long-prompt.patch SHA-256 mismatch: expected $SfxLongPromptPatchSha got $gotSfxLongPrompt" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -279,6 +284,11 @@ if (-not $specAdaptMarker) {
     Write-Host '[build] applying glimmer-v080-spec-adapt.patch...'
     & git -C $Source apply --whitespace=error-all $SpecAdaptPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-v080-spec-adapt.patch failed to apply' }
+}
+if (-not (Select-String -LiteralPath (Join-Path $Source 'common\spec-suffix-v5.h') -Pattern 'GLIMMER_SPEC_SFX_WIDE_MAX' -Quiet)) {
+    Write-Host '[build] applying glimmer-sfx-long-prompt.patch...'
+    & git -C $Source apply --whitespace=error-all $SfxLongPromptPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-sfx-long-prompt.patch failed to apply' }
 }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }

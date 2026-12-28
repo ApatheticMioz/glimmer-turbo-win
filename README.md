@@ -22,7 +22,7 @@
 
 </div>
 
-`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **15 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
+`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **16 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
 > **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**
@@ -136,14 +136,14 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 15 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
+`scripts\build.ps1` fetches pinned `llama.cpp` (`e922afc6`), verifies all 16 patch SHA-256s and patched CUDA file hashes, and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF` (`0` `zmm` instructions confirmed by `dumpbin /disasm ggml-cpu.dll`).
 
 ### Option 3 - Linux (experimental)
 
-The Linux scripts apply the identical 15-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
+The Linux scripts apply the identical 16-patch chain and verify byte-identical CUDA sources against Windows. CI validates syntax, patch application, and CUDA hashes; a full Linux CUDA compile and live GPU run have not been verified yet.
 
 ```bash
-scripts/build.sh              # fetch pinned llama.cpp, verify & apply 15 patches, compile
+scripts/build.sh              # fetch pinned llama.cpp, verify & apply 16 patches, compile
 scripts/download_models.sh    # target, DFlash-2 drafter, vision projector (~19 GB)
 scripts/start.sh              # default 1m mode on http://127.0.0.1:18020/v1
 ```
@@ -156,7 +156,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Patch Chain
 
-`patches/` contains 15 incremental LF-only patches applied in order:
+`patches/` contains 16 incremental LF-only patches applied in order:
 
 1. `glimmer-turbo.patch` (`8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43`)
 2. `glimmer-w8-attn.patch` (`01fa09db03f070cc35f29c950202ae35fbd4f38d921fa68ecb62350f269b9ead`)
@@ -173,6 +173,7 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 13. `glimmer-v080-mmq-requant-q8.patch` (`654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1`): MMQ re-quant `q2_k`/`q3_k`/`iq2_xs`/`iq2_s` to `q8_0` on load (upstream `llama.cpp` PRs #35103, #35144, #35243, #35307)
 14. `glimmer-v080-dflash-sched-fix.patch` (`d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c`): target-device DFlash feature gather (upstream PR #35642) and `sched_slot_swap` synchronization fix (adapted from upstream PR #35740)
 15. `glimmer-v080-spec-adapt.patch` (`44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa`): unified `GLIMMER_SPEC_ADAPT_*` controller combining wall-clock DFlash-2 calibration ladder (PR #12 by `@sypher01`, now compatible with `GLIMMER_HIDRAFT=1`) and uniform-K batch rule (PR #13 by `@lucasezer`)
+16. `glimmer-sfx-long-prompt.patch` (`c9cdf332b5f4fb3e41d2ddf51319e64d8e7dc499aab8eb5bb112d435b9444a0e`): configurable prompt limits for the V5 suffix drafter (`GLIMMER_SPEC_SFX_MAX`, `GLIMMER_SPEC_SFX_WIDE_MAX`; both default to 32768)
 
 | Directory | Contents |
 |---|---|

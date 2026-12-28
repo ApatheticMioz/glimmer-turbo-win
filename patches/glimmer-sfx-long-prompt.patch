@@ -1,0 +1,67 @@
+diff --git a/common/spec-suffix-v5.h b/common/spec-suffix-v5.h
+index 8936f40..4c7637f 100644
+--- a/common/spec-suffix-v5.h
++++ b/common/spec-suffix-v5.h
+@@ -26,6 +26,22 @@
+ #include <string>
+ #include <vector>
+ 
++// Longest prompt, in tokens, that uses the suffix drafter (GLIMMER_SPEC_SFX_MAX), and the longest one
++// that may draft 31 tokens with it (GLIMMER_SPEC_SFX_WIDE_MAX). Both default to 32768.
++inline size_t spec_suffix_limit(const char * name) {
++    const char * e = getenv(name);
++    const long long v = e ? atoll(e) : 0;
++    return v > 0 ? (size_t) v : 32768;
++}
++inline size_t spec_suffix_v5_max_prompt() {
++    static const size_t v = spec_suffix_limit("GLIMMER_SPEC_SFX_MAX");
++    return v;
++}
++inline size_t spec_suffix_v5_max_wide() {
++    static const size_t v = spec_suffix_limit("GLIMMER_SPEC_SFX_WIDE_MAX");
++    return v;
++}
++
+ inline bool spec_suffix_v5_enabled() {
+     const char * e = getenv("GLIMMER_SPEC_SFX_V5");
+     if (e == nullptr || e[0] == '\0') {
+@@ -284,7 +300,7 @@ struct common_suffix_drafter_v5 {
+     // Prompts > 32768 tokens never use the suffix drafter (speculative.cpp:1886-1888),
+     // so do not copy them; clear any previous short-prompt state instead.
+     void on_prefill(const std::vector<llama_token> & p) {
+-        if (p.size() > 32768) {
++        if (p.size() > spec_suffix_v5_max_prompt()) {
+             if (!prompt_.empty()) {
+                 prompt_.clear();
+                 sams_built      = false;
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index d15d579..643b901 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1989,7 +1989,7 @@ struct common_speculative_impl_draft_dflash2 final : public common_speculative_i
+                 // prompts keep the suffix wins); the neural drafter below
+                 // still runs for these sequences.
+                 if (!dp.drafting || dp.n_max == 0 || dp.prompt == nullptr ||
+-                    dp.prompt->size() > 32768 ||
++                    dp.prompt->size() > spec_suffix_v5_max_prompt() ||
+                     seq_id >= (llama_seq_id) suffix_v5.size() || !suffix_v5[seq_id]) {
+                     continue;
+                 }
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index b59e756..635e2f0 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4566,11 +4566,11 @@ private:
+             if (generating.size() == 1 && spec_suffix_v5_enabled() &&
+                 slot.n_ctx - slot.prompt.n_tokens() > 32 &&
+                 (slot.n_remaining() <= 0 || slot.n_remaining() - 1 >= 31) &&
+-                slot.prompt.n_tokens() <= 32768) {
++                (size_t) slot.prompt.n_tokens() <= spec_suffix_v5_max_wide()) {
+                 n_draft_max = 31;
+             }
+             if (generating.size() == 1 && spec_suffix_v5_enabled() &&
+-                slot.prompt.n_tokens() > 32768) {
++                (size_t) slot.prompt.n_tokens() > spec_suffix_v5_max_wide()) {
+                 n_draft_max = std::min(n_draft_max, 15);
+             }
+ 

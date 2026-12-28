@@ -94,7 +94,8 @@ jobs:
             'glimmer-v080-kv-rows-f16.patch',
             'glimmer-v080-mmq-requant-q8.patch',
             'glimmer-v080-dflash-sched-fix.patch',
-            'glimmer-v080-spec-adapt.patch'
+            'glimmer-v080-spec-adapt.patch',
+            'glimmer-sfx-long-prompt.patch'
           )
           foreach ($p in $patches) {
             $pp = Join-Path $env:GITHUB_WORKSPACE "patches/$p"
@@ -124,14 +125,15 @@ jobs:
             @('tools/server/server-context.cpp','GLIMMER_SPEC_ADAPT_K'),
             @('tools/server/adaptive-dflash.h','GLIMMER_SPEC_ADAPT_DFLASH'),
             @('src/llama-context.h','sched_last_used'),
-            @('ggml/src/ggml-cuda/convert.cu','dequantize_block_f16_rows_cuda')
+            @('ggml/src/ggml-cuda/convert.cu','dequantize_block_f16_rows_cuda'),
+            @('common/spec-suffix-v5.h','GLIMMER_SPEC_SFX_WIDE_MAX')
           )
           foreach ($c in $checks) {
             if (-not (Select-String -LiteralPath (Join-Path $stage $c[0]) -SimpleMatch $c[1] -Quiet)) {
               throw "missing marker $($c[1]) in $($c[0])"
             }
           }
-          Write-Host 'PATCH_CHAIN_OK: 15 patches applied; v0.6.0, v0.7.x, and v0.8.0 markers verified'
+          Write-Host 'PATCH_CHAIN_OK: 16 patches applied; v0.6.0, v0.7.x, and v0.8.0 markers verified'
 
   linux-scripts:
     needs: changes
@@ -170,7 +172,8 @@ jobs:
                    glimmer-v070-zero-fallback.patch glimmer-v070-srpf-sched.patch \
                    glimmer-v073-swa-donor-guard.patch glimmer-cache-prefix.patch \
                    glimmer-v080-kv-rows-f16.patch glimmer-v080-mmq-requant-q8.patch \
-                   glimmer-v080-dflash-sched-fix.patch glimmer-v080-spec-adapt.patch; do
+                   glimmer-v080-dflash-sched-fix.patch glimmer-v080-spec-adapt.patch \
+                   glimmer-sfx-long-prompt.patch; do
             case "$p" in
               glimmer-v06*|glimmer-v07*|glimmer-cache-*|glimmer-v080-*) ws=--whitespace=error-all ;;
               *) ws=--whitespace=nowarn ;;

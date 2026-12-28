@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native Linux build of glimmer-turbo (llama.cpp pinned commit + 15-patch chain).
+# Native Linux build of glimmer-turbo (llama.cpp pinned commit + 16-patch chain).
 #
 # Requires: Linux x86_64, an NVIDIA GPU with compute capability 8.0+ (RTX 3090 tested on
 # Windows; Linux is still experimental), a recent NVIDIA driver and CUDA toolkit (12.8+,
@@ -34,6 +34,7 @@ PATCH_FILES=(
   glimmer-v080-mmq-requant-q8.patch
   glimmer-v080-dflash-sched-fix.patch
   glimmer-v080-spec-adapt.patch
+  glimmer-sfx-long-prompt.patch
 )
 PATCH_SHAS=(
   8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43
@@ -51,6 +52,7 @@ PATCH_SHAS=(
   654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1
   d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c
   44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa
+  c9cdf332b5f4fb3e41d2ddf51319e64d8e7dc499aab8eb5bb112d435b9444a0e
 )
 
 # Same patched-source hashes verified by scripts/build.ps1. They prove the Linux
@@ -85,7 +87,7 @@ usage() {
 Usage: scripts/build.sh [--force] [--jobs N] [--cuda-home DIR] [--nvcc PATH]
                         [--arch 86] [--build-dir DIR] [--source-dir DIR]
 
-Fetches pinned llama.cpp e922afc6, verifies and applies the 15-patch chain,
+Fetches pinned llama.cpp e922afc6, verifies and applies the 16-patch chain,
 checks patched CUDA source hashes, and compiles llama-server + llama-perplexity
 with CUDA for the given architecture (default: detected GPU, else 86).
 
@@ -191,7 +193,8 @@ PATCH_SUM="$(cat "$PATCH_DIR"/glimmer-turbo.patch "$PATCH_DIR"/glimmer-w8-attn.p
   "$PATCH_DIR"/glimmer-v070-srpf-sched.patch "$PATCH_DIR"/glimmer-v073-swa-donor-guard.patch \
   "$PATCH_DIR"/glimmer-cache-prefix.patch "$PATCH_DIR"/glimmer-v080-kv-rows-f16.patch \
   "$PATCH_DIR"/glimmer-v080-mmq-requant-q8.patch "$PATCH_DIR"/glimmer-v080-dflash-sched-fix.patch \
-  "$PATCH_DIR"/glimmer-v080-spec-adapt.patch | sha256sum | awk '{print $1}')"
+  "$PATCH_DIR"/glimmer-v080-spec-adapt.patch \
+  "$PATCH_DIR"/glimmer-sfx-long-prompt.patch | sha256sum | awk '{print $1}')"
 
 need_extract=0
 if ((FORCE)); then
