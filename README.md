@@ -221,3 +221,5 @@ Release history is in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [results/MANIFEST
 ## License
 
 Original code is MIT. Upstream `glimmer-turbo` and `llama.cpp` are MIT; the Meta-derived chat template is Apache-2.0. See [NOTICE.md](NOTICE.md) and [CITATION.cff](CITATION.cff). Not affiliated with Meta or `llama.cpp`.
+
+Community contributors and issue reporters: `@GeneralEtho`, `@liljom`, `@sypher01`, `@lucasezer`, `@Systemcr`, `@tomByrer`, `@JericoFX`, and `@jagerius`.

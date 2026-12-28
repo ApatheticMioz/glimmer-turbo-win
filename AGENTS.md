@@ -39,12 +39,15 @@ aligned with Glimmer Forge. Release: `v0.8.2`. Target GPU: RTX 3090 24 GB.
   `scripts/check_hygiene.py`, unless waived with a technical justification
   recorded in the nearest `CONTEXT.md` and entered in the checker waive-list.
 
-## Git
+## Git & PRs
 
 - Make clean, atomic local commits after verified milestones (`unittest` +
   `check_hygiene.py` passing). One logical change per commit.
 - Never `git push`, force-push, rewrite published history, or modify `patches/`
   without explicit user approval.
+- Merge clean contributor PRs directly via GitHub; for adapted PRs, push
+  adapted commits to the PR branch when maintainer edits are enabled and merge,
+  or always include `Co-authored-by:` and release-note credit.
 
 ## Release & Public-Facing Check
 
