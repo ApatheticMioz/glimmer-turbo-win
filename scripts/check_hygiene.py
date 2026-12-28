@@ -19,15 +19,19 @@ Checks:
   * Single-source release version parity across ``MANIFEST.json``,
     ``tests/_repo_common.py``, ``AGENTS.md``, ``README.md``,
     ``RELEASE_NOTES.md``, and ``RESULTS.md``.
+  * Release asset filename/size/SHA-256 parity across ``MANIFEST.json`` and
+    ``tests/_repo_common.py`` (and asset filename contains ``manifest["release"]``
+    unless ``--allow-pending`` is passed).
   * Workflow ``-p "<pattern>"`` check in ``.github/workflows/tests.yml``:
     each pattern must match at least one test file that defines tests.
 
 Usage:
-    python -I scripts/check_hygiene.py [--root DIR]
+    python -I scripts/check_hygiene.py [--root DIR] [--allow-pending]
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -377,6 +381,88 @@ def check_version_parity(root: Path) -> list[str]:
     return errors
 
 
+def _load_expected_release(common_path: Path) -> tuple[dict | None, str | None]:
+    try:
+        tree = ast.parse(common_path.read_text(encoding="utf-8"), filename=str(common_path))
+    except (OSError, SyntaxError) as exc:
+        return None, f"tests/_repo_common.py: failed to parse: {exc}"
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "EXPECTED_RELEASE":
+                    try:
+                        val = ast.literal_eval(node.value)
+                    except (ValueError, TypeError) as exc:
+                        return None, f"tests/_repo_common.py: EXPECTED_RELEASE is not a literal dict: {exc}"
+                    if not isinstance(val, dict):
+                        return None, "tests/_repo_common.py: EXPECTED_RELEASE is not a dict"
+                    return val, None
+    return None, "tests/_repo_common.py: missing EXPECTED_RELEASE"
+
+
+def check_release_asset_parity(root: Path, allow_pending: bool = False) -> list[str]:
+    """Verify binary/runtime release asset filename, size, and SHA-256 parity."""
+    errors: list[str] = []
+    manifest_path = root / "results" / "MANIFEST.json"
+    common_path = root / "tests" / "_repo_common.py"
+    if not manifest_path.is_file():
+        return ["results/MANIFEST.json: missing"]
+    if not common_path.is_file():
+        return ["tests/_repo_common.py: missing"]
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    exp, err = _load_expected_release(common_path)
+    if err or exp is None:
+        return [err or "tests/_repo_common.py: missing EXPECTED_RELEASE"]
+
+    rel_ver = manifest.get("release", "")
+    m_file = manifest.get("binary_asset_file")
+    m_rel_asset = manifest.get("binaries_release_asset")
+    e_asset = exp.get("asset")
+    e_local = exp.get("local_file")
+    names = [m_file, m_rel_asset, e_asset, e_local]
+    if not all(isinstance(n, str) and n for n in names) or len(set(names)) != 1:
+        errors.append(
+            "release asset filename mismatch: "
+            f"MANIFEST.binary_asset_file={m_file!r}, "
+            f"MANIFEST.binaries_release_asset={m_rel_asset!r}, "
+            f"EXPECTED_RELEASE.asset={e_asset!r}, "
+            f"EXPECTED_RELEASE.local_file={e_local!r}"
+        )
+
+    m_bytes, e_bytes = manifest.get("binary_asset_bytes"), exp.get("bytes")
+    if not isinstance(m_bytes, int) or m_bytes != e_bytes:
+        errors.append(f"binary asset bytes mismatch: MANIFEST={m_bytes!r} != EXPECTED_RELEASE={e_bytes!r}")
+
+    m_sha, e_sha = manifest.get("binary_asset_sha256"), exp.get("sha256")
+    if not isinstance(m_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", m_sha) or m_sha != e_sha:
+        errors.append(f"binary asset sha256 mismatch: MANIFEST={m_sha!r} != EXPECTED_RELEASE={e_sha!r}")
+
+    r_names = [manifest.get("runtime_asset_file"), exp.get("runtime_asset"), exp.get("runtime_local_file")]
+    if any(r_names):
+        if not all(isinstance(n, str) and n for n in r_names) or len(set(r_names)) != 1:
+            errors.append(
+                "runtime asset filename mismatch: "
+                f"MANIFEST.runtime_asset_file={r_names[0]!r}, "
+                f"EXPECTED_RELEASE.runtime_asset={r_names[1]!r}, "
+                f"EXPECTED_RELEASE.runtime_local_file={r_names[2]!r}"
+            )
+        mr_bytes, er_bytes = manifest.get("runtime_asset_bytes"), exp.get("runtime_bytes")
+        if not isinstance(mr_bytes, int) or mr_bytes != er_bytes:
+            errors.append(f"runtime asset bytes mismatch: MANIFEST={mr_bytes!r} != EXPECTED_RELEASE={er_bytes!r}")
+        mr_sha, er_sha = manifest.get("runtime_asset_sha256"), exp.get("runtime_sha256")
+        if not isinstance(mr_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", mr_sha) or mr_sha != er_sha:
+            errors.append(f"runtime asset sha256 mismatch: MANIFEST={mr_sha!r} != EXPECTED_RELEASE={er_sha!r}")
+
+    if not allow_pending and isinstance(rel_ver, str) and rel_ver and isinstance(m_file, str):
+        if rel_ver not in m_file:
+            errors.append(
+                f"results/MANIFEST.json: binary_asset_file {m_file!r} does not contain release {rel_ver!r} "
+                "(pass --allow-pending only before CI publishes the tagged archive)"
+            )
+    return errors
+
+
 def check_workflow_test_patterns(root: Path) -> list[str]:
     """Ensure every unittest discover `-p` pattern in tests.yml matches test-bearing files."""
     errors: list[str] = []
@@ -422,6 +508,11 @@ def main(argv: list[str] | None = None) -> int:
         default=Path(__file__).resolve().parent.parent,
         help="repository root (default: parent of this script's directory)",
     )
+    parser.add_argument(
+        "--allow-pending",
+        action="store_true",
+        help="allow binary_asset_file to lag behind manifest['release'] before CI publishes a tag",
+    )
     args = parser.parse_args(argv)
     root = args.root.resolve()
 
@@ -453,6 +544,8 @@ def main(argv: list[str] | None = None) -> int:
         ("patch-hunks", "checked unified diff hunk counts and LF endings", check_patch_hunks(root)),
         ("patch-parity", "checked 7-way SHA-256/byte/order parity", check_patch_parity(root)),
         ("version-parity", "checked release version across 6 surfaces", check_version_parity(root)),
+        ("release-assets", "checked MANIFEST.json and _repo_common.py release asset parity",
+         check_release_asset_parity(root, allow_pending=args.allow_pending)),
         ("workflow-tests", "checked .github/workflows/tests.yml -p patterns", check_workflow_test_patterns(root)),
     ]
     failed = []

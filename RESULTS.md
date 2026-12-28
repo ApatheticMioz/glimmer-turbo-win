@@ -9,7 +9,7 @@ Linux VM** and are strictly separated below.
 
 ## v0.8.2 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch maintenance release)
 
-**Release assets:** `glimmer-turbo-win-v0.8.2-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, and `SHA256SUMS.txt` are built and attested by GitHub Actions `windows-2022` on tag `v0.8.2` (`actions/attest-build-provenance@v4`); digests will be recorded in `results/MANIFEST.json` after CI completes.
+**Release assets:** slim `glimmer-turbo-win-v0.8.2-cu131-sm86.zip` (`65,481,949 B`, SHA-256 `80b27f2844c84748d82328857b1cf5efbd9e1e5c6f4b373aacad63efeb614caa`), optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915 B`, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, shared Glimmer Forge runtime pack), and `SHA256SUMS.txt` (`207 B`, SHA-256 `82def5e45eddcd4c76d60437c14d9d0adc1b8f7a853d0900f585bba44070ae07`), built from `3f0e1fd` by GitHub Actions `windows-2022` release run `52393775287` with `actions/attest-build-provenance@v4`.
 **Key changes:** Fixes `started=0` reset, bounded EMA baseline, and hunk line count in `patches/glimmer-v080-spec-adapt.patch` (`44952365...`); checks `src_dev == nullptr || META` before device dereference in `patches/glimmer-v080-dflash-sched-fix.patch` (`d2ffc124...`); syncs patch SHA-256 pins across build scripts, docs, manifest, and tests; adds PE delay-load import directory (index 13) verification to `scripts/verify_release_assets.py`; adds `llama.cpp` tarball caching and doc path filters in `.github/workflows/tests.yml`; clarifies `-DLLAMA_OPENSSL=OFF` HTTPS notes and documents public `GLIMMER_*` / `SPEC_TREE_*` env vars in `scripts/CONTEXT.md`.
 
 ## v0.8.1 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch hotfix)

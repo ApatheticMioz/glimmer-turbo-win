@@ -115,7 +115,7 @@ The current binaries carry the same W8A8 prefill and speculative decode kernels 
 
 Tagged releases are built from source on GitHub Actions (`windows-2022`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v4`). Each release is split like [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge):
 
-- `glimmer-turbo-win-v0.8.2-cu131-sm86.zip` (~66 MB): `llama-server.exe`, `llama-perplexity.exe`, all `llama.cpp`/`ggml` DLLs, and docs.
+- `glimmer-turbo-win-v0.8.2-cu131-sm86.zip` (~65.5 MB): `llama-server.exe`, `llama-perplexity.exe`, all `llama.cpp`/`ggml` DLLs, and docs.
 - `cuda131-runtime-dlls-win-x64.zip` (~404 MB, optional): `cublas64_13.dll`, `cublasLt64_13.dll`, and `cudart64_13.dll` for machines without CUDA Toolkit 13.1 installed (same runtime pack layout as Glimmer Forge).
 
 Download both archives from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), verify provenance with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`, extract them into `llama.cpp\build\bin` (create the folder if needed) so `llama-server.exe` sits beside the DLLs, and run:
@@ -187,9 +187,15 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 
 ## Checksums
 
-`v0.8.2` split release assets (`glimmer-turbo-win-v0.8.2-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, and `SHA256SUMS.txt`) are built and attested by GitHub Actions on tag `v0.8.2` (see the [v0.8.2 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.2) after CI completes).
+CI-attested `v0.8.2` split release assets (built from `3f0e1fd` by GitHub Actions release run [`52393775287`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52393775287), published on the [v0.8.2 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.2)):
 
-Prior CI-attested `v0.8.1` release assets (retained in `results/MANIFEST.json` until `v0.8.2` archive digests are recorded): slim `glimmer-turbo-win-v0.8.1-cu131-sm86.zip` (`65,488,767` B, SHA-256 `8b08b1d81f23e692f59830eff21d3c540e6f224108086b2a86280b6d23371765`) and optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915` B, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, byte-identical to the Glimmer Forge CUDA 13.1 runtime pack), plus `SHA256SUMS.txt` on the [v0.8.1 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.1).
+| Asset | Bytes | SHA-256 |
+|---|---:|---|
+| `glimmer-turbo-win-v0.8.2-cu131-sm86.zip` | `65,481,949` | `80b27f2844c84748d82328857b1cf5efbd9e1e5c6f4b373aacad63efeb614caa` |
+| `cuda131-runtime-dlls-win-x64.zip` (optional) | `403,887,915` | `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33` |
+| `SHA256SUMS.txt` | `207` | `82def5e45eddcd4c76d60437c14d9d0adc1b8f7a853d0900f585bba44070ae07` |
+
+`cuda131-runtime-dlls-win-x64.zip` is byte-identical to `v0.8.1` and the Glimmer Forge CUDA 13.1 runtime pack.
 
 Historical `v0.7.3` reference binary digests (retained for evidence lineage in `results/MANIFEST.json`):
 

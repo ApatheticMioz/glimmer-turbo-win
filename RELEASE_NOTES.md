@@ -2,7 +2,7 @@
 
 Maintenance release on pinned `llama.cpp` (`e922afc6`) fixing edge cases in patches #14 and #15, hardening release asset import verification, adding CI tarball caching and path filters, and documenting public environment variables and `-DLLAMA_OPENSSL=OFF` HTTPS behavior.
 
-**Release assets:** `glimmer-turbo-win-v0.8.2-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, `SHA256SUMS.txt`, and build-provenance attestations are built and published by GitHub Actions on tag `v0.8.2`.
+**Release assets:** slim `glimmer-turbo-win-v0.8.2-cu131-sm86.zip` (`65,481,949 B`, SHA-256 `80b27f2844c84748d82328857b1cf5efbd9e1e5c6f4b373aacad63efeb614caa`), optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915 B`, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, byte-identical to `v0.8.1` and the Glimmer Forge CUDA 13.1 runtime pack), and `SHA256SUMS.txt` (`207 B`, SHA-256 `82def5e45eddcd4c76d60437c14d9d0adc1b8f7a853d0900f585bba44070ae07`), built from `3f0e1fd2b56925c9e812ef738834f81bda7a9ae5` by GitHub Actions release run [`52393775287`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52393775287) with `actions/attest-build-provenance@v4`.
 
 ## Highlights
 
@@ -26,9 +26,10 @@ Maintenance release on pinned `llama.cpp` (`e922afc6`) fixing edge cases in patc
 
 ## Verification
 
-- `python -I scripts/check_hygiene.py`: `hygiene: OK` (`public-docs: OK`, `patch-count: OK`).
+- `python -I scripts/check_hygiene.py`: `hygiene: OK` (`public-docs: OK`, `patch-count: OK`, `release-assets: OK`).
 - `python -I tests/test_repo_patches.py`: `8/8` passed.
 - `python -I -m unittest discover -s tests -v`: all tests passed (`45/45`).
+- GitHub Actions release run [`52393775287`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52393775287) (`3f0e1fd`): published `v0.8.2` with build-provenance attestations.
 
 ---
 
