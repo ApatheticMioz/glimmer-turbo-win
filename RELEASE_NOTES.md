@@ -1,3 +1,36 @@
+# glimmer-turbo-win v0.8.3 Release Notes
+
+Opt-in feature release on pinned `llama.cpp` (`e922afc6`) expanding the audited patch chain from 15 to **17 patches** with two community contributions by `@lucasezer`: register-only direct INT8 packing in the W8A8 prefill dequant ([PR #16](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/16), default off) and configurable prompt limits for the V5 suffix drafter ([PR #15](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/15), preserving 32,768 defaults).
+
+**Release assets:** `glimmer-turbo-win-v0.8.3-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip` (shared Glimmer Forge CUDA 13.1 runtime pack), and `SHA256SUMS.txt` are built and attested by GitHub Actions `windows-2022` (CUDA 13.1, `sm_86`, portable AVX2) on tag `v0.8.3` with `actions/attest-build-provenance@v4`. Exact digests will be pinned in `results/MANIFEST.json` and `README.md` once CI publishes the release.
+
+## Highlights
+
+- **Direct INT8 W8A8 Prefill Packing (`patches/glimmer-w8a8-direct-pack.patch`, patch #16, [PR #16](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/16) by `@lucasezer`):**
+  - Opt-in `GLIMMER_W8A8_DIRECT_PACK=1` (default `0` / off) packs INT8 weights in registers via `__byte_perm` + `__shfl_xor_sync` and writes straight to `W_i8` with `uint2` stores for full 2,048-token batches (`nu_use` in `{16, 26, 39}`), reducing shuffles from 96 to 16 per warp/unit and removing the final shared-memory pass.
+  - Byte-identical vs. `w32smem` across all 256 positions (verified by CPU proof `test_w8a8_direct_pack_transpose_proof` in `tests/test_repo_patches.py`).
+  - Contributor benchmarked on RTX 3090, Windows 11, CUDA 12.8; CI builds with CUDA 13.1 (`ptxas` register/spill profile under CUDA 13.1 has not been separately measured — flag stays default-off).
+  - SHA-256: `7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b`.
+  - Updated locked `ggml/src/ggml-cuda/glimmer-prefill-w8a8.cu` SHA-256 to `2845cdbbd42b79de778bc783d8a5a6f9d29f79a1ee86586a1f8913afc6faab5e`.
+- **Configurable V5 Suffix Drafter Prompt Limits (`patches/glimmer-sfx-long-prompt.patch`, patch #17, [PR #15](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/15) by `@lucasezer`):**
+  - Adds `GLIMMER_SPEC_SFX_MAX` and `GLIMMER_SPEC_SFX_WIDE_MAX` (both default to `32768` and are cached on first read at startup; default behavior is unchanged).
+  - Hardened with strict `std::strtoll()` parsing (`<cerrno>`, `errno == 0 && end != e && *end == '\0' && v > 0`), `spec_suffix_v5_max_wide()` clamped `<= spec_suffix_v5_max_prompt()`, updated stale `32768` comments in `common/spec-suffix-v5.h`, `common/speculative.cpp`, and `tools/server/server-context.cpp`, and `test_sfx_long_prompt_patch_scope`.
+  - Contributor reported a 37K rename edit improving from `555` to `800 tok/s` (`+44%`) with both set to `1048576` on RTX 3090 / CUDA 12.8 (single stream, file at prompt tail; multi-slot and early-file placement not tested).
+  - SHA-256: `eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b`.
+- **Build & CI Hardening:**
+  - Extended `--whitespace=error-all` globs in `.github/workflows/tests.yml` (Windows + Linux) and `scripts/build.sh` to cover `glimmer-w8a8-*` and `glimmer-sfx-*`.
+  - Switched `scripts/build.ps1` idempotency guards for patches #16 and #17 to `git apply --reverse --check --quiet`.
+  - Synced 7-way patch parity across disk, `results/MANIFEST.json`, `tests/_repo_common.py`, `scripts/build.ps1`, `scripts/build.sh`, `patches/CONTEXT.md`, and `README.md`, and credited `@lucasezer` in `README.md`.
+
+## Verification
+
+- `python -I scripts/check_hygiene.py --allow-pending`: `hygiene: OK` (all 8 gates pass).
+- `python -I -m unittest discover -s tests -v`: all tests passed (`47/47`).
+- PR #16 (`a2f7b78`) and PR #15 (`79e33bb`) CI runs (`52407562765` and `52408397450`): green across Windows and Linux, all 17 patches applied cleanly with `--whitespace=error-all`.
+- Note: default runtime behavior is unchanged (both new flags are opt-in); no live RTX 3090 re-benchmark was run for this release.
+
+---
+
 # glimmer-turbo-win v0.8.2 Release Notes
 
 Maintenance release on pinned `llama.cpp` (`e922afc6`) fixing edge cases in patches #14 and #15, hardening release asset import verification, adding CI tarball caching and path filters, and documenting public environment variables and `-DLLAMA_OPENSSL=OFF` HTTPS behavior.

@@ -1,4 +1,4 @@
-# Measured Results - RTX 3090 24 GB, Windows 11 Native (v0.8.2 + Historical Archive)
+# Measured Results - RTX 3090 24 GB, Windows 11 Native (v0.8.3 + Historical Archive)
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
 MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. All native Windows speed
@@ -6,6 +6,11 @@ and VRAM runs used a custom MSI Afterburner profile capped at **262.50 W** (`75%
 undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 350 W. Exact
 unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
 Linux VM** and are strictly separated below.
+
+## v0.8.3 (Windows 11 RTX 3090, `262.50 W`, CI-attested 17-patch opt-in feature release)
+
+**Release assets:** `glimmer-turbo-win-v0.8.3-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, and `SHA256SUMS.txt` are built and attested by GitHub Actions `windows-2022` (CUDA 13.1, `sm_86`) on tag `v0.8.3` (`actions/attest-build-provenance@v4`); digests will be pinned in `results/MANIFEST.json` after CI completes.
+**Key changes:** Expands the audited patch chain on pinned `llama.cpp@e922afc6` to 17 patches via two opt-in PRs from `@lucasezer` (default behavior unchanged): `patches/glimmer-w8a8-direct-pack.patch` (PR #16, `GLIMMER_W8A8_DIRECT_PACK=1`, default `0`, byte-identical 256/256 CPU proof; contributor benchmarked on CUDA 12.8, CI builds CUDA 13.1) and `patches/glimmer-sfx-long-prompt.patch` (PR #15, `GLIMMER_SPEC_SFX_MAX` / `GLIMMER_SPEC_SFX_WIDE_MAX`, default `32768`, hardened with strict `std::strtoll` and `WIDE_MAX <= SFX_MAX` clamp). Enforces `--whitespace=error-all` for both new patches in CI and `scripts/build.sh`; `47/47` unit tests pass.
 
 ## v0.8.2 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch maintenance release)
 

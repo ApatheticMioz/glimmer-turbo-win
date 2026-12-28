@@ -34,7 +34,7 @@ EXPECTED = {
     "patches/glimmer-sfx-long-prompt.patch": "eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b",
 }
 EXPECTED_RELEASE = {
-    "release": "v0.8.2",
+    "release": "v0.8.3",
     "asset": "glimmer-turbo-win-v0.8.2-cu131-sm86.zip",
     "local_file": "glimmer-turbo-win-v0.8.2-cu131-sm86.zip",
     "bytes": 65481949,

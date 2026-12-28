@@ -28,7 +28,7 @@
 > [!IMPORTANT]
 > **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**
 >
-> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`100 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.2`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
+> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`100 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.3`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
 > Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that routes repository reads, edits, and test runs to the local 3090.
 
@@ -112,11 +112,11 @@ The current binaries carry the same W8A8 prefill and speculative decode kernels 
 
 ## Quickstart
 
-### Option 1: Prebuilt Windows binaries (`v0.8.2`, CI-attested, portable AVX2)
+### Option 1: Prebuilt Windows binaries (`v0.8.3`, CI-attested, portable AVX2)
 
 Tagged releases are built from source on GitHub Actions (`windows-2022`, CUDA 13.1, `sm_86`) and carry build-provenance attestations (`SHA256SUMS.txt` + `actions/attest-build-provenance@v4`). Each release is split like [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge):
 
-- `glimmer-turbo-win-v0.8.2-cu131-sm86.zip` (~65.5 MB): `llama-server.exe`, `llama-perplexity.exe`, all `llama.cpp`/`ggml` DLLs, and docs.
+- `glimmer-turbo-win-v0.8.3-cu131-sm86.zip` (~65.5 MB): `llama-server.exe`, `llama-perplexity.exe`, all `llama.cpp`/`ggml` DLLs, and docs.
 - `cuda131-runtime-dlls-win-x64.zip` (~404 MB, optional): `cublas64_13.dll`, `cublasLt64_13.dll`, and `cudart64_13.dll` for machines without CUDA Toolkit 13.1 installed (same runtime pack layout as Glimmer Forge).
 
 Download both archives from the [latest release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/latest), verify provenance with `gh attestation verify <archive.zip> --repo ApatheticMioz/glimmer-turbo-win`, extract them into `llama.cpp\build\bin` (create the folder if needed) so `llama-server.exe` sits beside the DLLs, and run:
@@ -183,14 +183,16 @@ Related Linux engines: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-
 | [`bench/`](bench/) | `production_gate.py` (deterministic `cache_prompt: false` SSE parity), `roofline.py` (`roofline/2.0`), eval suites |
 | [`proofs/`](proofs/) | CPU-only kernel proofs (`verify_kernel_proofs.py`, `verify_cascade_lse.py`, `verify_q4u_wht256.py`, `verify_u4_p2_p1.py`, `verify_ze_suffix.py`) |
 | [`results/`](results/) | Sanitized JSON evidence, [`MANIFEST.json`](results/MANIFEST.json), historical logs, rejected experiments |
-| [`tests/`](tests/) | Repo validation suite (`python -m unittest discover -s tests -v`, `45/45` passing) |
+| [`tests/`](tests/) | Repo validation suite (`python -m unittest discover -s tests -v`, `47/47` passing) |
 | [`config/`](config/) & [`proxy/`](proxy/) | Chat compatibility templates and optional OpenAI/Anthropic proxy |
 
 ---
 
 ## Checksums
 
-CI-attested `v0.8.2` split release assets (built from `3f0e1fd` by GitHub Actions release run [`52393775287`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52393775287), published on the [v0.8.2 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.2)):
+`v0.8.3` split release assets (`glimmer-turbo-win-v0.8.3-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, and `SHA256SUMS.txt`) are built and attested by GitHub Actions on tag `v0.8.3` (see the [v0.8.3 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.3) after CI completes).
+
+Prior CI-attested `v0.8.2` split release assets (built from `3f0e1fd` by GitHub Actions release run [`52393775287`](https://github.com/ApatheticMioz/glimmer-turbo-win/actions/runs/52393775287), published on the [v0.8.2 release](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.8.2)):
 
 | Asset | Bytes | SHA-256 |
 |---|---:|---|
