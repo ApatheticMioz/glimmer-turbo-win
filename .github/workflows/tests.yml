@@ -153,10 +153,13 @@ jobs:
         run: |
           set -euo pipefail
           commit=e922afc6eaafefa3aafe1ef5a806643171b46841
+          expected=f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89
           tb=/tmp/llama-e922afc6.tar.gz
           stage=/tmp/llama-patch-check
-          curl -fL --retry 5 --retry-delay 2 -o "$tb" "https://github.com/ggml-org/llama.cpp/archive/$commit.tar.gz"
-          echo "f49fc1fd6fb450aa0e2bb1cfdf26530606913c2cd7f6228a3816d499f228ea89  $tb" | sha256sum -c -
+          if [ ! -f "$tb" ] || ! echo "$expected  $tb" | sha256sum -c - >/dev/null 2>&1; then
+            curl -fL --retry 5 --retry-delay 2 -o "$tb" "https://github.com/ggml-org/llama.cpp/archive/$commit.tar.gz"
+          fi
+          echo "$expected  $tb" | sha256sum -c -
           rm -rf "$stage" && mkdir -p "$stage"
           tar -xzf "$tb" -C "$stage" --strip-components=1
           git -C "$stage" init -q

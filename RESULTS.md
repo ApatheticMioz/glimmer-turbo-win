@@ -1,4 +1,4 @@
-# Measured Results - RTX 3090 24 GB, Windows 11 Native (v0.8.1 + Historical Archive)
+# Measured Results - RTX 3090 24 GB, Windows 11 Native (v0.8.2 + Historical Archive)
 
 **Test box:** NVIDIA RTX 3090 24 GB (`sm_86`, driver 616.92 / CUDA UMD 13.4, CUDA Toolkit 13.1,
 MSVC 19.44), AMD Ryzen 7 7700 (8C/16T), 31.1 GiB usable RAM, Windows 11. All native Windows speed
@@ -6,6 +6,11 @@ and VRAM runs used a custom MSI Afterburner profile capped at **262.50 W** (`75%
 undervolt curve, `+250 MHz` memory, fan curve), unless explicitly marked stock 350 W. Exact
 unquantized `f16/f16` KV KLD and paired single-binary GPQA-100 runs executed on a **Colab A100 40 GB
 Linux VM** and are strictly separated below.
+
+## v0.8.2 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch maintenance release)
+
+**Release assets:** `glimmer-turbo-win-v0.8.2-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, and `SHA256SUMS.txt` are built and attested by GitHub Actions `windows-2022` on tag `v0.8.2` (`actions/attest-build-provenance@v4`); digests will be recorded in `results/MANIFEST.json` after CI completes.
+**Key changes:** Fixes `started=0` reset and bounded EMA baseline in `patches/glimmer-v080-spec-adapt.patch` (`27822d8b...`); checks `src_dev == nullptr || META` before device dereference in `patches/glimmer-v080-dflash-sched-fix.patch` (`d2ffc124...`); syncs patch SHA-256 pins across build scripts, docs, manifest, and tests; adds PE delay-load import directory (index 13) verification to `scripts/verify_release_assets.py`; adds `llama.cpp` tarball caching and doc path filters in `.github/workflows/tests.yml`; clarifies `-DLLAMA_OPENSSL=OFF` HTTPS notes and documents public `GLIMMER_*` / `SPEC_TREE_*` env vars in `scripts/CONTEXT.md`.
 
 ## v0.8.1 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch hotfix)
 

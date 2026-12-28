@@ -1,3 +1,36 @@
+# glimmer-turbo-win v0.8.2 Release Notes
+
+Maintenance release on pinned `llama.cpp` (`e922afc6`) fixing edge cases in patches #14 and #15, hardening release asset import verification, adding CI tarball caching and path filters, and documenting public environment variables and `-DLLAMA_OPENSSL=OFF` HTTPS behavior.
+
+**Release assets:** `glimmer-turbo-win-v0.8.2-cu131-sm86.zip`, optional `cuda131-runtime-dlls-win-x64.zip`, `SHA256SUMS.txt`, and build-provenance attestations are built and published by GitHub Actions on tag `v0.8.2`.
+
+## Highlights
+
+- **Adaptive DFlash Controller Fix (`patches/glimmer-v080-spec-adapt.patch`, patch #15):**
+  - Resets `started = 0` when `observe()` returns early on `now <= started || n <= 0`, preventing stale timing windows.
+  - Bounds `baseline_us` and `pair_baseline` updates after cooldown with an asymmetric EMA (`0.75 * prev + 0.25 * sample`, taking lower samples directly) instead of overwriting the baseline with a single cooldown sample.
+  - SHA-256: `27822d8bfb85ea87ed63e31de326bcdaa5c823c1888393291bb9e635bceb0e87`.
+- **DFlash Device Guard Ordering (`patches/glimmer-v080-dflash-sched-fix.patch`, patch #14):**
+  - Moves the `src_dev == nullptr || ggml_backend_dev_type(src_dev) == GGML_BACKEND_DEVICE_TYPE_META` check ahead of device dereference / backend support checks.
+  - Synced SHA-256 pins for patches #14 and #15 across `tests/_repo_common.py`, `results/MANIFEST.json`, `scripts/build.ps1`, `scripts/build.sh`, `patches/CONTEXT.md`, and `README.md`.
+  - SHA-256: `d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c`.
+- **PE Delay-Load Import Verification (`scripts/verify_release_assets.py`):**
+  - Parses PE delay-load import directory (data directory index 13) alongside standard imports so missing delay-loaded DLLs cannot slip into release archives.
+- **Docs & Env Reference (`scripts/build.ps1`, `README.md`, `scripts/CONTEXT.md`):**
+  - Clarified `-DLLAMA_OPENSSL=OFF` notes: local serving and Python stdlib TLS download scripts are unaffected; built-in `llama.cpp` HTTPS/TLS features (`--hf-repo`, `--model-url`, HTTPS `image_url` fetching, and `--ssl-*` listener flags) are disabled.
+  - Documented public `GLIMMER_*` and `SPEC_TREE_*` environment variables and defaults in `scripts/CONTEXT.md`.
+- **CI Caching, Path Filters & Verification Ladder (`.github/workflows/tests.yml`, `AGENTS.md`):**
+  - Added `actions/cache@v4` caching for the pinned `llama.cpp` tarball on Windows and Linux runners and doc-only path filtering (`*.md`, `results/*`).
+  - Adopted the 4-tier verification ladder (Tier 0–3) in `AGENTS.md`.
+
+## Verification
+
+- `python -I scripts/check_hygiene.py`: `hygiene: OK` (`public-docs: OK`, `patch-count: OK`).
+- `python -I tests/test_repo_patches.py`: `8/8` passed.
+- `python -I -m unittest discover -s tests -v`: all tests passed (`45/45`).
+
+---
+
 # glimmer-turbo-win v0.8.1 Release Notes
 
 Hotfix for [#14](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/14): the `v0.8.0` prebuilt zip failed to start with `0xc0000135` on machines without OpenSSL 3.x because the GitHub Actions runner had OpenSSL dev files and `llama.cpp`'s default `LLAMA_OPENSSL=ON` linked `libssl-3-x64.dll` and `libcrypto-3-x64.dll`, which were not packaged.

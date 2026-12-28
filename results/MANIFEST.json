@@ -1,6 +1,6 @@
 {
   "repo": "ApatheticMioz/glimmer-turbo-win",
-  "release": "v0.8.1",
+  "release": "v0.8.2",
   "binaries_release_asset": "glimmer-turbo-win-v0.8.1-cu131-sm86.zip",
   "binary_asset_file": "glimmer-turbo-win-v0.8.1-cu131-sm86.zip",
   "binary_asset_bytes": 65488767,
@@ -70,7 +70,7 @@
     "glimmer-v080-mmq-requant-q8.patch": "654c03ee51548fc397654e18229d50828dd17bb86e5a385a3086c773a53fabb1",
     "glimmer-v080-dflash-sched-fix.patch": "d2ffc124f6836a97d019d0208b44c91e1e6223fad18f88ff5e6df999d5515b9c",
     "glimmer-v080-spec-adapt.patch": "27822d8bfb85ea87ed63e31de326bcdaa5c823c1888393291bb9e635bceb0e87",
-    "CONTEXT.md": "1b32b618fc25c98a0f89322eeec6afd5a090d20f033b7a6b1d1dd778f64e3c66"
+    "CONTEXT.md": "9ecd57ff532266f921a45960e36ad53fbdd9a6a7773fdb386e6dc5bca02c1f74"
   },
   "patch_details": [
     {
@@ -151,7 +151,7 @@
     {
       "file": "CONTEXT.md",
       "bytes": 2750,
-      "sha256": "1b32b618fc25c98a0f89322eeec6afd5a090d20f033b7a6b1d1dd778f64e3c66"
+      "sha256": "9ecd57ff532266f921a45960e36ad53fbdd9a6a7773fdb386e6dc5bca02c1f74"
     }
   ],
   "results": [
