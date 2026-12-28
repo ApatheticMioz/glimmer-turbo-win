@@ -36,7 +36,7 @@ class RepoTests(unittest.TestCase):
         self.assertIn("smallops.cu'             = '8ec42e881b937634655bb0a3d425fdf96b037a112ab052f718efc85d8681b1ae'", s)
         self.assertIn("smallops-fattn.cuh'      = 'dee3f84edc39d33869156f52e44ccd3591124e4219f0a5504d7f2f9d05fc9e52'", s)
         self.assertIn("u4.cu'                   = 'bf5901ea81f9b63ad5b630e6b4235795afd465a7d7ae5cac5ba7df04430b5a1f'", s)
-        self.assertIn("glimmer-prefill-w8a8.cu' = 'ee67ce8c9d70077e0032a1839572b1dfb1578e68b24b07ce34b7e0a2a448e451'", s)
+        self.assertIn("glimmer-prefill-w8a8.cu' = '2845cdbbd42b79de778bc783d8a5a6f9d29f79a1ee86586a1f8913afc6faab5e'", s)
         self.assertIn("hidraft.cu'              = '22bef9623c7ea6ab7cf0846be0c652ae7dac67915776dbd7be8847964d0597a8'", s)
         self.assertIn("cache-type-k-swa", s)
         self.assertIn("glimmer-v030-longctx.patch", s)
@@ -192,6 +192,68 @@ class RepoTests(unittest.TestCase):
         m = load_json("results/MANIFEST.json")
         self.assertIn("glimmer-nothink-parser.patch", m["patches"])
         self.assertIn("glimmer-nothink-parser.patch", {d["file"] for d in m["patch_details"]})
+
+    def test_w8a8_direct_pack_transpose_proof(self):
+        p = ROOT / "patches/glimmer-w8a8-direct-pack.patch"
+        data = p.read_bytes()
+        self.assertNotIn(b"\r", data)
+        patch = data.decode("utf-8")
+        for line in patch.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                self.assertEqual(line.rstrip("\n"), line.rstrip(),
+                                 "trailing whitespace in added patch line")
+        for token in ("GLIMMER_W8A8_DIRECT_PACK", "0x3715", "0x6240", "0x3276", "0x5410",
+                      "__shfl_xor_sync", "make_uint2(word[0], word[1])"):
+            self.assertIn(token, patch)
+
+        def byte_perm(a, b, sel):
+            src = [(a >> (8 * i)) & 0xFF for i in range(4)] + [(b >> (8 * i)) & 0xFF for i in range(4)]
+            out = 0
+            for k in range(4):
+                out |= src[(sel >> (4 * k)) & 0x7] << (8 * k)
+            return out
+
+        def pack4(q):
+            return (q[0] & 0xFF) | ((q[1] & 0xFF) << 8) | ((q[2] & 0xFF) << 16) | ((q[3] & 0xFF) << 24)
+
+        # Unique byte ID per (gc, l5) proves exact bijection across all 256 positions.
+        r = [[(gc * 32 + l5) & 0xFF for l5 in range(32)] for gc in range(8)]
+        old = [None] * 256
+        for gc in range(8):
+            gc_hi_w = (gc & 4) << 1
+            if (gc & 3) == 0:
+                for l5 in range(32):
+                    w_out = ((l5 & 0x18) << 1) | gc_hi_w | (l5 & 7)
+                    for k in range(4):
+                        old[w_out * 4 + k] = r[gc + k][l5]
+
+        new = [None] * 256
+        for j8 in range(0, 32, 8):
+            for b in range(2):
+                vs = [pack4([r[gc][j8 + 2 * i + b] for i in range(4)]) for gc in range(8)]
+                vs1 = [byte_perm(vs[gc], vs[gc ^ 1], 0x3715 if (gc & 1) else 0x6240) for gc in range(8)]
+                vs2 = [byte_perm(vs1[gc], vs1[gc ^ 2], 0x3276 if (gc & 2) else 0x5410) for gc in range(8)]
+                for gc in range(8):
+                    off = j8 * 8 + gc * 8 + b * 4
+                    for k in range(4):
+                        new[off + k] = (vs2[gc] >> (8 * k)) & 0xFF
+
+        self.assertEqual(old, new)
+
+    def test_sfx_long_prompt_patch_scope(self):
+        p = ROOT / "patches/glimmer-sfx-long-prompt.patch"
+        data = p.read_bytes()
+        self.assertNotIn(b"\r", data)
+        patch = data.decode("utf-8")
+        for line in patch.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                self.assertEqual(line.rstrip("\n"), line.rstrip(),
+                                 "trailing whitespace in added patch line")
+        self.assertNotIn("atoll(", patch)
+        for token in ("#include <cerrno>", "std::strtoll", "errno == 0",
+                      "GLIMMER_SPEC_SFX_MAX", "GLIMMER_SPEC_SFX_WIDE_MAX",
+                      "std::min(spec_suffix_limit(\"GLIMMER_SPEC_SFX_WIDE_MAX\"), spec_suffix_v5_max_prompt())"):
+            self.assertIn(token, patch)
 
     def test_build_not_native(self):
         s = (ROOT / "scripts/build.ps1").read_text(encoding="utf-8")
