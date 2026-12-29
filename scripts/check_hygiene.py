@@ -59,6 +59,11 @@ DIVIDER_RE = re.compile(r"^\s*\|?\s*:?-+\s*(?:\|\s*:?-+\s*)+\|?\s*$")
 TABLE_ROW_RE = re.compile(r"^\s*\|.+\|\s*$")
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 VER_RE = re.compile(r"v\d+\.\d+\.\d+")
+CURRENT_VER_HEADING_RE = re.compile(r"^###\s+Current\s+`?(v\d+\.\d+\.\d+)`?\b", re.IGNORECASE)
+PROSE_BANNED_RE = re.compile(
+    r"\b(?:real-world|flagship|cutting-edge|seamless|delve|game-changer|revolutionary|supercharge)\b",
+    re.IGNORECASE,
+)
 IGNORED_LINK_PREFIXES = ("http://", "https://", "#", "mailto:")
 
 TARGET_LINES = 500
@@ -541,6 +546,40 @@ def check_readme_linked_paths(root: Path) -> list[str]:
     return errors
 
 
+def check_readme_prose(root: Path) -> list[str]:
+    """Flag stale '### Current vX.Y.Z' headings, WP:SIGNS words, and callout '?' hooks."""
+    readme = root / "README.md"
+    manifest_path = root / "results" / "MANIFEST.json"
+    if not readme.is_file():
+        return ["README.md: missing"]
+    expected_ver = ""
+    if manifest_path.is_file():
+        expected_ver = json.loads(manifest_path.read_text(encoding="utf-8")).get("release", "")
+    errors: list[str] = []
+    in_fence = False
+    before_h2 = True
+    for lineno, line in enumerate(readme.read_text(encoding="utf-8").splitlines(), start=1):
+        s = line.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if s.startswith("## "):
+            before_h2 = False
+        m_cur = CURRENT_VER_HEADING_RE.match(s)
+        if m_cur and expected_ver and m_cur.group(1) != expected_ver:
+            errors.append(
+                f"README.md:{lineno}: stale heading version {m_cur.group(1)} != {expected_ver}"
+            )
+        plain = re.sub(r"`[^`]*`", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line))
+        for m_word in PROSE_BANNED_RE.finditer(plain):
+            errors.append(f"README.md:{lineno}: promotional phrasing {m_word.group(0)!r}")
+        if before_h2 and s.startswith(">") and "?" in plain:
+            errors.append(f"README.md:{lineno}: rhetorical '?' hook in top callout blockquote")
+    return errors
+
+
 def _report_gate(label: str, detail: str, errors: list[str]) -> None:
     print(f"{label}: {detail}")
     for error in errors:
@@ -596,6 +635,7 @@ def main(argv: list[str] | None = None) -> int:
          check_release_asset_parity(root, allow_pending=args.allow_pending)),
         ("workflow-tests", "checked .github/workflows/tests.yml -p patterns", check_workflow_test_patterns(root)),
         ("readme-paths", "checked README.md tracked paths are linked", check_readme_linked_paths(root)),
+        ("readme-prose", "checked README.md headings, prose tone, and callouts", check_readme_prose(root)),
     ]
     failed = []
     if unwaived_hard:
