@@ -23,14 +23,14 @@
 
 </div>
 
-`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **17 audited patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets aligned with **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
+`glimmer-turbo-win` packages pinned `llama.cpp` (`e922afc6`) plus **17 SHA-256-verified patches**, portable AVX2 CPU binaries (`0` AVX-512 `zmm` instructions), CPU-checked kernel proofs, and launch presets matching **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. It builds on [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) and targets a single **24 GB RTX 3090 (`sm_86`)**.
 
 > [!IMPORTANT]
-> **Flagship engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**
+> **Primary engine: [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**
 >
-> For maximum RTX 3090 throughput, lowest VRAM/RAM footprint (`100 MiB` P1 WDDM shared), and native OpenAI/Anthropic serving with zero `llama.cpp` or Python runtime, use **[Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge)**. Stay on `glimmer-turbo-win` (`v0.8.3`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
+> Glimmer Forge is the primary RTX 3090 engine: higher throughput, `100 MiB` flat P1 WDDM shared memory, and native OpenAI/Anthropic serving without `llama.cpp` or Python. Stay on `glimmer-turbo-win` (`v0.8.3`) if you want a `llama.cpp`-based `llama-server` workflow, experimental Linux scripts, or `batch64`/`batch128` presets.
 >
-> Pairing with a local coding agent? **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP harness that routes repository reads, edits, and test runs to the local 3090.
+> For local coding agents, **[Castor](https://github.com/usecastor/castor)** ([usecastor.dev](https://usecastor.dev)) is an open-source MCP client that connects repository reads, edits, and test runs to port 18020.
 
 ---
 
@@ -76,14 +76,14 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -CpuVision
 
 All Windows figures below were measured on one **RTX 3090 24 GB (`sm_86`), `262.5 W` cap, CUDA 13.1, Meta recommended sampling (`temperature=1.0`, `top_p=0.95`, `top_k=64`, `min_p=0.0`)** unless explicitly marked `350 W`. Reference RTX 3090 ceilings: **`843.6 GB/s` practical / `936.2 GB/s` nominal HBM**, **`142 TFLOPS` FP16 TC**, **`284 TOPS` INT8 TC**.
 
-### Current `v0.8.2` profile gates (`production_gate.py`, `262.5 W`)
+### Profile gates (`v0.7.x` baseline; `production_gate.py`, `262.5 W`)
 
 | Profile | Model | Gate | Prefill (short / ~25.5K) | Decode (short / ~25.5K) | `N=8` aggregate | Free VRAM |
 |---|---|---|---:|---:|---:|---:|
 | **1 (`1m`)** | Unsloth `UD-Q4_K_XL` + Meta DFlash-2 | **5/5** | `1,156.1` (`+23.6%` vs `v0.7.1`) / `1,297.1 tok/s` | `445.6` / `121.1 tok/s` | `265.39 tok/s` | `513 MiB` |
 | **2 (`2m`)** | ISTA `GSQ-RCO IQ3_XXS` + ISTA DFlash-2 | **5/5** | `1,094.1` / `1,194.4 tok/s` | `401.6` / `77.9 tok/s` | `161.01 tok/s` | `842 MiB` |
 
-`v0.8.2` fixes `spec-adapt` (`started=0` reset and bounded EMA baseline) and `dflash-sched-fix` (`src_dev == nullptr || META` guard before device dereference), adds PE delay-load import directory (index 13) verification in [`scripts/verify_release_assets.py`](scripts/verify_release_assets.py), adds `llama.cpp` tarball caching and doc path filters to [`.github/workflows/tests.yml`](.github/workflows/tests.yml), updates `-DLLAMA_OPENSSL=OFF` HTTPS notes, and documents public `GLIMMER_*` / `SPEC_TREE_*` env vars in [`scripts/CONTEXT.md`](scripts/CONTEXT.md). It builds on the `v0.8.0` **15-patch chain** (`v0.8.1` was a packaging/OpenSSL hotfix). The gate table figures above are from the prior `v0.7.x` baseline; `v0.8.0` was live GPU smoke-verified at `-np 2 --kv-unified` with `[ADAPT-DFLASH] startup=ENABLED` and `0` CUDA errors.
+The gate table figures above are from the `v0.7.x` baseline. `v0.8.0` introduced the 15-patch chain (live GPU smoke-verified at `-np 2 --kv-unified` with `[ADAPT-DFLASH] startup=ENABLED` and `0` CUDA errors), `v0.8.1` was a packaging/OpenSSL hotfix, and `v0.8.2` fixed `spec-adapt` (`started=0` reset and bounded EMA baseline) and `dflash-sched-fix` (`src_dev == nullptr || META` guard before device dereference), added PE delay-load import directory (index 13) verification in [`scripts/verify_release_assets.py`](scripts/verify_release_assets.py), added `llama.cpp` tarball caching and doc path filters to [`.github/workflows/tests.yml`](.github/workflows/tests.yml), and documented public `GLIMMER_*` / `SPEC_TREE_*` env vars in [`scripts/CONTEXT.md`](scripts/CONTEXT.md). `v0.8.3` adds patches #16 (`glimmer-w8a8-direct-pack.patch`, opt-in) and #17 (`glimmer-sfx-long-prompt.patch`, default 32768).
 
 - **Profile 3 (`Unbound + Spellbreak F16 LoRA`, `v0.7.1` unchanged binaries, `xhigh`, `6144` cap):** `5/5` capability, `12/12` benign (`0` refusals / `0` empty), `1` refusal / `1` empty out of `16` harmful, `sse` passed.
 - **2M pool capacity probe (`v0.7.0`, `350 W`):** `1,214,114` active prompt tokens across `8/8` concurrent streams (up to `163,863` tokens in one sequence), `16,384` completion tokens in `1,677.738 s`, `8/8` recalled, `0` leaks, `23,939 MiB` peak VRAM.
