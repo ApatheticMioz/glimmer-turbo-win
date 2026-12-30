@@ -10,7 +10,7 @@ Linux VM** and are strictly separated below.
 ## v0.8.3 (Windows 11 RTX 3090, `262.50 W`, CI-attested 17-patch opt-in feature release)
 
 **Release assets:** slim `glimmer-turbo-win-v0.8.3-cu131-sm86.zip` (`65,494,745 B`, SHA-256 `ca37a412dd337d2f89ce5bd48168e40a50212f90f2cc42e328647978d9b18460`), optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915 B`, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, shared Glimmer Forge runtime pack), and `SHA256SUMS.txt` (`207 B`, SHA-256 `5d1aca39682d98a50199e524d6cb523443b97cfc6ec562b31f2c14ec0e1a0e15`), built from `ca6bce7` by GitHub Actions `windows-2022` release run `52408968149` with `actions/attest-build-provenance@v4`.
-**Key changes:** Expands the audited patch chain on pinned `llama.cpp@e922afc6` to 17 patches via two opt-in PRs from `@lucasezer` (default behavior unchanged): `patches/glimmer-w8a8-direct-pack.patch` (PR #16, `GLIMMER_W8A8_DIRECT_PACK=1`, default `0`, byte-identical 256/256 CPU proof; contributor benchmarked on CUDA 12.8, CI builds CUDA 13.1) and `patches/glimmer-sfx-long-prompt.patch` (PR #15, `GLIMMER_SPEC_SFX_MAX` / `GLIMMER_SPEC_SFX_WIDE_MAX`, default `32768`, hardened with strict `std::strtoll` and `WIDE_MAX <= SFX_MAX` clamp). Enforces `--whitespace=error-all` for both new patches in CI and `scripts/build.sh`; `47/47` unit tests pass.
+**Key changes:** Expands the audited patch chain on pinned `llama.cpp@e922afc6` to 17 patches via two opt-in PRs from [@lucasezer](https://github.com/lucasezer) (default behavior unchanged): `patches/glimmer-w8a8-direct-pack.patch` ([PR #16](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/16), `GLIMMER_W8A8_DIRECT_PACK=1`, default `0`, byte-identical 256/256 CPU proof; contributor benchmarked on CUDA 12.8, CI builds CUDA 13.1) and `patches/glimmer-sfx-long-prompt.patch` ([PR #15](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/15), `GLIMMER_SPEC_SFX_MAX` / `GLIMMER_SPEC_SFX_WIDE_MAX`, default `32768`, hardened with strict `std::strtoll` and `WIDE_MAX <= SFX_MAX` clamp). Enforces `--whitespace=error-all` for both new patches in CI and `scripts/build.sh`; `47/47` unit tests pass.
 
 ## v0.8.2 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch maintenance release)
 
@@ -20,17 +20,17 @@ Linux VM** and are strictly separated below.
 ## v0.8.1 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch hotfix)
 
 **Release assets:** slim `glimmer-turbo-win-v0.8.1-cu131-sm86.zip` (`65,488,767 B`, SHA-256 `8b08b1d81f23e692f59830eff21d3c540e6f224108086b2a86280b6d23371765`) plus optional `cuda131-runtime-dlls-win-x64.zip` (`403,887,915 B`, SHA-256 `3dd338d8beca1ab87cbe659363442623f2e56b436f0cfdee7677a18478672d33`, shared Glimmer Forge runtime pack), GitHub Actions `windows-2022` with `actions/attest-build-provenance@v4`.
-**Key changes:** Build with `-DLLAMA_OPENSSL=OFF` so prebuilt binaries no longer link `libssl-3-x64.dll`/`libcrypto-3-x64.dll` (issue #14); split `llama.cpp` binaries from the reusable CUDA 13.1 runtime pack to match Glimmer Forge; add PE import verification in the release workflow. Runtime binaries otherwise match the `v0.8.0` 15-patch chain.
+**Key changes:** Build with `-DLLAMA_OPENSSL=OFF` so prebuilt binaries no longer link `libssl-3-x64.dll`/`libcrypto-3-x64.dll` ([issue #14](https://github.com/ApatheticMioz/glimmer-turbo-win/issues/14)); split `llama.cpp` binaries from the reusable CUDA 13.1 runtime pack to match Glimmer Forge; add PE import verification in the release workflow. Runtime binaries otherwise match the `v0.8.0` 15-patch chain.
 
 ## v0.8.0 (Windows 11 RTX 3090, `262.50 W`, CI-attested 15-patch release)
 
 **Release asset:** `glimmer-turbo-win-v0.8.0-cu131-sm86.zip` (`469,430,906 B`, SHA-256 `b1096e344376b1142e35ae99e9351f12bc00f2641a74d5de998559eb6c5c5010`, GitHub Actions `windows-2022` with `actions/attest-build-provenance@v4`).
-**Key changes:** Expands the audited patch chain on pinned `llama.cpp@e922afc6` to 15 patches (`glimmer-v080-kv-rows-f16.patch`, `glimmer-v080-mmq-requant-q8.patch`, `glimmer-v080-dflash-sched-fix.patch`, `glimmer-v080-spec-adapt.patch`), unifying PR `#12` + PR `#13` under `GLIMMER_SPEC_ADAPT_*` with `GLIMMER_HIDRAFT=1` and `--spec-type draft-dflash` support; portable `sm_86` build (`327/327`, `0` AVX-512 `zmm`); live RTX 3090 GPU smoke-verified (`[ADAPT-DFLASH] startup=ENABLED`, `0` graph reallocs, `0` CUDA errors).
+**Key changes:** Expands the audited patch chain on pinned `llama.cpp@e922afc6` to 15 patches (`glimmer-v080-kv-rows-f16.patch`, `glimmer-v080-mmq-requant-q8.patch`, `glimmer-v080-dflash-sched-fix.patch`, `glimmer-v080-spec-adapt.patch`), unifying [PR #12](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/12) + [PR #13](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/13) under `GLIMMER_SPEC_ADAPT_*` with `GLIMMER_HIDRAFT=1` and `--spec-type draft-dflash` support; portable `sm_86` build (`327/327`, `0` AVX-512 `zmm`); live RTX 3090 GPU smoke-verified (`[ADAPT-DFLASH] startup=ENABLED`, `0` graph reallocs, `0` CUDA errors).
 
 ## v0.7.3 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
 
 **Release asset:** `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.7.3.zip`, `65,564,224 B`, SHA-256 `239d55ed2c4648f27624c3715763d8a093a730de341c348483a43389531c7101`).
-**Key changes:** Adds `patches/glimmer-v073-swa-donor-guard.patch` (`2,237 B`, SHA-256 `acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67`, adapted from PR #10 by `@liljom`) guarding `start_waiting_slots()` with `has_prefix_cells()` for both target and draft SWA windows; rebuilt `llama-server-impl.dll` (`7,809,536 B`, SHA-256 `bb15a6f309e051d4722bd32aa1167eeef00196a7c174d8f619198e4003b9d3a2`). All other 10 DLLs/EXEs remain byte-identical to `v0.7.2` (`0` AVX-512 `zmm`).
+**Key changes:** Adds `patches/glimmer-v073-swa-donor-guard.patch` (`2,237 B`, SHA-256 `acc27763b9c6775a07ac51d3d347f98c65eab4b01973be639a560035b5e94a67`, adapted from [PR #10](https://github.com/ApatheticMioz/glimmer-turbo-win/pull/10) by [@liljom](https://github.com/liljom)) guarding `start_waiting_slots()` with `has_prefix_cells()` for both target and draft SWA windows; rebuilt `llama-server-impl.dll` (`7,809,536 B`, SHA-256 `bb15a6f309e051d4722bd32aa1167eeef00196a7c174d8f619198e4003b9d3a2`). All other 10 DLLs/EXEs remain byte-identical to `v0.7.2` (`0` AVX-512 `zmm`).
 
 ## v0.7.2 (Windows 11 RTX 3090, `262.50 W`, Meta Recommended `T=1.0, top_p=0.95, top_k=64`)
 
@@ -88,8 +88,8 @@ Linux VM** and are strictly separated below.
 | **Asymmetric `1×131K + 7×4K`** | **32.3 tok/s med · 30.9 ms TPOT** | `0.65 tok/s · 1,546 ms` TPOT (`v0.4.1`, **`50×` lower TPOT**) |
 | **Concurrency `-np 16` (`524K`, `N=8 / 16`)** | **406.9 / 729.1 tok/s** pure (`3,346 MiB` free) | — |
 | **Concurrency `batch64` (`262K`, `N=32 / 64`)** | **1,069.0 / 1,139.6 tok/s** pure (`800 / 747` wall) | `1,059.2 / 1,108.9` (`v0.4.1`, `+2.8%` @ `N=64`); `617 / 693` stock MMQ |
-| **Vision (`--mmproj-vram-swap`)** | **4.70 s wall · 6/6 exact · `-1,064 MiB` delta** | `11.88 s` CPU (`v0.4.1`), zero `#26873` VRAM leak |
-| **5-Turn Live Grammar Tool-Calling** | **5/5 valid · 198.7–475.2 tok/s** | Zero `"x"` placeholders (`#35393`), zero ZE+grammar stall |
+| **Vision (`--mmproj-vram-swap`)** | **4.70 s wall · 6/6 exact · `-1,064 MiB` delta** | `11.88 s` CPU (`v0.4.1`), zero [llama.cpp#26873](https://github.com/ggml-org/llama.cpp/issues/26873) VRAM leak |
+| **5-Turn Live Grammar Tool-Calling** | **5/5 valid · 198.7–475.2 tok/s** | Zero `"x"` placeholders ([llama.cpp#35393](https://github.com/ggml-org/llama.cpp/issues/35393)), zero ZE+grammar stall |
 | **Win11 System Footprint (`2+2 GiB` pinned, `-t 4 --poll 0`)** | **19.55 / 31.1 GB RAM · 3% idle / 19% `N=8` CPU · `1,627 MiB` free VRAM** | `-10.5 GB` RAM & `-59%` CPU vs `8+4 GiB` `-t 8` |
 | **GPQA-Diamond (`N=100`, 32K cap, `T=1.0`)** | **92 / 100 (`92.0%`)** (`3` trunc, `94.8%` completed) | `83/100` (`v0.4.1` 16K cap); `92/100` Colab A100 `q4_1` |
 | **HumanEval (`N=40`, 16K cap, `T=1.0`)** | **40 / 40 (`100.0%`)** (`0` trunc) | `40/40` (`100%`) |
@@ -102,7 +102,7 @@ patches (`glimmer-turbo.patch`, `glimmer-w8-attn.patch`, `glimmer-v030-longctx.p
 `glimmer-nothink-parser.patch`, `glimmer-v040-1m-concurrency-sm86.patch` SHA-256
 `e6156d592f63691f65a222cacfd5380db022d71eaec3c49bfbe1727e621d4e33`, 193,501 B, and
 `glimmer-v041-compact-mask-guards.patch` SHA-256
-`14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d` — credit `@NevermindNilas` / upstream `fa64e65` for identifying the `-ngl`/`-nkvo` host-KV crash). Portable non-AVX-512
+`14a7d8fd2c44d54f76b50f685102cce734d4a374ee8ab2495453fef0b25f418d` — credit [@NevermindNilas](https://github.com/NevermindNilas) / upstream `fa64e65` for identifying the `-ngl`/`-nkvo` host-KV crash). Portable non-AVX-512
 CPU build (`-DGGML_NATIVE=OFF`; `dumpbin /disasm ggml-cpu.dll`: `0` `zmm`, `0` `k0..k7` across 253,074 lines).
 Release asset `glimmer-turbo-win-cu131-sm86.zip` (`glimmer-turbo-win-cu131-sm86-v0.4.1.zip`, `64,603,895 B`,
 SHA-256 `f68bd10e75595b3e9aec6d10545f1ede6d0e9972ee191e5395328f01920298e3`):
@@ -351,7 +351,7 @@ still-length = fail (GSM8K base 4096, retries at 8192 for Cascade truncations).
 | Qwen4-35B-A3B Seppia v0.8.1 (external vendor claims, not locally reproduced; BUSL-1.1) | not measured | 329 @224K depth seal2; 347 agent (decode) | 512K seal2 profile | 7,362-9,395 | not measured |
 | ExLlamaV3 1.7.4 + TabbyAPI + sm86 Tree-16 (512K q4 KV) | 66-128 (effort; 79-82 explain) | 75.0 / 50.5 | 34.7 / 646.5 | 1,306 | 19/20 / 39/40 / 40/40 |
 | Nemotron Cascade-3 Q4_NL (512K f16, no drafter, text-only) | 169-176 (explain; 175-178 server) | - | - | - | 12/20 / 40/40 / 37/40 |
-| llama.cpp master + PR #35154 Glimmer baseline (256K f16) | 66-82 (explain wall; 66-86 server) | - | - | - | - |
+| llama.cpp master + [PR #35154](https://github.com/ggml-org/llama.cpp/pull/35154) Glimmer baseline (256K f16) | 66-82 (explain wall; 66-86 server) | - | - | - | - |
 | TQLLM 3.5.0 TQ_L (512K q8) | ~33 (T=1, no draft; single local probe) | - | - | - | - |
 
 **GPQA sample sizes differ:** glimmer-turbo's 83/100 combines the first-20 subset (18/20) and extra-80

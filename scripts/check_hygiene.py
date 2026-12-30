@@ -64,6 +64,19 @@ PROSE_BANNED_RE = re.compile(
     r"\b(?:real-world|flagship|cutting-edge|seamless|delve|game-changer|revolutionary|supercharge)\b",
     re.IGNORECASE,
 )
+BARE_ISSUE_RE = re.compile(r"(?<![A-Za-z0-9_&#])#\d+\b")
+BARE_USER_RE = re.compile(r"(?<![A-Za-z0-9_.])@[A-Za-z][A-Za-z0-9-]*\b")
+HEX_COLOR_RE = re.compile(r"(?<![A-Za-z0-9_])#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b")
+PATCH_NUM_RE = re.compile(r"\bpatch(?:es)?\s+#\d+(?:\s*(?:,|and)\s*#\d+)*\b", re.IGNORECASE)
+GH_REF_DOCS = (
+    "README.md",
+    "RELEASE_NOTES.md",
+    "RESULTS.md",
+    "SECURITY.md",
+    "NOTICE.md",
+    "bench/README.md",
+    "benchmarks/h2h-agentic/README.md",
+)
 IGNORED_LINK_PREFIXES = ("http://", "https://", "#", "mailto:")
 
 TARGET_LINES = 500
@@ -580,6 +593,73 @@ def check_readme_prose(root: Path) -> list[str]:
     return errors
 
 
+def _strip_for_gh_ref_scan(line: str) -> str:
+    """Strip fences, code spans, markdown links, HTML tags, URLs, hex colors, and patch numbers."""
+    stripped = line.lstrip()
+    if stripped.startswith("#"):
+        line = re.sub(r"^\s*#+\s*", lambda m: " " * len(m.group(0)), line)
+    out = re.sub(r"`[^`]*`", lambda m: " " * len(m.group(0)), line)
+    out = re.sub(
+        r"\[!\[[^\]]*\]\([^)]*(?:\([^)]*\)[^)]*)*\)\]\([^)]*\)",
+        lambda m: " " * len(m.group(0)),
+        out,
+    )
+    out = re.sub(r"\[[^\]]*\]\([^)]*\)", lambda m: " " * len(m.group(0)), out)
+    out = re.sub(r"<[^>]+>", lambda m: " " * len(m.group(0)), out)
+    out = re.sub(r"https?://\S+", lambda m: " " * len(m.group(0)), out)
+    out = HEX_COLOR_RE.sub(lambda m: " " * len(m.group(0)), out)
+    # Handle "patches #16 (note) and #17" before stripping simple "patch(es) #N" sequences.
+    out = re.sub(
+        r"\bpatches\s+#\d+\s*\([^)]*\)\s*(?:,|and)\s*#\d+\b",
+        lambda m: " " * len(m.group(0)),
+        out,
+        flags=re.IGNORECASE,
+    )
+    out = PATCH_NUM_RE.sub(lambda m: " " * len(m.group(0)), out)
+    return out
+
+
+def find_unlinked_gh_refs(text: str, rel: str) -> list[str]:
+    """Return error strings for bare unlinked `#N` or `@username` references."""
+    errors: list[str] = []
+    in_fence = False
+    fence_ch = ""
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        stripped = line.lstrip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            ch = stripped[:3]
+            if not in_fence:
+                in_fence = True
+                fence_ch = ch
+            elif stripped.startswith(fence_ch):
+                in_fence = False
+            continue
+        if in_fence:
+            continue
+        cleaned = _strip_for_gh_ref_scan(line)
+        for m in BARE_ISSUE_RE.finditer(cleaned):
+            errors.append(
+                f"{rel}:{lineno}: bare unlinked issue/PR reference {m.group(0)!r} "
+                "(GitHub does not autolink #N in public docs; link it explicitly)"
+            )
+        for m in BARE_USER_RE.finditer(cleaned):
+            errors.append(
+                f"{rel}:{lineno}: bare unlinked @username reference {m.group(0)!r} "
+                "(link it to https://github.com/<user>)"
+            )
+    return errors
+
+
+def check_unlinked_gh_refs(root: Path) -> list[str]:
+    """Reject bare `#N` and `@username` refs across public markdown docs."""
+    errors: list[str] = []
+    for rel in GH_REF_DOCS:
+        p = root / rel
+        if p.is_file():
+            errors.extend(find_unlinked_gh_refs(p.read_text(encoding="utf-8", errors="replace"), rel))
+    return errors
+
+
 def _report_gate(label: str, detail: str, errors: list[str]) -> None:
     print(f"{label}: {detail}")
     for error in errors:
@@ -636,6 +716,7 @@ def main(argv: list[str] | None = None) -> int:
         ("workflow-tests", "checked .github/workflows/tests.yml -p patterns", check_workflow_test_patterns(root)),
         ("readme-paths", "checked README.md tracked paths are linked", check_readme_linked_paths(root)),
         ("readme-prose", "checked README.md headings, prose tone, and callouts", check_readme_prose(root)),
+        ("gh-refs", f"checked {len(GH_REF_DOCS)} public docs for bare #N/@user refs", check_unlinked_gh_refs(root)),
     ]
     failed = []
     if unwaived_hard:
