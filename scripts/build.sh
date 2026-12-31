@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native Linux build of glimmer-turbo (llama.cpp pinned commit + 17-patch chain).
+# Native Linux build of glimmer-turbo (llama.cpp pinned commit + 18-patch chain).
 #
 # Requires: Linux x86_64, an NVIDIA GPU with compute capability 8.0+ (RTX 3090 tested on
 # Windows; Linux is still experimental), a recent NVIDIA driver and CUDA toolkit (12.8+,
@@ -36,6 +36,7 @@ PATCH_FILES=(
   glimmer-v080-spec-adapt.patch
   glimmer-w8a8-direct-pack.patch
   glimmer-sfx-long-prompt.patch
+  glimmer-tp-dflash2.patch
 )
 PATCH_SHAS=(
   8c469cf8338ea196b03c36d6c8f84667d71b90280475822e84ecc6e5a961db43
@@ -55,6 +56,7 @@ PATCH_SHAS=(
   44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa
   7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b
   eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b
+  8f5b77522eee95bcffa8dff17719875db8e8bc76fa1c66fd77702769e297dbe0
 )
 
 # Same patched-source hashes verified by scripts/build.ps1. They prove the Linux
@@ -89,7 +91,7 @@ usage() {
 Usage: scripts/build.sh [--force] [--jobs N] [--cuda-home DIR] [--nvcc PATH]
                         [--arch 86] [--build-dir DIR] [--source-dir DIR]
 
-Fetches pinned llama.cpp e922afc6, verifies and applies the 17-patch chain,
+Fetches pinned llama.cpp e922afc6, verifies and applies the 18-patch chain,
 checks patched CUDA source hashes, and compiles llama-server + llama-perplexity
 with CUDA for the given architecture (default: detected GPU, else 86).
 
@@ -197,7 +199,8 @@ PATCH_SUM="$(cat "$PATCH_DIR"/glimmer-turbo.patch "$PATCH_DIR"/glimmer-w8-attn.p
   "$PATCH_DIR"/glimmer-v080-mmq-requant-q8.patch "$PATCH_DIR"/glimmer-v080-dflash-sched-fix.patch \
   "$PATCH_DIR"/glimmer-v080-spec-adapt.patch \
   "$PATCH_DIR"/glimmer-w8a8-direct-pack.patch \
-  "$PATCH_DIR"/glimmer-sfx-long-prompt.patch | sha256sum | awk '{print $1}')"
+  "$PATCH_DIR"/glimmer-sfx-long-prompt.patch \
+  "$PATCH_DIR"/glimmer-tp-dflash2.patch | sha256sum | awk '{print $1}')"
 
 need_extract=0
 if ((FORCE)); then
@@ -231,7 +234,7 @@ if ((need_extract)); then
   echo "[build] applying ${#PATCH_FILES[@]} patches..."
   for p in "${PATCH_FILES[@]}"; do
     ws="--whitespace=nowarn"
-    if [[ "$p" == glimmer-v060-* || "$p" == glimmer-v07* || "$p" == glimmer-cache-* || "$p" == glimmer-v080-* || "$p" == glimmer-w8a8-* || "$p" == glimmer-sfx-* ]]; then ws="--whitespace=error-all"; fi
+    if [[ "$p" == glimmer-v060-* || "$p" == glimmer-v07* || "$p" == glimmer-cache-* || "$p" == glimmer-v080-* || "$p" == glimmer-w8a8-* || "$p" == glimmer-sfx-* || "$p" == glimmer-tp-* ]]; then ws="--whitespace=error-all"; fi
     (cd "$tmp" && git apply "$ws" "$PATCH_DIR/$p") || die "failed to apply $p"
   done
   verify_patched_source "$tmp"

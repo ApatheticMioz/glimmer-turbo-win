@@ -9,7 +9,7 @@ Commands below use relative paths from the repository root.
   `download_models.ps1`; `-SkipBuild` uses prebuilt release binaries.
 - `scripts/build.ps1` - fetches pinned `llama.cpp`
   (`e922afc6eaafefa3aafe1ef5a806643171b46841`), verifies the tarball and
-  all 17 patch SHA-256s, applies [../patches/CONTEXT.md](../patches/CONTEXT.md),
+  all 18 patch SHA-256s, applies [../patches/CONTEXT.md](../patches/CONTEXT.md),
   and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF`
   (uses `ccache` via CMake compiler launchers when it is on `PATH`).
 - `scripts/verify_release_assets.py` - stdlib PE import checker used by the

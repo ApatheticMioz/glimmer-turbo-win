@@ -31,6 +31,7 @@ tree. Files in this directory are locked: do not edit them in place.
 | 15 | `glimmer-v080-spec-adapt.patch` | `44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa` |
 | 16 | `glimmer-w8a8-direct-pack.patch` | `7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b` |
 | 17 | `glimmer-sfx-long-prompt.patch` | `eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b` |
+| 18 | `glimmer-tp-dflash2.patch` | `8f5b77522eee95bcffa8dff17719875db8e8bc76fa1c66fd77702769e297dbe0` |
 
 The same order, hashes, and commit are enforced in
 [../scripts/build.ps1](../scripts/build.ps1),
