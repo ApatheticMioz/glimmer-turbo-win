@@ -1,7 +1,7 @@
 # glimmer-turbo-win
 
 Windows 11 (`sm_86`) `llama.cpp` distribution for Muse Glimmer 1.5 30B:
-pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 17 audited
+pinned `llama.cpp` `e922afc6eaafefa3aafe1ef5a806643171b46841` plus 18 audited
 patches, portable AVX2 CPU binaries, CPU kernel proofs, and launch presets
 aligned with Glimmer Forge. Release: `v0.8.3`. Target GPU: RTX 3090 24 GB.
 
@@ -20,7 +20,7 @@ aligned with Glimmer Forge. Release: `v0.8.3`. Target GPU: RTX 3090 24 GB.
 
 ## Key invariants
 
-- `patches/` is locked: 17 patches, applied in order, each SHA-256 verified
+- `patches/` is locked: 18 patches, applied in order, each SHA-256 verified
   before use by both build scripts and by `tests/`.
 - `results/MANIFEST.json` lists exactly the JSON files in `results/`, with
   byte counts and SHA-256 values; no extra or missing result files.
@@ -44,7 +44,7 @@ aligned with Glimmer Forge. Release: `v0.8.3`. Target GPU: RTX 3090 24 GB.
 - Make clean, atomic commits after verified changes (`unittest` +
   `check_hygiene.py` passing). One logical change per commit.
 - Never force-push or rewrite published history. Do not modify `patches/` in
-  place (the 17-patch chain is SHA-256-locked).
+  place (the 18-patch chain is SHA-256-locked).
 - Credit adapted contributions with `Co-authored-by:` and a `RELEASE_NOTES.md`
   entry.
 

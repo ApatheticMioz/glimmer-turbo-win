@@ -74,7 +74,8 @@
     "glimmer-v080-spec-adapt.patch": "44952365410023d62b983b0fea309816d41d19e3ef7129eca9a85438fe3847fa",
     "glimmer-w8a8-direct-pack.patch": "7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b",
     "glimmer-sfx-long-prompt.patch": "eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b",
-    "CONTEXT.md": "8bffaa5942fdd2dab556b9f49c74caa6b0935e41e7d85fcdcb20fa268853d5d3"
+    "glimmer-tp-dflash2.patch": "8f5b77522eee95bcffa8dff17719875db8e8bc76fa1c66fd77702769e297dbe0",
+    "CONTEXT.md": "2dfcb5e5420cefe656fb27c5b2c009133b8f249bcebaa565a66616220c53256c"
   },
   "patch_details": [
     {
@@ -163,9 +164,14 @@
       "sha256": "eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b"
     },
     {
+      "file": "glimmer-tp-dflash2.patch",
+      "bytes": 64576,
+      "sha256": "8f5b77522eee95bcffa8dff17719875db8e8bc76fa1c66fd77702769e297dbe0"
+    },
+    {
       "file": "CONTEXT.md",
-      "bytes": 3007,
-      "sha256": "8bffaa5942fdd2dab556b9f49c74caa6b0935e41e7d85fcdcb20fa268853d5d3"
+      "bytes": 3112,
+      "sha256": "2dfcb5e5420cefe656fb27c5b2c009133b8f249bcebaa565a66616220c53256c"
     }
   ],
   "results": [

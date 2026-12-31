@@ -48,6 +48,8 @@ $W8a8DirectPackPatch = Join-Path $Root 'patches\glimmer-w8a8-direct-pack.patch'
 $W8a8DirectPackPatchSha = '7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b'
 $SfxLongPromptPatch = Join-Path $Root 'patches\glimmer-sfx-long-prompt.patch'
 $SfxLongPromptPatchSha = 'eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b'
+$TpDflashPatch = Join-Path $Root 'patches\glimmer-tp-dflash2.patch'
+$TpDflashPatchSha = '8f5b77522eee95bcffa8dff17719875db8e8bc76fa1c66fd77702769e297dbe0'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -159,6 +161,9 @@ if ($gotW8a8DirectPack -ne $W8a8DirectPackPatchSha) { throw "glimmer-w8a8-direct
 if (-not (Test-Path -LiteralPath $SfxLongPromptPatch)) { throw "missing glimmer-sfx-long-prompt.patch: $SfxLongPromptPatch" }
 $gotSfxLongPrompt = Get-FileSha256 $SfxLongPromptPatch
 if ($gotSfxLongPrompt -ne $SfxLongPromptPatchSha) { throw "glimmer-sfx-long-prompt.patch SHA-256 mismatch: expected $SfxLongPromptPatchSha got $gotSfxLongPrompt" }
+if (-not (Test-Path -LiteralPath $TpDflashPatch)) { throw "missing glimmer-tp-dflash2.patch: $TpDflashPatch" }
+$gotTpDflash = Get-FileSha256 $TpDflashPatch
+if ($gotTpDflash -ne $TpDflashPatchSha) { throw "glimmer-tp-dflash2.patch SHA-256 mismatch: expected $TpDflashPatchSha got $gotTpDflash" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -301,6 +306,12 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host '[build] applying glimmer-sfx-long-prompt.patch...'
     & git -C $Source apply --whitespace=error-all $SfxLongPromptPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-sfx-long-prompt.patch failed to apply' }
+}
+& git -C $Source apply --reverse --check --quiet $TpDflashPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host '[build] applying glimmer-tp-dflash2.patch...'
+    & git -C $Source apply --whitespace=error-all $TpDflashPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-tp-dflash2.patch failed to apply' }
 }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }
