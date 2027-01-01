@@ -1,0 +1,92 @@
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 061b8aa..5bcb3a1 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1116,6 +1116,7 @@ void llama_context::sched_reserve(bool sync) {
+     }
+ 
+     sched_need_reserve = false;
++    tree_plan_pending = false;
+ 
+     LLAMA_LOG_INFO("%s: reserving ...\n", __func__);
+ 
+@@ -2868,6 +2869,28 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+     // handle any pending shifts/copies
+     memory_update(false);
+ 
++    const bool is_tree = n_tokens_all > 1 && batch_inp.tokens[1].tree_parent >= 0;
++    static const bool restore_pp = [] {
++        const char * flag = std::getenv("GLIMMER_RESTORE_PP");
++        return flag && std::strcmp(flag, "1") == 0;
++    }();
++    const bool track_pp = restore_pp && cparams.pipeline_parallel && !is_draft && !has_embd_row &&
++                          batch_inp.embd.empty() && cparams.n_seq_max == 1 && !moe_cache && !model.no_alloc();
++    // A tree can replace the startup plan with a short KV layout. Drain all users
++    // before resetting graph results; no live batch has been applied yet.
++    if (track_pp && tree_plan_pending && !is_tree && n_tokens_all > cparams.n_ubatch) {
++        sched_sync_family();
++        ggml_backend_sched_synchronize(sched.get());
++        auto full = memory->init_full();
++        const uint32_t n = std::min(cparams.n_ctx, cparams.n_ubatch);
++        if (!full || !graph_reserve(n, 1, std::min(n, cparams.n_outputs_max), full.get(), false)) {
++            LLAMA_LOG_ERROR("%s: cannot restore prefill plan\n", __func__);
++            return -2;
++        }
++        tree_plan_pending = false;
++        LLAMA_LOG_INFO("%s: restored prefill plan after tree (ubatch=%u)\n", __func__, n);
++    }
++
+     llama_memory_context_ptr mctx;
+ 
+     while (true) {
+@@ -2932,7 +2955,6 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+         size_t          i;
+         ~slot_guard() { if (ctx) { ctx->sched_slot_swap(i); } }
+     } slot = { nullptr, 0 };
+-    const bool is_tree = n_tokens_all > 1 && batch_inp.tokens[1].tree_parent >= 0;
+     if (has_embd_row ? (ggml_loopopt() & 4) : is_tree && (ggml_loopopt() & 8) && !cparams.pipeline_parallel) {
+         const bool own = (ggml_loopopt() & 8) && n_tokens_all <= 64 && n_tokens_all % 8 == 0;
+         slot.i   = sched_slot_get((has_embd_row ? 1 << 16 : 0) + (own ? n_tokens_all : 0));
+@@ -3000,7 +3022,11 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+         ggml_status status;
+ 
+         lp_prep.end();
++        const auto revision = sched_plan_revision;
+         const auto * res = process_ubatch(ubatch, ctx_type_to_graph_type(cparams.ctx_type), mctx.get(), status);
++        if (track_pp && is_tree && revision != sched_plan_revision) {
++            tree_plan_pending = true;
++        }
+         ggml_lprof_scope lp_out(lph, "7_output_copy");
+ 
+         if (!res) {
+@@ -3761,13 +3787,15 @@ llm_graph_params llama_context::graph_params(
+ }
+ 
+ void llama_context::sched_graph_realloc(ggml_backend_sched_t sched, ggml_cgraph * gf, bool backend_ids_changed, bool graph_size_changed, void * user_data) {
++    auto * lctx = static_cast<llama_context *>(user_data);
++    if (sched == lctx->sched.get()) {
++        ++lctx->sched_plan_revision;
++    }
+     // reallocating after the backend assignments changed is expected, trace only the unexpected ones
+     if (backend_ids_changed) {
+         return;
+     }
+ 
+-    auto * lctx = static_cast<llama_context *>(user_data);
+-
+     if (graph_size_changed) {
+         lctx->n_reallocs_diff++;
+     } else {
+diff --git a/src/llama-context.h b/src/llama-context.h
+index d83c322..bb79d26 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -450,6 +450,8 @@ private:
+     sched_params sched_params_cur;
+ 
+     bool sched_need_reserve = true;
++    uint64_t sched_plan_revision = 0;
++    bool tree_plan_pending = false;
+ 
+     // the compute buffers were released by sched_release_family() and must be
+     // reallocated (from the retained layout) before the next graph is computed

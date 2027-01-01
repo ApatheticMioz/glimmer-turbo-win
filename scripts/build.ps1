@@ -48,6 +48,8 @@ $W8a8DirectPackPatch = Join-Path $Root 'patches\glimmer-w8a8-direct-pack.patch'
 $W8a8DirectPackPatchSha = '7b5ebf4006e649613041bd805d6edbd982071231a0aff796e8bf17a069d4da3b'
 $SfxLongPromptPatch = Join-Path $Root 'patches\glimmer-sfx-long-prompt.patch'
 $SfxLongPromptPatchSha = 'eeb5c75d78980d2ee3d08bd3348720bd4a7649bb630ea13a3d6740cdb3eb557b'
+$RestorePpPatch = Join-Path $Root 'patches\glimmer-restore-pp.patch'
+$RestorePpPatchSha = '7c9a94604f9747c974e5a605e7d3b8c247dc97aa6581a444bc5f1006756460d5'
 $Downloads = Join-Path $Root 'downloads'
 $Source = Join-Path $Root 'llama.cpp'
 if (-not $BuildDir) { $BuildDir = Join-Path $Source 'build' }
@@ -159,6 +161,9 @@ if ($gotW8a8DirectPack -ne $W8a8DirectPackPatchSha) { throw "glimmer-w8a8-direct
 if (-not (Test-Path -LiteralPath $SfxLongPromptPatch)) { throw "missing glimmer-sfx-long-prompt.patch: $SfxLongPromptPatch" }
 $gotSfxLongPrompt = Get-FileSha256 $SfxLongPromptPatch
 if ($gotSfxLongPrompt -ne $SfxLongPromptPatchSha) { throw "glimmer-sfx-long-prompt.patch SHA-256 mismatch: expected $SfxLongPromptPatchSha got $gotSfxLongPrompt" }
+if (-not (Test-Path -LiteralPath $RestorePpPatch)) { throw "missing glimmer-restore-pp.patch: $RestorePpPatch" }
+$gotRestorePp = Get-FileSha256 $RestorePpPatch
+if ($gotRestorePp -ne $RestorePpPatchSha) { throw "glimmer-restore-pp.patch SHA-256 mismatch: expected $RestorePpPatchSha got $gotRestorePp" }
 
 $needExtract = $ForceReextract -or -not (Test-Path (Join-Path $Source 'src\llama-q4u.h'))
 if ($needExtract) {
@@ -302,6 +307,14 @@ if ($LASTEXITCODE -ne 0) {
     & git -C $Source apply --whitespace=error-all $SfxLongPromptPatch
     if ($LASTEXITCODE -ne 0) { throw 'glimmer-sfx-long-prompt.patch failed to apply' }
 }
+& git -C $Source apply --reverse --check --quiet $RestorePpPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host '[build] applying glimmer-restore-pp.patch...'
+    & git -C $Source apply --whitespace=error-all $RestorePpPatch
+    if ($LASTEXITCODE -ne 0) { throw 'glimmer-restore-pp.patch failed to apply' }
+}
+if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-context.cpp') -Pattern 'GLIMMER_RESTORE_PP' -Quiet)) { throw 'glimmer-restore-pp marker missing after patch: src\llama-context.cpp' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'src\llama-context.h') -Pattern 'tree_plan_pending' -Quiet)) { throw 'glimmer-restore-pp marker missing after patch: src\llama-context.h' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\server\server-context.cpp') -Pattern 'has_prefix_cells' -Quiet)) { throw 'v0.7.3 has_prefix_cells marker missing after patch: tools\server\server-context.cpp' }
 if (-not (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'zero-fallback' -Quiet)) { throw 'v0.7.0 zero-fallback marker missing after patch: tools\mtmd\mtmd.cpp' }
 if (Select-String -LiteralPath (Join-Path $Source 'tools\mtmd\mtmd.cpp') -Pattern 'enable_cpu_fallback' -Quiet) { throw 'v0.7.0 enable_cpu_fallback still present in tools\mtmd\mtmd.cpp' }
