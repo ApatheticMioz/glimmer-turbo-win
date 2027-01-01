@@ -9,7 +9,7 @@ Commands below use relative paths from the repository root.
   `download_models.ps1`; `-SkipBuild` uses prebuilt release binaries.
 - `scripts/build.ps1` - fetches pinned `llama.cpp`
   (`e922afc6eaafefa3aafe1ef5a806643171b46841`), verifies the tarball and
-  all 17 patch SHA-256s, applies [../patches/CONTEXT.md](../patches/CONTEXT.md),
+  all 18 patch SHA-256s, applies [../patches/CONTEXT.md](../patches/CONTEXT.md),
   and builds with `-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF`
   (uses `ccache` via CMake compiler launchers when it is on `PATH`).
 - `scripts/verify_release_assets.py` - stdlib PE import checker used by the
@@ -71,6 +71,7 @@ when the caller leaves the variable unset.
 | `GLIMMER_W8A8_DIRECT_PACK` | `0` | unset | Register-only INT8 packing in the W8A8 prefill dequant, full 2,048-token batches only (`1` enables). |
 | `GLIMMER_PREFILL_CAP_SOLO` | `0` | unset | Cap prompt batch size even when decoding solo. |
 | `GLIMMER_DFLASH_PRUNE_PREFILL` | off (`"1"`/`"true"`/`"on"`/`"yes"`) | unset | Prune DFlash-2 prefill (disabled when HiDraft is active). |
+| `GLIMMER_RESTORE_PP` | off (requires `"1"`) | unset | Restore the full prefill allocation plan once before the next long prefill after DFlash tree verification (single-slot, multi-GPU pipeline-parallel only). |
 | `GLIMMER_DRAFT_NP` | CLI `--spec-draft-n-parallel` | via flag (`8`/`4`/off) | Env alias for `--spec-draft-n-parallel`. |
 | `GLIMMER_SPEC_BUSY_MAX` | CLI `--spec-busy-max` | via flag (`0`/`2`) | Env alias for `--spec-busy-max`. |
 | `SPEC_TREE_N` | `0` (linear drafts; max `64`) | `16` (`1m`/`2m`/`batch64`/`1m-q8k`), `32` (`512k`) | Tree rows verified per step. |
